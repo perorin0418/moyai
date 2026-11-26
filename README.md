@@ -1,4 +1,4 @@
-# lan-pool
+# moyai
 
 複数の Fedora PC のディスクを束ねて、全 PC から同じ共有ストレージ（`/mnt/pool`）として使うためのセットアップスクリプトです。mergerfs と NFSv4 を使います。
 
