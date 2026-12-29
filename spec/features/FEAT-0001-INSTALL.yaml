@@ -114,7 +114,7 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
   - id: REQ-0001-15-POOL-MOUNT
-    ears: 共有ストレージの mount ユニットを置くとき、システムは束ねるパスを自分のディスク（共有に提供するディレクトリの下の pool-data）と他の PC のマウント先の下の pool-data にし、Type=mergerfs、Options に allow_other・category.create=epmfs・minfreespace=<空きの下限>・moveonenospc=true・inodecalc=path-hash・fsname=pool を付け、他の PC のディスクの mount ユニットを Wants= と After= にしなければならない。ストレージを提供する PC では pool-data ディレクトリを作らなければならない
+    ears: 共有ストレージの mount ユニットを置くとき、システムは束ねるパスを自分のディスク（共有に提供するディレクトリの下の pool-data）と他の PC のマウント先の下の pool-data にし、Type=mergerfs、Options に allow_other・category.create=epmfs・minfreespace=<空きの下限>・moveonenospc=true・inodecalc=path-hash・fsname=pool を付け、Unit に DefaultDependencies=no・Wants=network-online.target と他の PC の mount ユニット・After=network-online.target と remote-fs-pre.target と他の PC の mount ユニット・Before=remote-fs.target と umount.target・Conflicts=umount.target、Install に WantedBy=remote-fs.target を付け、他の PC のディスクの mount ユニットにも network-online.target の Wants= と After=、WantedBy=remote-fs.target を付けなければならない。ストレージを提供する PC では pool-data ディレクトリを作らなければならない
     rationale: ストーリー STORY-0001-RUST から：setup-pool.sh を参考に再作成する。同じ束ね方にする。AI が決めた：マウント先そのものを束ねると、切り離した後に残る空のローカルディレクトリに書き込むため、pool-data を束ねる（ENV-0005）
     touches:
       context: provisioning
@@ -257,7 +257,7 @@ acceptance:
     requirement: REQ-0001-15-POOL-MOUNT
     given: この PC（192.168.1.10、/srv/pool）と 192.168.1.11 が参加済みのストレージを提供する PC で、空きの下限が 10G の確定した設定
     when: この PC に設定を適用する
-    then: /mnt/pool の mount ユニットは Type=mergerfs、What が /srv/pool/pool-data と 192.168.1.11 のマウント先の pool-data、Options に allow_other,category.create=epmfs,minfreespace=10G,moveonenospc=true,inodecalc=path-hash,fsname=pool があり、192.168.1.11 の mount ユニットを Wants と After に持ち、/srv/pool/pool-data が作られる
+    then: /mnt/pool の mount ユニットは Type=mergerfs、What が /srv/pool/pool-data と 192.168.1.11 のマウント先の pool-data、Options に allow_other,category.create=epmfs,minfreespace=10G,moveonenospc=true,inodecalc=path-hash,fsname=pool があり、192.168.1.11 の mount ユニットと network-online.target を Wants と After に持ち（After には remote-fs-pre.target もある）、DefaultDependencies=no・Before=remote-fs.target umount.target・Conflicts=umount.target・WantedBy=remote-fs.target があり、192.168.1.11 の mount ユニットにも network-online.target と WantedBy=remote-fs.target があり、/srv/pool/pool-data が作られる
   - id: AC-0001-25-EXPORT
     requirement: REQ-0001-16-EXPORT
     given: SELinux が有効な PC（OS のコマンドは偽物で記録する）

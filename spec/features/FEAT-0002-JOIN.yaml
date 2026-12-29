@@ -62,7 +62,7 @@ requirements:
       contracts: [moyai コマンド]
   - id: REQ-0002-08-PEER-TIMEOUT
     ears: PC の間の HTTP の通信で、システムは接続と応答に上限の時間（状態の取得 2 秒、予約・延長・確定・変更の結果の通知 5 秒、同期と join の設定の取得 10 秒、配布とロールバック 120 秒、join の参加済みにする変更の依頼 300 秒）を付け、上限を過ぎた応答を失敗として扱わなければならない
-    rationale: AI が決めた（foundation の POL-0402-PEER-TIMEOUT）：応答しない PC のために、変更や join が終わらなくならないようにするため
+    rationale: AI が決めた（foundation の POL-0402-PEER-TIMEOUT。join の依頼の 300 秒は、配布とロールバックの 120 秒ずつを超える値としてここで決める）：応答しない PC のために、変更や join が終わらなくならないようにするため
     touches:
       context: foundation
       elements: [POL-0402-PEER-TIMEOUT]
