@@ -48,14 +48,15 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
 h1{font-size:20px;margin:0;letter-spacing:.02em}
 h1 small{font-size:13px;font-weight:400;color:var(--sub);margin-left:10px}
-h2{font-size:16px;margin:0 0 12px}
-main{padding-bottom:40px}
+h2{font-size:16px;margin:0 0 12px;text-wrap:balance;word-break:auto-phrase}
+li,.note{text-wrap:pretty}
+main.wrap{padding-bottom:32px}
 section,.banner{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px}
 .banner{border-left:6px solid var(--ok);background:var(--ok-bg)}
 .banner.error{border-left-color:var(--bad);background:var(--bad-bg)}
 .banner.warn{border-left-color:var(--warn);background:var(--warn-bg)}
 .banner h2{margin:0 0 4px}.banner p{margin:2px 0}.banner .hint{font-weight:600;margin-top:6px}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
 .tile>span{display:block;font-size:12px;color:var(--sub)}
 .tile strong{font-size:22px;line-height:1.4;overflow-wrap:anywhere}
@@ -66,10 +67,14 @@ tr:last-child td{border-bottom:0}
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .ip{font-weight:600;font-variant-numeric:tabular-nums}
 .sub{display:block;font-size:12px;color:var(--sub)}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px}
+.head h2{margin:0}.head p{margin:0;font-size:12px;color:var(--sub)}
+.head strong{margin-left:6px;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
+.asof{margin:0 0 12px}
 .badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--mute-bg);color:var(--sub);white-space:nowrap}
 .badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.bad{background:var(--bad-bg);color:var(--bad)}
 meter{display:block;width:140px;height:12px;margin-top:4px}
-.forms{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.forms{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 label{display:block;font-size:13px;font-weight:600;margin-bottom:10px}
 label small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
 input[type=text],select{display:block;width:100%;margin-top:4px;padding:9px 10px;font:inherit;font-weight:400;color:inherit;background:var(--card);border:1px solid var(--sub);border-radius:8px}
@@ -82,22 +87,28 @@ button,.button{display:inline-block;font:inherit;font-weight:600;padding:9px 18p
 button.danger{background:var(--bad);border-color:var(--bad);color:var(--card)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 a{color:var(--accent)}
-code{background:var(--mute-bg);border-radius:4px;padding:1px 5px;font-size:13px;overflow-wrap:anywhere}
+code{background:var(--mute-bg);border-radius:4px;padding:1px 5px;font-size:13px;white-space:nowrap}
+.narrow{max-width:640px;margin-left:auto;margin-right:auto}
+.narrow.danger-zone{border-top:4px solid var(--bad)}
+.narrow ul{padding-left:20px}.narrow li{margin-bottom:8px}
 .result p{margin:2px 0}
 footer{font-size:12px;color:var(--sub);margin-top:16px}
 @media (max-width:680px){
-.tiles{grid-template-columns:1fr 1fr}.tile strong{font-size:18px}
+section,.banner{padding:14px}
+.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:10px 14px}.tile strong{font-size:18px}
+.tile:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .forms{grid-template-columns:1fr;gap:0}
-table,tbody,tr,td{display:block;width:100%}thead{display:none}
-tr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px}
-td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 0}
-tr:last-child td{border:0}
-td::before{content:attr(data-label);font-size:12px;color:var(--sub);flex:none}
-td[data-label=PC]::before,td[data-label=操作]::before{content:none}
-td[data-label=PC]>div{text-align:left}td[data-label=操作]{justify-content:flex-end}
+table,tbody,td{display:block}thead{display:none}
+tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;grid-template-areas:"pc pc state" "total free sync" "op op op";gap:8px 10px;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+td,tr:last-child td{border:0;padding:0;min-width:0}
+td::before{content:attr(data-label);display:block;font-size:12px;color:var(--sub)}
+td[data-label=PC]{grid-area:pc}td[data-label=状態]{grid-area:state;text-align:right}
+td[data-label=容量]{grid-area:total}td[data-label=空き]{grid-area:free}td[data-label=設定]{grid-area:sync;text-align:right}
+td[data-label=操作]{grid-area:op;text-align:right;border-top:1px solid var(--line);padding-top:8px}
+td[data-label=操作]:empty{display:none}
+td[data-label=PC]::before,td[data-label=状態]::before,td[data-label=操作]::before{content:none}
+meter{width:100%}
 .button.small{padding:9px 18px}
-td>div{text-align:right;min-width:0}
-meter{margin-left:auto}
 }
 "#;
 
@@ -156,8 +167,9 @@ fn node_row(s: &Snapshot, member: &MemberView, node: Option<&NodeStatus>) -> Str
         MemberState::Diverged => badge("warn", MemberState::Diverged.label()),
         other => badge("", other.label()),
     };
+    // 自分の PC は削除できない（「この PC」は PC の欄に出る）
     let remove = if is_self {
-        "<span class=\"sub\">この PC</span>".to_string()
+        String::new()
     } else {
         format!("<a class=\"button small danger-link\" href=\"/remove?ip={ip}\">削除</a>")
     };
@@ -203,12 +215,12 @@ pub fn status(s: &Snapshot, at: DateTime<Local>, banner: Option<&Banner>, values
     let (total, free) = total_texts(s);
     let mounted = s.pool_mounted() == Some(true);
     body.push_str(&format!(
-        "<div class=\"tiles\"><div class=\"tile\"><span>共有ストレージ {pool}</span><strong>{mount}</strong></div><div class=\"tile\"><span>容量の合計</span><strong>{total}</strong></div><div class=\"tile\"><span>空きの合計</span><strong>{free}</strong></div><div class=\"tile\"><span>確定した変更の番号</span><strong>{revision}</strong></div></div>\n",
+        "<div class=\"tiles\"><div class=\"tile\"><span>共有ストレージ {pool}</span><strong>{mount}</strong></div><div class=\"tile\"><span>容量の合計</span><strong>{total}</strong></div><div class=\"tile\"><span>空きの合計</span><strong>{free}</strong></div></div>\n",
         pool = escape(&config.pool_dir),
         mount = if mounted { badge("ok", "マウントしている") } else { badge("bad", "マウントしていない") },
     ));
     body.push_str(&format!(
-        "<section><h2>参加する PC</h2><p class=\"sub\">この PC：{me}（{role}）。状態は {at} に取得しました。自動では更新しません。</p><table><thead><tr><th>PC</th><th>状態</th><th>容量</th><th>空き</th><th>設定</th><th></th></tr></thead><tbody>\n",
+        "<section><div class=\"head\"><h2>参加する PC</h2><p><span>確定した変更の番号</span><strong>{revision}</strong></p></div><p class=\"sub asof\">この PC：{me}（{role}）。状態は {at} に取得しました。自動では更新しません。</p><table><thead><tr><th>PC</th><th>状態</th><th>容量</th><th>空き</th><th>設定</th><th></th></tr></thead><tbody>\n",
         role = view.role_label,
         at = at.format("%Y-%m-%d %H:%M:%S"),
     ));
@@ -285,7 +297,7 @@ pub fn confirm_removal(s: &Snapshot, member: &MemberView) -> String {
     let list: String = points.iter().map(|p| format!("<li>{}</li>", escape(p))).collect();
     let revision = s.sync.revision.map(|r| r.0).unwrap_or(0);
     let body = format!(
-        "<section><h2>{ip}（{role}）を削除しますか</h2><ul>{list}</ul><form method=\"post\" action=\"/remove\"><input type=\"hidden\" name=\"ip\" value=\"{ip}\"><input type=\"hidden\" name=\"revision\" value=\"{revision}\"><div class=\"actions\"><button type=\"submit\" class=\"danger\">削除する</button><a class=\"button secondary\" href=\"/\">やめる</a></div></form></section>",
+        "<section class=\"narrow danger-zone\"><h2>{ip}（{role}）を削除しますか</h2><ul>{list}</ul><form method=\"post\" action=\"/remove\"><input type=\"hidden\" name=\"ip\" value=\"{ip}\"><input type=\"hidden\" name=\"revision\" value=\"{revision}\"><div class=\"actions\"><button type=\"submit\" class=\"danger\">削除する</button><a class=\"button secondary\" href=\"/\">やめる</a></div></form></section>",
         role = member.role_label,
     );
     document("moyai：削除の確認", "", &body)
@@ -295,7 +307,7 @@ pub fn state_error(message: &str) -> String {
     document(
         "moyai：記録を読めません",
         "",
-        &format!("<section><h2>この PC の記録を読めません</h2><p>{}</p><p>ファイルを直してから、再読み込みしてください。何も変えていません。</p></section>", escape(message)),
+        &format!("<section class=\"narrow\"><h2>この PC の記録を読めません</h2><p>{}</p><p>ファイルを直してから、再読み込みしてください。何も変えていません。</p></section>", escape(message)),
     )
 }
 
@@ -307,10 +319,10 @@ pub fn forbidden(self_ip: Option<Ipv4Addr>) -> String {
     document(
         "moyai：受け付けられません",
         "",
-        &format!("<section><h2>この操作は受け付けられません</h2><p>設定は、IP アドレスの URL で開いた画面からだけ変えられます。PC の名前で開いた場合や、ほかのサイトのページからの送信は受け付けません。何も変えていません。</p>{link}</section>"),
+        &format!("<section class=\"narrow\"><h2>この操作は受け付けられません</h2><p>設定は、IP アドレスの URL で開いた画面からだけ変えられます。PC の名前で開いた場合や、ほかのサイトのページからの送信は受け付けません。何も変えていません。</p>{link}</section>"),
     )
 }
 
 pub fn not_found() -> String {
-    document("moyai：ページがありません", "", "<section><h2>ページがありません</h2><p><a href=\"/\">状態の画面に戻る</a></p></section>")
+    document("moyai：ページがありません", "", "<section class=\"narrow\"><h2>ページがありません</h2><p><a href=\"/\">状態の画面に戻る</a></p></section>")
 }
