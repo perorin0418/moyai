@@ -1,0 +1,51 @@
+format: sdh/review@1
+bundle: feature
+round: 1
+at: "2026-12-29T12:53:24Z"
+tool_version: 0.12.4
+files:
+    - path: spec/contexts/console/model.yaml
+      blob: 7d7d2e8b5da56fcd733cddc739dd16a8c4e40851
+    - path: spec/contexts/foundation/model.yaml
+      blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
+    - path: spec/contexts/membership/model.yaml
+      blob: d6209823e69261ff5497550b86c7dd611aad3ad1
+    - path: spec/contexts/monitoring/model.yaml
+      blob: 9aa1b1b2c9e6854a8bfd61f02aeecc3cc77d2304
+    - path: spec/contexts/provisioning/model.yaml
+      blob: 5c61a8185f640328efe58ed10d62310ee9219c3f
+    - path: spec/features/FEAT-0001-INSTALL.yaml
+      blob: a90e4b2e6e92b049fdcc7e2662f536a56863f863
+    - path: spec/features/FEAT-0002-JOIN.yaml
+      blob: e9c8c75918ebcd1715188de623217b870e0e84ec
+    - path: spec/features/FEAT-0003-CHANGE.yaml
+      blob: d2c1fefec1a774f490e5aaaa077faa2ff3ce0978
+    - path: spec/features/FEAT-0004-REMOVE.yaml
+      blob: 1254a31cdb8e28628ef837be3b6600ab150b13a8
+    - path: spec/features/FEAT-0005-SYNC.yaml
+      blob: fac4e52c38da32a1278673a9e76593765826bb5a
+    - path: spec/features/FEAT-0006-WATCH.yaml
+      blob: 8ce61721cb6bf154fd44db75ce2fa6efbb81e1ac
+    - path: spec/features/FEAT-0007-STATUS.yaml
+      blob: dd9b6b890d0ce9f727a5deb8700ad00109c819b3
+    - path: spec/features/FEAT-0008-UNINSTALL.yaml
+      blob: d5d92db69a5ec25c410e85170ac7979c2ab605ab
+    - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
+      blob: 4f3a1669f7624c03cf21e9c9d247c91f58048f51
+    - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
+      blob: 94adc500ae6d7a6956e8b2d42a4226d05d01baf2
+    - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
+      blob: dea181ab99ee83592f63cab637d965d0a97f4cf3
+    - path: spec/flows/FLOW-0004-CONFIG-STATE.yaml
+      blob: cc3a6095afa7be04abffbcf660b449de70bac01a
+    - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
+      blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+reviews:
+    - reviewer: spec-reviewer
+      findings:
+          - summary: join する PC が取得した識別子を使う期間が「確定・ロールバック・予約切れまで」のため、ロールバックや予約切れの後に確定した変更の番号を問い合わせるときに識別子の違いで拒まれ、確定していた設定を見つけられない
+            at: spec/contexts/membership/model.yaml
+            resolution: declined
+            reason: 4 回で収束しないため、直さずに AI の合議の判断に回す。正しい指摘と見る。INV-0016 の期間を「確定するか、置いたものを取り除いて参加待ちに戻るまで（番号の問い合わせを含む）」とする 1 行の直しで、実装ではこのとおりに作る。AC-0002-13 がこの振る舞いを検査する
+    - reviewer: domain-reviewer
+      findings: []
