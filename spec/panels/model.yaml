@@ -4,25 +4,25 @@ story: STORY-0001-RUST
 delegation: "2026-12-29T08:08:12Z"
 round: 1
 result: approved
-at: "2026-12-29T09:47:37Z"
+at: "2026-12-29T13:03:02Z"
 tool_version: 0.12.4
 files:
     - path: spec/contexts/console/model.yaml
-      blob: 2f54f2bc9144b6c0e59b7a5de0bf0071e27a90d1
+      blob: 7d7d2e8b5da56fcd733cddc739dd16a8c4e40851
     - path: spec/contexts/foundation/model.yaml
       blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
     - path: spec/contexts/membership/model.yaml
-      blob: 4ad2e4bf8602793f554a015552fc76f4ef31ebb4
+      blob: 6f4eb2bf72feef707c51158e4f42395c95032ffd
     - path: spec/contexts/monitoring/model.yaml
-      blob: 9aa1b1b2c9e6854a8bfd61f02aeecc3cc77d2304
+      blob: 1f9a3754cacddc216b3a4771fca6e623757fb647
     - path: spec/contexts/provisioning/model.yaml
-      blob: 90110f3ab6cb2f3fcee8856ef0a187747bb076c2
+      blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
     - path: spec/field.yaml
       blob: aa4e7f2b957def9468ebaa8c627e6542d8004424
     - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
-      blob: 4f3a1669f7624c03cf21e9c9d247c91f58048f51
+      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
     - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
-      blob: 94adc500ae6d7a6956e8b2d42a4226d05d01baf2
+      blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
     - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
       blob: dea181ab99ee83592f63cab637d965d0a97f4cf3
     - path: spec/flows/FLOW-0004-CONFIG-STATE.yaml
@@ -30,7 +30,7 @@ files:
     - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
       blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
     - path: spec/strategic/context-map.yaml
-      blob: 0f2efec4b43f1539cfbb61e4389394d14dcb79b9
+      blob: 16aa48a15d20c72e94824f1750c3e79dc09a5e9b
     - path: spec/strategic/glossary.yaml
       blob: 9eb3276c8c9761c81f11dcee09e848aa8b8879d5
     - path: spec/strategic/quality.yaml
@@ -39,40 +39,33 @@ votes:
     - panelist: advocate-1
       stance: advocate
       vote: approve
-      reason: ストーリーの「Web 画面で設定を変えると全 PC に反映され、削除した PC は受け付けない」と、人の答え（参加中の uninstall はそのまま実行して案内する／記録が残っていたら install を拒み、join か --fresh を案内する／まだ参加済みなら join だけで戻れる／mergerfs は kuramori と同じ入手先）に照らしました。それぞれ POL-0007、INV-0014、join_existing_member と detail の「参加中に uninstall した PC の join」、POL-0101・INV-0106・INV-0015 に、食い違いなく入っています。前回の反対の理由も解けています。POL-0002 は「自分の確定した番号より大きい番号を持つ PC からの『参加済みでない』」だけを判定に数えるようにしたので、応答した PC が 0 台でも条件は成り立ちません。left の PC からの応答（「応答した PC 自身が参加していない」）も数えなくなりました。
+      reason: 識別子、最初の 1 台でのほかの PC の参加待ち、ストレージを提供する PC が 1 台以上必須、apply で削除しないこと、uninstall 後の join は、人の答えと一致している。join の待ち受け（POL-0008）と mount ユニットの起動し直し（INV-0105）も決まり、実装が迷わない。
       concerns:
-          - POL-0002 の新しい判定は、INV-0008（大きい番号の設定ほど新しい）に頼っています。ロールバックの N+2 で削除が取り消された場合や、停止中に続けて 2 台を削除した場合に、取り除かれる PC と残る PC が正しく分かれることを、機能仕様の受け入れ条件か E2E で確かめてください。
-          - 参加中に uninstall した PC が join で戻るときは、join の相手と、取得した設定にある参加済みの PC に番号を問い合わせ、最大の番号の設定で自分が参加済みかを判定します。全 PC が応答しないときに拒む（join_rejected）ことを、受け入れ条件で明示しておくとよいです。
-          - sdh check の SIGNOFF-STALE は、model を直したので承認が失効したことを知らせる警告で、想定どおりのものです。合議が通ったら承認を記録し直してください。未観測 39 件はコードと環境の結果がまだ無いためで、この工程では妥当です。
+          - INV-0020 の根拠は「AI が決めた」だけだが、apply で削除しないことは人の答えなので、次に触るときに根拠へ書き足すとよい。
     - panelist: advocate-2
       stance: advocate
       vote: approve
-      reason: 仕様からストーリーへの順で見ました。POL-0002 の取り除く条件が「自分の確定した番号より大きい番号を持つ PC が『問い合わせた PC が参加済みでない』と返したとき」に変わり、前回 skeptic-2 が挙げた 2 つの場合は、どちらも取り除きの判定に数えなくなりました。1 つは応答した PC が 0 台のとき、もう 1 つは left の PC（参加していない PC）の応答です。これで、人の答え「削除した PC は受け付けない」と、共有ストレージを壊さないことの両方に応えています。機能仕様と戦術設計の段階で得た人の答え（参加中の uninstall は案内して実行する、install を拒んで join か --fresh を案内する、join だけで戻れる、mergerfs は kuramori と同じ入手先、自分自身の削除を拒む）も、POL-0007・INV-0014・join_existing_member・POL-0101・INV-0010 と FLOW-0001 の詳細に食い違いなく入っており、sdh check にもエラーは無いので、次の工程へ進めてよいと判断しました。
+      reason: 前回の後の差分（INV-0016 から 0020、left に戻る遷移、POL-0008 の join の待ち受け）は人の答えを状態と不変条件に落としており、join する PC が 8740 番を開けずに拒まれる欠けも解けている。ストーリーの参加、変更、削除の操作を実装へ進めるだけの決定がそろっている。
       concerns:
-          - membership の状態遷移では、join_rejected と join_expired が joining から unjoined へ移ります。left の PC（参加中に uninstall した PC など）が join を拒まれたとき、state.toml の「参加していない」の記録が残るかが書かれていません（INV-0014 は、この記録を見て install を拒みます）。機能仕様で「join の途中は state.toml を書き換えない」とはっきり書くとよいです。
-          - 新しい POL-0002 では、大きい番号を持つ PC が 1 台も応答しなければ（たとえば、削除した側の PC がみな停止している）、削除された PC は取り除かれず、元の設定のまま動き続けます。人の答えには反しませんが、この場合を受け入れ条件として残しておくとよいです。
-          - SIGNOFF-STALE の警告は、model の承認がこの直しで失効したことを示すだけです。合議が通ったら sdh approve model で承認を記録し直してください。
-    - panelist: skeptic-1
-      stance: skeptic
-      vote: approve
-      reason: '人の答え「削除した PC は後で起動しても受け付けない」と、仕様の POL-0002 と FLOW-0001 の詳細の同期の項を照らし合わせた。取り除く条件が「自分より大きい番号の PC が『問い合わせた PC が確定した設定で参加済みでない』と返したとき」に変わったので、前回の反対の 2 つの穴は塞がっている。1 つは応答が 0 台のとき条件が成り立つ穴、もう 1 つは left の PC の応答で取り除かれる穴（「応答した PC 自身が参加していない」は数えない）。stage: feature と model の人の答えは、POL-0007・INV-0014・join_existing_member・POL-0101・INV-0106・INV-0015・POL-0303 と capacity にそれぞれ食い違いなく入っており、次の実装の工程も迷わず進める。'
-      concerns:
-          - 新しく作るときの手順（ほかの PC で削除してから install --fresh）を守らなかった場合の振る舞いが書かれていない。新しく作った側の番号が元の仲間の PC の番号を超えると、元の仲間の PC が POL-0002 で自分を取り除くおそれがある。README か INV-0014 の案内に、その危険を一言足すとよい。
-          - request_join の遷移元に idle（参加済み）が入っている。しかし、参加中に uninstall した PC が join するのは left からで、idle から join する場面が detail に書かれていない。実装の前に、この遷移の意味を決めるか取り除くとよい。
-          - sdh check の SIGNOFF-STALE は、この合議で承認し直せば消える。未観測 39 件は、コードと環境の結果がまだ無いためで、この工程では妥当。
+          - join の始める前の状態、許可した 8740 番、この join が起動した常駐プロセスかどうかの扱いは POL-0008 の 1 文に集中しているので、実装ではテストで分岐を押さえる必要がある。
     - panelist: neutral-1
       stance: neutral
       vote: approve
-      reason: 前回の反対の理由（skeptic-2）は解けている。POL-0002 は、拒むときの理由を 3 種類に分け、応答した PC の確定した番号も返すようにした。そのうえで、自分より大きい番号の PC から「確定した設定で参加済みでない」と返されたときだけ leave する、と変えた（「全 PC」という全称は使わない）。これで、応答が 0 台のとき・応答した PC 自身が left のとき・確定していない設定が残った PC の古い応答のときに、まだ参加している PC が自分を取り除くことは無くなった。人の答え「削除した PC は受け付けない」も守られている。機能仕様と戦術設計で得た人の答えは、どれも食い違いなく入っている：参加中の uninstall は案内して取り除く（POL-0007）、install の拒否と --fresh（INV-0014）、join だけで戻る（join_existing_member）、mergerfs の入手先は kuramori と同じ（POL-0101）、容量が分からない PC は「不明」と出す（POL-0303）。どれもストーリーの「Web 画面で設定を変えると全 PC に反映される」に沿っており、次の工程は迷わず進める。
+      reason: 追加した不変条件（INV-0016 から INV-0020）と POL-0008 は、識別子、参加待ち、ディスクを提供する PC が 1 台以上、apply で削除しない、という人の答えと一致しています。join の失敗時に left か unjoined に戻る状態の移り方もそろっていて、機能仕様と実装が迷わず進めます。
       concerns:
-          - sdh check の SIGNOFF-STALE は、承認の記録の後にファイルが変わったという警告で、エラーではない。合議が通った後に sdh approve model で記録し直すこと。未観測の 39 件は、コードと環境の結果がまだ無いためで、この工程では妥当。
-          - POL-0002 の新しい判定（大きい番号の PC の拒みだけ数える・応答 0 台では leave しない・left の PC の応答は数えない）と join_existing_member は、文言どおりに作ると壊れやすい境目。機能仕様の受け入れ条件では、1 台だけの構成・2 台を続けて削除・削除の後に参加待ちとして追加し直した場合を、それぞれ検証できる形にしてほしい。
-          - POL-0101 では、moyai の Releases から取るときのタグに、その PC の moyai のバージョンを使う。そのため PC ごとに moyai のバージョンが違うと、一部の PC だけ失敗してロールバックになりうる。README で全 PC のバージョンをそろえるよう案内する点を、実装の工程で落とさないこと。
+          - join の間に 8740 番だけを開閉する操作は membership の POL-0008 にありますが、provisioning のモデルと適用の窓口（POL-0006）には対応する操作が書かれていないので、実装で窓口を足す必要があります。
+    - panelist: skeptic-1
+      stance: skeptic
+      vote: reject
+      reason: 「全 PC から同じ共有ストレージ（/mnt/pool）を使う」に必要な、他の PC のディスクの束ね先が決まっていません。自分の分は pool-data の下なのに、他の PC の分はマウント先そのものと読め、FEAT の受け入れ条件もそう読んでいます（前回の修正そのものに問題は見つかりません）。
+      concerns:
+          - provisioning と monitoring の BranchSet の remote_branch に、束ねるパスは <マウント先>/pool-data だと明記してください。マウント先そのものを束ねると、同じファイルが PC によって /mnt/pool/x と /mnt/pool/pool-data/x に分かれ、切り離し後に残る空のローカルディレクトリへ書き込まれます（ENV-0005 の breaks の状態）。
+          - OS を入れ直すなどで state.toml を失った参加済みの PC が join した場合が未定義です。from unjoined で相手は参加済みとして設定だけを返すため、拒むか戻すかと、出す案内を決めてください。
+          - 参加していない PC（left・unjoined）で moyai apply や Web 画面の変更をした場合に、予約の前に拒む不変条件がありません。
     - panelist: skeptic-2
       stance: skeptic
       vote: approve
-      reason: '前回私が反対した理由は解けていた。POL-0002 は、自分の確定した番号より大きい番号を持つ PC が「問い合わせた PC が確定した設定で参加済みでない」と返したときだけ leave する条件に変わっている。応答が 0 台でも、left の PC だけが応答しても、自分の番号以下の PC が古い応答を返しても、まだ参加している PC が取り除かれることはない。これは人の答え「削除した PC は後で起動しても受け付けない」と「起動したら自動でそろえる」の両方に合う。stage: feature と stage: model の人の答え（参加中の uninstall は案内して取り除く・install を拒んで join か --fresh を案内する・join だけで戻れる・mergerfs は kuramori と同じ入手先）は、POL-0007・INV-0014・join_existing_member・POL-0101 に食い違いなく入っている。拒む理由の書き方は、membership の model、FLOW-0001 の詳細、context-map の三つでそろっていた。'
+      reason: 修正後の membership と provisioning のモデルは、参加待ち、join だけで戻る、ディスクを出す PC が 1 台必須、apply で削除しない、識別子で防ぐ、という人の答えを不変条件と状態の遷移で表しています。
       concerns:
-          - join の途中の PC（joining・join_pending。前に参加していて、古い確定した設定が残っている PC）が、ほかの PC の同期の問い合わせにどの理由で答えるかが書かれていない（POL-0007 が決めているのは left の PC の答え方だけ）。機能仕様で「応答した PC 自身が参加していない」に寄せると決めておくと、実装で迷わない。
-          - 前回の賛成の票の多くが「直した箇所は直した後にレビューされていない」と懸念していた。今回の直し（POL-0002 の番号の比較、join_existing_member）は AI レビューの 2 回目で指摘なしになった。それでも、次の三つは受け入れ条件で検証できる形にしておくべき。2 台を続けて削除する場面、確定していない設定が残った PC の古い応答で取り除かれない場面、ロールバックに失敗した join の相手から join_existing_member で戻る場面。
-          - sdh check は条件付きの合格だった。承認の失効（SIGNOFF-STALE）は、この合議で確認し直したものとして扱った。未観測 39 件は、コードと環境の結果がまだ無いためで、この工程では妥当と判断した。
+          - POL-0402-PEER-TIMEOUT に「参加済みにする変更の依頼」の上限時間がありません（配布やロールバックの最大 120 秒を待つ通信なので、短い値を使うと join が失敗します）。
+          - 共有ストレージのマウントオプション（category.create=epmfs など）と NFS の公開オプション（no_root_squash など）が、どのモデルの規則にも書かれていません。
