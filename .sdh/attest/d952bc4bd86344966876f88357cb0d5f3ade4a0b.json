@@ -1,0 +1,3208 @@
+{
+  "format": "sdh/attest@1",
+  "commit": "d952bc4bd86344966876f88357cb0d5f3ade4a0b",
+  "dirty": false,
+  "command": [
+    "sh",
+    "-c",
+    "cargo clippy --all-targets --message-format=json \u003e clippy.json; cargo llvm-cov --lcov --output-path lcov.info -- --show-output"
+  ],
+  "exit_code": 0,
+  "at": "2026-12-29T18:42:46Z",
+  "tool_version": "0.12.4",
+  "reader": "cargo-test",
+  "results": {
+    "AC-0001-01-FIRST": "pass",
+    "AC-0001-02-APPLY-ORDER": "pass",
+    "AC-0001-03-MERGERFS-OFFICIAL": "pass",
+    "AC-0001-04-MERGERFS-OWN": "pass",
+    "AC-0001-05-MERGERFS-PINNED": "pass",
+    "AC-0001-06-MERGERFS-KEEP": "pass",
+    "AC-0001-07-MERGERFS-NONE": "pass",
+    "AC-0001-08-RATE-LIMIT": "pass",
+    "AC-0001-09-VALIDATE": "pass",
+    "AC-0001-10-MERGERFS-VERSION": "pass",
+    "AC-0001-11-PRIOR-RECORD": "pass",
+    "AC-0001-12-FRESH": "pass",
+    "AC-0001-13-NO-SHELL": "pass",
+    "AC-0001-14-RPM": "pass",
+    "AC-0001-15-CLIENT": "pass",
+    "AC-0001-16-PENDING-NOT-EXPORTED": "pass",
+    "AC-0001-17-NEW-UNIT-FAIL": "pass",
+    "AC-0001-18-README": "pass",
+    "AC-0001-19-CONFIG": "pass",
+    "AC-0001-20-SELF": "pass",
+    "AC-0001-21-NEEDS-STORAGE": "pass",
+    "AC-0001-22-FRESH-FAIL": "pass",
+    "AC-0001-23-RPM-RESTART": "pass",
+    "AC-0001-24-POOL-MOUNT": "pass",
+    "AC-0001-25-EXPORT": "pass",
+    "AC-0001-26-BOOT": "pass",
+    "AC-0001-32-CLIENT-OPTIONS": "pass",
+    "AC-0002-01-JOIN": "pass",
+    "AC-0002-02-BRANCHES": "pass",
+    "AC-0002-03-NOT-PENDING": "pass",
+    "AC-0002-04-REJECTED": "pass",
+    "AC-0002-05-ROLLED-BACK": "pass",
+    "AC-0002-06-REJOIN": "pass",
+    "AC-0002-07-REJOIN-REMOVED": "pass",
+    "AC-0002-08-PEER-TIMEOUT": "pass",
+    "AC-0002-09-MEMBER-JOIN": "pass",
+    "AC-0002-10-JOINING-REPLY": "pass",
+    "AC-0002-11-OTHER-POOL": "pass",
+    "AC-0002-12-REJOIN-NO-REPLY": "pass",
+    "AC-0002-13-RECOVER-MEMBER": "pass",
+    "AC-0002-14-LEFT-KEPT": "pass",
+    "AC-0002-15-REJOIN-APPLY-FAIL": "pass",
+    "AC-0002-16-PENDING-NO-ID": "pass",
+    "AC-0002-17-LISTEN": "pass",
+    "AC-0002-18-LISTEN-ROLLBACK": "pass",
+    "AC-0002-19-LISTEN-RUNNING": "pass",
+    "AC-0002-20-LISTEN-RESTART": "pass",
+    "AC-0002-21-RESTART-MEMBER": "pass",
+    "AC-0002-22-PEER-UNREACHABLE": "pass",
+    "AC-0002-23-LOST-STATE": "pass",
+    "AC-0003-01-DISTRIBUTE": "pass",
+    "AC-0003-02-REJECT": "pass",
+    "AC-0003-03-RESERVED": "pass",
+    "AC-0003-04-ROLLBACK": "pass",
+    "AC-0003-05-ROLLBACK-FAIL": "pass",
+    "AC-0003-06-STALE": "pass",
+    "AC-0003-07-SELF-REMOVAL": "pass",
+    "AC-0003-08-LAN": "pass",
+    "AC-0003-09-MINFREE": "pass",
+    "AC-0003-10-LAN-RANGE": "pass",
+    "AC-0003-11-ORIGIN": "pass",
+    "AC-0003-12-UNAPPLIED": "pass",
+    "AC-0003-13-ADD-PENDING": "pass",
+    "AC-0003-14-PENDING-DOWN": "pass",
+    "AC-0003-15-WEB-SCOPE": "pass",
+    "AC-0003-16-EXTEND": "pass",
+    "AC-0003-17-RELEASE": "pass",
+    "AC-0003-18-SCREEN-ERROR": "pass",
+    "AC-0003-19-FORBIDDEN": "pass",
+    "AC-0003-20-PATH-BUSY": "pass",
+    "AC-0003-21-SINGLE": "pass",
+    "AC-0003-22-OTHER-POOL": "pass",
+    "AC-0003-23-APPLY-STATUS": "pass",
+    "AC-0003-24-APPLY-ROLE": "pass",
+    "AC-0003-25-LAST-STORAGE": "pass",
+    "AC-0003-26-UNIT-CHANGED": "pass",
+    "AC-0003-27-APPLY-REMOVE": "pass",
+    "AC-0003-28-UNIT-UNREACHABLE": "pass",
+    "AC-0003-29-NOT-MEMBER": "pass",
+    "AC-0004-01-CONFIRM": "pass",
+    "AC-0004-02-EXCLUDE": "pass",
+    "AC-0004-03-NOTIFY": "pass",
+    "AC-0004-04-MANAGED-ONLY": "pass",
+    "AC-0004-05-REFUSE-REMOVED": "pass",
+    "AC-0004-06-NOTIFY-OTHER-POOL": "pass",
+    "AC-0004-07-BUSY": "pass",
+    "AC-0005-01-SYNC": "pass",
+    "AC-0005-02-RETRY": "pass",
+    "AC-0005-03-RESERVED-NO-SYNC": "pass",
+    "AC-0005-04-REMOVED-WHILE-DOWN": "pass",
+    "AC-0005-05-NOT-COUNTED": "pass",
+    "AC-0005-06-REJOINED-PENDING": "pass",
+    "AC-0005-07-FORMAT": "pass",
+    "AC-0005-08-RECOVER-HIGHER": "pass",
+    "AC-0005-09-RECOVER-RESTORE": "pass",
+    "AC-0005-10-STARTUP": "pass",
+    "AC-0005-11-STARTUP-LEFT": "pass",
+    "AC-0006-01-DETACH": "pass",
+    "AC-0006-02-WORST": "pass",
+    "AC-0006-03-INTERVAL": "pass",
+    "AC-0006-04-REMOUNT": "pass",
+    "AC-0006-05-NO-REMOUNT": "pass",
+    "AC-0006-06-FOLLOW": "pass",
+    "AC-0007-01-NODES": "pass",
+    "AC-0007-02-FRESH": "pass",
+    "AC-0007-03-REMOVED-NOT-LISTED": "pass",
+    "AC-0007-04-CONFIG-STATE": "pass",
+    "AC-0007-05-SIZE": "pass",
+    "AC-0007-06-NO-REFRESH": "pass",
+    "AC-0007-07-POOL-MOUNT": "pass",
+    "AC-0008-01-UNINSTALL": "pass",
+    "AC-0008-02-WHILE-MEMBER": "pass",
+    "AC-0008-03-IN-CHANGE": "pass",
+    "AC-0008-04-AGAIN": "pass",
+    "AC-0008-05-UNJOINED": "pass",
+    "AC-0009-01-MOVE": "pass",
+    "AC-0009-02-PRECONDITIONS": "pass",
+    "AC-0009-03-IN-USE": "pass",
+    "AC-0009-04-IN-USE-DETECT": "pass",
+    "AC-0009-05-QUERY": "pass",
+    "AC-0009-06-RESERVATION": "pass",
+    "AC-0009-07-CHANGE-DURING-MOVE": "pass",
+    "AC-0009-08-VERIFY-FAILS": "pass",
+    "AC-0009-09-ORDER": "pass",
+    "AC-0009-10-SAME-NAME": "pass",
+    "AC-0009-11-RECOVER": "pass",
+    "AC-0009-12-SIGNAL": "pass",
+    "AC-0009-13-OUTPUT": "pass",
+    "AC-0009-14-README": "pass",
+    "AC-0009-15-RERUN": "pass",
+    "AC-0009-16-DELETE-FAILS": "pass",
+    "AC-0009-17-LOST-RESERVATION": "pass",
+    "AC-0009-18-UNMOUNTED": "pass"
+  },
+  "tests": {
+    "ac_0001_01_first_install": "pass",
+    "ac_0001_01_hand_written_file_kept": "pass",
+    "ac_0001_02_apply_order": "pass",
+    "ac_0001_03_mergerfs_official": "pass",
+    "ac_0001_04_mergerfs_from_moyai_releases": "pass",
+    "ac_0001_05_mergerfs_pinned": "pass",
+    "ac_0001_06_broken_state": "pass",
+    "ac_0001_06_mergerfs_already_installed": "pass",
+    "ac_0001_07_no_rpm_anywhere": "pass",
+    "ac_0001_08_rate_limit": "pass",
+    "ac_0001_09_member_outside_lan": "pass",
+    "ac_0001_10_mergerfs_version_too_old": "pass",
+    "ac_0001_11_prior_record": "pass",
+    "ac_0001_12_fresh": "pass",
+    "ac_0001_13_no_shell_and_timeout": "pass",
+    "ac_0001_14_release_workflow": "pass",
+    "ac_0001_15_client_apply": "pass",
+    "ac_0001_16_pending_not_exported": "pass",
+    "ac_0001_17_new_unit_start_failure": "pass",
+    "ac_0001_18_readme": "pass",
+    "ac_0001_19_config_option": "pass",
+    "ac_0001_20_self_option": "pass",
+    "ac_0001_21_needs_storage": "pass",
+    "ac_0001_22_fresh_failure_keeps_record": "pass",
+    "ac_0001_23_rpm_restarts_service": "pass",
+    "ac_0001_24_pool_mount_unit": "pass",
+    "ac_0001_25_export": "pass",
+    "ac_0001_26_units_enabled_for_boot": "pass",
+    "ac_0001_32_client_options": "pass",
+    "ac_0002_01_join": "pass",
+    "ac_0002_02_branches_replaced_without_remount": "pass",
+    "ac_0002_03_not_pending": "pass",
+    "ac_0002_04_rejected": "pass",
+    "ac_0002_05_rolled_back": "pass",
+    "ac_0002_06_rejoin": "pass",
+    "ac_0002_07_rejoin_after_added_again": "pass",
+    "ac_0002_07_rejoin_after_removed": "pass",
+    "ac_0002_07_rejoin_after_removed_restart": "pass",
+    "ac_0002_08_peer_timeout": "pass",
+    "ac_0002_08_server_limits": "pass",
+    "ac_0002_09_member_join": "pass",
+    "ac_0002_10_joining_reply": "pass",
+    "ac_0002_11_other_pool": "pass",
+    "ac_0002_12_rejoin_without_revision_replies": "pass",
+    "ac_0002_13_recover_as_member": "pass",
+    "ac_0002_14_left_record_kept": "pass",
+    "ac_0002_15_rejoin_apply_failure": "pass",
+    "ac_0002_16_pending_without_pool_id": "pass",
+    "ac_0002_17_listen_before_request": "pass",
+    "ac_0002_18_listen_expired": "pass",
+    "ac_0002_18_listen_rolled_back": "pass",
+    "ac_0002_19_listen_daemon_already_running": "pass",
+    "ac_0002_20_restart_during_join": "pass",
+    "ac_0002_21_restart_after_distribution": "pass",
+    "ac_0002_21_restart_apply_retry": "pass",
+    "ac_0002_21_restart_peer_silent": "pass",
+    "ac_0002_21_waiting_cancelled_by_uninstall": "pass",
+    "ac_0002_21_waiting_enables_daemon": "pass",
+    "ac_0002_22_peer_unreachable": "pass",
+    "ac_0002_23_lost_state": "pass",
+    "ac_0003_01_distribute": "pass",
+    "ac_0003_02_reject_silent": "pass",
+    "ac_0003_03_reserved": "pass",
+    "ac_0003_04_rollback": "pass",
+    "ac_0003_05_rollback_fail": "pass",
+    "ac_0003_06_stale": "pass",
+    "ac_0003_06_stale_resubmit": "pass",
+    "ac_0003_07_self_removal": "pass",
+    "ac_0003_08_input_error_recorded": "pass",
+    "ac_0003_08_lan": "pass",
+    "ac_0003_09_min_free": "pass",
+    "ac_0003_10_lan_range": "pass",
+    "ac_0003_11_origin": "pass",
+    "ac_0003_12_unapplied": "pass",
+    "ac_0003_13_add_pending": "pass",
+    "ac_0003_14_pending_down": "pass",
+    "ac_0003_15_web_scope": "pass",
+    "ac_0003_16_extend": "pass",
+    "ac_0003_17_release": "pass",
+    "ac_0003_18_screen_error": "pass",
+    "ac_0003_19_forbidden": "pass",
+    "ac_0003_20_branch_dir_busy": "pass",
+    "ac_0003_20_path_busy": "pass",
+    "ac_0003_21_single": "pass",
+    "ac_0003_22_other_pool": "pass",
+    "ac_0003_23_apply_status": "pass",
+    "ac_0003_23_omitted_items_kept": "pass",
+    "ac_0003_24_apply_role": "pass",
+    "ac_0003_25_last_storage": "pass",
+    "ac_0003_26_stop_failed_retry": "pass",
+    "ac_0003_26_unit_changed": "pass",
+    "ac_0003_27_apply_remove": "pass",
+    "ac_0003_28_unit_unreachable": "pass",
+    "ac_0003_29_not_member": "pass",
+    "ac_0004_01_confirm": "pass",
+    "ac_0004_02_exclude": "pass",
+    "ac_0004_03_notify": "pass",
+    "ac_0004_04_managed_only": "pass",
+    "ac_0004_05_refuse_removed": "pass",
+    "ac_0004_06_notify_other_pool": "pass",
+    "ac_0004_07_busy": "pass",
+    "ac_0005_01_failure_result_kept": "pass",
+    "ac_0005_01_sync": "pass",
+    "ac_0005_02_retry": "pass",
+    "ac_0005_03_reserved_no_sync": "pass",
+    "ac_0005_04_removed_while_down": "pass",
+    "ac_0005_05_not_counted": "pass",
+    "ac_0005_06_rejoined_pending": "pass",
+    "ac_0005_07_format": "pass",
+    "ac_0005_08_recover_higher": "pass",
+    "ac_0005_09_recover_restore": "pass",
+    "ac_0005_09_restore_retried": "pass",
+    "ac_0005_10_startup": "pass",
+    "ac_0005_11_startup_left": "pass",
+    "ac_0006_01_detach": "pass",
+    "ac_0006_01_slow_reset_failed": "pass",
+    "ac_0006_02_worst": "pass",
+    "ac_0006_03_interval": "pass",
+    "ac_0006_04_remount": "pass",
+    "ac_0006_05_no_remount": "pass",
+    "ac_0006_06_follow": "pass",
+    "ac_0007_01_nodes": "pass",
+    "ac_0007_01_refused": "pass",
+    "ac_0007_02_fresh": "pass",
+    "ac_0007_03_removed_not_listed": "pass",
+    "ac_0007_04_config_state": "pass",
+    "ac_0007_05_size": "pass",
+    "ac_0007_05_unknown_total": "pass",
+    "ac_0007_06_no_refresh": "pass",
+    "ac_0007_07_pool_mount": "pass",
+    "ac_0008_01_daemon_reload_after_dropin": "pass",
+    "ac_0008_01_firewall_reload_retried": "pass",
+    "ac_0008_01_firewalld_stopped": "pass",
+    "ac_0008_01_uninstall": "pass",
+    "ac_0008_02_while_member": "pass",
+    "ac_0008_03_in_change": "pass",
+    "ac_0008_04_again": "pass",
+    "ac_0008_05_unjoined": "pass",
+    "ac_0009_01_move": "pass",
+    "ac_0009_02_mount_on_source": "pass",
+    "ac_0009_02_preconditions": "pass",
+    "ac_0009_03_in_use": "pass",
+    "ac_0009_04_in_use_detect": "pass",
+    "ac_0009_05_query": "pass",
+    "ac_0009_06_reservation": "pass",
+    "ac_0009_07_change_during_move": "pass",
+    "ac_0009_08_verify_fails": "pass",
+    "ac_0009_09_order": "pass",
+    "ac_0009_10_same_name": "pass",
+    "ac_0009_11_recover": "pass",
+    "ac_0009_11_retries": "pass",
+    "ac_0009_11_target_left": "pass",
+    "ac_0009_12_copy_is_stopped": "pass",
+    "ac_0009_12_signal": "pass",
+    "ac_0009_12_signal_before_record": "pass",
+    "ac_0009_13_output": "pass",
+    "ac_0009_14_readme": "pass",
+    "ac_0009_15_rerun": "pass",
+    "ac_0009_16_delete_fails": "pass",
+    "ac_0009_17_extend_fails_before_publish": "pass",
+    "ac_0009_17_lost_reservation": "pass",
+    "ac_0009_18_third_disk": "pass",
+    "ac_0009_18_unmounted": "pass",
+    "env_0005_mergerfs_skip": "skip",
+    "env_0006_mergerfs_epmfs": "skip",
+    "env_0008_mergerfs_branches": "skip",
+    "env_0012_mergerfs_minfree": "skip",
+    "env_0013_mergerfs_epff": "skip",
+    "env_0015_cp_preserves": "skip",
+    "foundation::infrastructure::command::tests::grandchild_holding_the_pipe_is_stopped": "pass",
+    "foundation::infrastructure::fs::tests::writes_from_threads_do_not_collide_and_ignore_umask": "pass",
+    "foundation::infrastructure::http::tests::download_over_limit_is_an_error": "pass",
+    "screens": "pass"
+  },
+  "env": "linux/x86_64",
+  "evidence": {
+    "ac_0001_01_first_install": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\n192.168.1.11 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"\n実際: 変更の番号=1、識別子=941b0a38-9db9-4dde-85b7-106985335e1a、192.168.1.11=Member { ip: 192.168.1.11, role: Storage, joined: false }",
+    "ac_0001_01_hand_written_file_kept": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\n192.168.1.11 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"",
+    "ac_0001_02_apply_order": "実際: コマンドの順の位置=[4, 6, 18, 21, 24]、公開=\"# managed-by: moyai\\n/srv/pool 192.168.1.11(rw,sync,no_subtree_check,no_root_squash)\\n\"\n実際: ブランチのユニット=\"# managed-by: moyai\\n[Unit]\\nDescription=moyai branch from 192.168.1.11\\nWants=network-online.target\\nAfter=network-online.target\\n\\n[Mount]\\nWhat=192.168.1.11:/srv/pool\\nWhere=/mnt/branches/192.168.1.11\\nType=nfs4\\nOptions=nfsvers=4.2,soft,timeo=100,retrans=5,addr=192.168.1.11\\nTimeoutSec=8\\n\\n[Install]\\nWantedBy=remote-fs.target\\n\"、共有ストレージのユニット=\"# managed-by: moyai\\n[Unit]\\nDescription=moyai pool\\nDefaultDependencies=no\\nWants=network-online.target mnt-branches-192.168.1.11.mount\\nAfter=network-online.target remote-fs-pre.target mnt-branches-192.168.1.11.mount\\nBefore=remote-fs.target umount.target\\nConflicts=umount.target\\n\\n[Mount]\\nWhat=/srv/pool/pool-data:/mnt/branches/192.168.1.11/pool-data\\nWhere=/mnt/pool\\nType=mergerfs\\nOptions=allow_other,category.create=epff,minfreespace=10G,passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool\\n\\n[Install]\\nWantedBy=remote-fs.target\\n\"",
+    "ac_0001_03_mergerfs_official": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\n公式の GitHub Releases から mergerfs 2.41.1 を入れました\\n192.168.1.11 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"\n実際: dnf=dnf install -y /tmp/.tmpodfGof/var/cache/moyai/mergerfs-2.41.1-1.fc45.x86_64.rpm",
+    "ac_0001_04_mergerfs_from_moyai_releases": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\nmoyai の GitHub Releases から mergerfs 2.42.0 を入れました\\n192.168.1.11 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"\n実際: 取得した URL=[\"https://api.github.com/repos/trapexit/mergerfs/releases?per_page=100\", \"https://api.github.com/repos/perorin0418/moyai/releases?per_page=100\", \"https://github.com/perorin0418/moyai/releases/download/v0.1.0/mergerfs-2.42.0-1.fc45.aarch64.rpm\"]",
+    "ac_0001_05_mergerfs_pinned": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\n公式の GitHub Releases から mergerfs 2.41.1 を入れました\\n192.168.1.11 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"\n実際: 取得した URL=[\"https://github.com/trapexit/mergerfs/releases/download/2.41.1/mergerfs-2.41.1-1.fc45.x86_64.rpm\"]",
+    "ac_0001_06_broken_state": "実際: 終了コード=1、出力=\"/etc/moyai/state.toml を読み書きできません（TOML parse error at line 1, column 11\\n  |\\n1 | broken = [\\n  |           ^\\ninvalid array\\nexpected `]`\\n）\"\n実際: 終了コード=1、出力=\"/etc/moyai/state.toml を読み書きできません（TOML parse error at line 1, column 11\\n  |\\n1 | broken = [\\n  |           ^\\ninvalid array\\nexpected `]`\\n）\"\n実際: 終了コード=1、出力=\"/etc/moyai/state.toml を読み書きできません（TOML parse error at line 1, column 11\\n  |\\n1 | broken = [\\n  |           ^\\ninvalid array\\nexpected `]`\\n）\"\n実際: 終了コード=1、出力=\"/etc/moyai/state.toml を読み書きできません（TOML parse error at line 1, column 11\\n  |\\n1 | broken = [\\n  |           ^\\ninvalid array\\nexpected `]`\\n）\"\n実際: 終了コード=1、出力=\"/etc/moyai/state.toml を読み書きできません（TOML parse error at line 1, column 11\\n  |\\n1 | broken = [\\n  |           ^\\ninvalid array\\nexpected `]`\\n）\"",
+    "ac_0001_06_mergerfs_already_installed": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\n192.168.1.11 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"\n実際: 取得した URL=[]、dnf install=false",
+    "ac_0001_07_no_rpm_anywhere": "実際: 終了コード=1、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\nこの Fedora 向けの mergerfs の RPM がありません（fc45・x86_64）\"\n実際: state.toml=None",
+    "ac_0001_08_rate_limit": "実際: 終了コード=1、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\nGitHub の API の回数の上限に達しました。設定ファイルの mergerfs_version で mergerfs のバージョンを指定すると、一覧を取得せずに入れられます\"",
+    "ac_0001_09_member_outside_lan": "実際: 終了コード=1、出力=\"10.0.0.5 は LAN の範囲 192.168.1.0/24 に入っていません\"\n実際: 実行したコマンド=[]",
+    "ac_0001_10_mergerfs_version_too_old": "実際: 終了コード=1、出力=\"mergerfs のバージョンは 2.41.0 以上を指定してください\"\n実際: 実行したコマンド=[]",
+    "ac_0001_11_prior_record": "実際: 終了コード=1、出力=\"この PC には、前に参加していた記録があります。\\n元の仲間に戻るなら：sudo moyai join \u003cほかの PC の IP\u003e（ほかの PC で削除済みなら、先に Web 画面で参加待ちとして追加してください）\\n新しく作るなら：ほかの PC の Web 画面でこの PC を削除してから、sudo moyai install --fresh\"\n実際: state.toml の変化=false",
+    "ac_0001_12_fresh": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\n192.168.1.11 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"\n実際: 変更の番号=1、設定=PoolConfig { format: FormatNumber(1), revision: ConfigRevision(1), lan_range: LanRange { address: 192.168.1.0, prefix: 24 }, disk_dir: \"/srv/pool\", pool_dir: \"/mnt/pool\", branch_dir: \"/mnt/branches\", min_free: MinFree(\"10G\"), mergerfs_version: None, members: [Member { ip: 192.168.1.10, role: Storage, joined: true }, Member { ip: 192.168.1.11, role: Storage, joined: false }] }",
+    "ac_0001_13_no_shell_and_timeout": "実際: 引数のまま渡った=true、exportfs の上限=10s、結果=Err(\"exportfs が時間内に終わりませんでした\")\n実際: 出力=\"/srv/pool; touch /tmp/.tmpzu1oHT/x\"、ファイルが作られた=false、停止の結果=Err(TimedOut(\"sleep\"))、202.417296ms",
+    "ac_0001_14_release_workflow": "実際: dnf install の位置=1917、マウントの位置=2091、Releases に置く位置=2782",
+    "ac_0001_15_client_apply": "実際: 規則={\"rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\"}、exportfs=false",
+    "ac_0001_16_pending_not_exported": "実際: 公開=\"# managed-by: moyai\\n\"、ブランチ=/srv/pool/pool-data",
+    "ac_0001_17_new_unit_start_failure": "実際: 適用=Ok([])、192.168.1.11=未接続",
+    "ac_0001_18_readme": "実際: IP アドレスを固定=true\n実際: UID を一致=true\n実際: moyai のバージョンを一致=true\n実際: 信頼できる LAN=true\n実際: IP アドレスの URL=true\n実際: 最大 60 秒=true\n実際: Fedora 44 の aarch64 は確認していません=true\n実際: 実機 2 台で測った待ち時間=true\n実際: sudo dnf install=true\n実際: 更新=true\n実際: chown=true",
+    "ac_0001_19_config_option": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\n192.168.1.11 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"\n実際: 参加する PC=[(192.168.1.10, true), (192.168.1.11, false)]",
+    "ac_0001_20_self_option": "実際: 終了コード=2、出力=\"この PC の IP を 1 つに決められません。--self \u003cIP\u003e を付けてください（この PC の IP：192.168.1.10、192.168.1.20）\"\n実際: 1 回目=2、コマンド=[]\n実際: 終了コード=0、出力=\"この PC の IP を 1 つに決められません。--self \u003cIP\u003e を付けてください（この PC の IP：192.168.1.10、192.168.1.20）\\nこの PC：192.168.1.10（ストレージを提供する）として適用します\\n192.168.1.20 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"\n実際: 2 回目=0、この PC=Some(192.168.1.10)",
+    "ac_0001_21_needs_storage": "実際: 終了コード=1、出力=\"ディスクを提供する PC が 1 台は必要です\"\n実際: コマンド=[]",
+    "ac_0001_22_fresh_failure_keeps_record": "実際: 終了コード=1、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\nhttps://api.github.com/repos/trapexit/mergerfs/releases?per_page=100 を取得できません（状態コード 404）\"\n実際: 番号=7、識別子=Some(PoolId(\"11111111-1111-4111-8111-111111111111\"))",
+    "ac_0001_23_rpm_restarts_service": "実際: Some(\"%systemd_postun_with_restart moyai.service\")",
+    "ac_0001_24_pool_mount_unit": "実際: 共有ストレージのユニット=\"# managed-by: moyai\\n[Unit]\\nDescription=moyai pool\\nDefaultDependencies=no\\nWants=network-online.target mnt-branches-192.168.1.11.mount\\nAfter=network-online.target remote-fs-pre.target mnt-branches-192.168.1.11.mount\\nBefore=remote-fs.target umount.target\\nConflicts=umount.target\\n\\n[Mount]\\nWhat=/srv/pool/pool-data:/mnt/branches/192.168.1.11/pool-data\\nWhere=/mnt/pool\\nType=mergerfs\\nOptions=allow_other,category.create=epff,minfreespace=10G,passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool\\n\\n[Install]\\nWantedBy=remote-fs.target\\n\"\n実際: ブランチのユニット=\"# managed-by: moyai\\n[Unit]\\nDescription=moyai branch from 192.168.1.11\\nWants=network-online.target\\nAfter=network-online.target\\n\\n[Mount]\\nWhat=192.168.1.11:/srv/pool\\nWhere=/mnt/branches/192.168.1.11\\nType=nfs4\\nOptions=nfsvers=4.2,soft,timeo=100,retrans=5,addr=192.168.1.11\\nTimeoutSec=8\\n\\n[Install]\\nWantedBy=remote-fs.target\\n\"",
+    "ac_0001_25_export": "実際: 公開=\"# managed-by: moyai\\n/srv/pool 192.168.1.11(rw,sync,no_subtree_check,no_root_squash)\\n\"",
+    "ac_0001_26_units_enabled_for_boot": "実際: enable mnt-branches-192.168.1.11.mount=true\n実際: enable mnt-pool.mount=true",
+    "ac_0001_32_client_options": "実際: Options=allow_other,category.create=epmfs,minfreespace=10G,passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool",
+    "ac_0002_01_join": "実際: 終了コード=0、出力=\"参加しました（この PC：192.168.1.12）\"\n実際: A の番号=4、B の番号=4、B=Some(Member { ip: 192.168.1.12, role: Storage, joined: true })",
+    "ac_0002_02_branches_replaced_without_remount": "実際: 終了コード=0、出力=\"参加しました（この PC：192.168.1.11）\"\n実際: ブランチ=/srv/pool/pool-data:/mnt/branches/192.168.1.11/pool-data、起動したユニット=[\"systemctl start mnt-branches-192.168.1.11.mount\"]",
+    "ac_0002_03_not_pending": "実際: 終了コード=1、出力=\"192.168.1.10 の設定にこの PC（192.168.1.13）がありません。ほかの PC の Web 画面で、この PC を参加待ちとして追加してください\"\n実際: A の番号=3",
+    "ac_0002_04_rejected": "実際: 終了コード=1、出力=\"192.168.1.12 が応答しないため、変更しませんでした\\n192.168.1.12 が応答しません\\n192.168.1.12 を起動してから、もう一度実行してください\"\n実際: B のコマンド=[\"systemctl is-active -q moyai.service\", \"systemctl start moyai.service\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --permanent --add-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --reload\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --permanent --remove-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --reload\", \"systemctl stop moyai.service\"]",
+    "ac_0002_05_rolled_back": "実際: 終了コード=1、出力=\"適用に失敗したので、ロールバックしました（変更の番号 5）\\n192.168.1.12：exportfs -ra が失敗しました：exportfs failed\\nロールバックした PC：192.168.1.12\\n192.168.1.12 の状態を確認してから、もう一度実行してください\"\n実際: B のユニット=[]、規則=[]、A の番号=5、B の state.toml=None",
+    "ac_0002_06_rejoin": "実際: 終了コード=0、出力=\"参加済みに戻りました（この PC：192.168.1.11）\"\n実際: A の番号=4、B の番号=6",
+    "ac_0002_07_rejoin_after_added_again": "実際: 終了コード=0、出力=\"参加しました（この PC：192.168.1.11）\"\n実際: A の番号=7、B の番号=7",
+    "ac_0002_07_rejoin_after_removed": "実際: 終了コード=1、出力=\"この PC は既にほかの PC で削除されています。ほかの PC の Web 画面で参加待ちとして追加し、もう一度 sudo moyai join を実行してください\"",
+    "ac_0002_07_rejoin_after_removed_restart": "実際: B の状態=Left、ユニット=[]",
+    "ac_0002_08_peer_timeout": "実際: 結果=Err(\"時間内に応答がありません\")、時間=2.030969941s",
+    "ac_0002_08_server_limits": "実際: 閉じるまで=9.859320306s",
+    "ac_0002_09_member_join": "実際: 終了コード=1、出力=\"この PC は既に参加済みです（moyai status で確認できます）\"\n実際: 予約の要求=0",
+    "ac_0002_10_joining_reply": "実際: 同期=Some(\"応答した PC 自身が参加していない\")、予約=Some(\"応答した PC 自身が参加していない\")",
+    "ac_0002_11_other_pool": "実際: C の理由=Some(\"共有ストレージが違う\")、A の番号=5",
+    "ac_0002_12_rejoin_without_revision_replies": "実際: 終了コード=1、出力=\"確定した変更の番号を確認できないので、参加しませんでした\\n192.168.1.10 が応答しません\\n192.168.1.12 が応答しません\"",
+    "ac_0002_13_recover_as_member": "実際: B の番号=6、状態=Idle",
+    "ac_0002_14_left_record_kept": "実際: 終了コード=1、出力=\"適用に失敗したので、ロールバックしました（変更の番号 5）\\n192.168.1.12：exportfs -ra が失敗しました：exportfs failed\\nロールバックした PC：192.168.1.12\\n192.168.1.12 の状態を確認してから、もう一度実行してください\"\n実際: 状態=Left、ユニット=[]",
+    "ac_0002_15_rejoin_apply_failure": "実際: 終了コード=1、出力=\"exportfs -ra が失敗しました：boom\\nsystemctl start nfs-mountd が失敗しました：boom\"\n実際: ユニット=[]、規則=[]",
+    "ac_0002_16_pending_without_pool_id": "実際: 終了コード=0、出力=\"参加しました（この PC：192.168.1.12）\"\n実際: B の状態=Idle、識別子=Some(PoolId(\"11111111-1111-4111-8111-111111111111\"))",
+    "ac_0002_17_listen_before_request": "実際: 終了コード=0、出力=\"参加しました（この PC：192.168.1.12）\"\n実際: 依頼の前の B のコマンド=[\"systemctl is-active -q moyai.service\", \"systemctl start moyai.service\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --permanent --add-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --reload\"]",
+    "ac_0002_18_listen_expired": "実際: 規則=[]",
+    "ac_0002_18_listen_rolled_back": "実際: 終了コード=1、出力=\"適用に失敗したので、ロールバックしました（変更の番号 5）\\n192.168.1.12：exportfs -ra が失敗しました：exportfs failed\\nロールバックした PC：192.168.1.12\\n192.168.1.12 の状態を確認してから、もう一度実行してください\"\n実際: 規則=[]、常駐プロセス=false",
+    "ac_0002_19_listen_daemon_already_running": "実際: 終了コード=1、出力=\"192.168.1.12 が応答しないため、変更しませんでした\\n192.168.1.12 が応答しません\\n192.168.1.12 を起動してから、もう一度実行してください\"\n実際: 規則=[]、常駐プロセス=true",
+    "ac_0002_20_restart_during_join": "実際: コマンドの終了コード=1、出力=\"常駐プロセスとの接続が切断されました。結果は moyai status で確認してください\"\n実際: 規則=[]、join.toml=None",
+    "ac_0002_21_restart_after_distribution": "実際: B の番号=6、状態=Idle",
+    "ac_0002_21_restart_peer_silent": "実際: B の番号=6、状態=Idle",
+    "ac_0002_21_waiting_cancelled_by_uninstall": "実際: 終了コード=0、出力=\"この PC：IP 未定（参加していない）\\nお知らせ：参加できたかを確認できていないので、確認を続けています。中止するなら sudo moyai uninstall を実行してください\\nこの PC は共有ストレージに参加していません\"\n実際: 終了コード=0、出力=\"この PC：IP 未定（参加していない）\\nお知らせ：参加できたかを確認できていないので、確認を続けています。中止するなら sudo moyai uninstall を実行してください\\nこの PC は共有ストレージに参加していません\\nmoyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\\njoin を中止しました。ほかの PC の Web 画面でこの PC が参加済みになっていれば、削除してください\"\n実際: ユニット=[]、規則=[]",
+    "ac_0002_22_peer_unreachable": "実際: 終了コード=1、出力=\"192.168.1.10 に接続できません（時間内に応答がありません）\"\n実際: B のコマンド=[\"systemctl is-active -q moyai.service\", \"systemctl start moyai.service\", \"systemctl stop moyai.service\"]",
+    "ac_0002_23_lost_state": "実際: 終了コード=1、出力=\"この PC は参加済みとして載っています。ほかの PC の Web 画面で削除して、参加待ちとして追加し直してください\"",
+    "ac_0003_01_distribute": "実際: 確定した変更の番号 A・B・C=(4, 4, 4)\n実際: 画面の上の表示=\u003cdiv class=\"banner\" role=\"status\"\u003e\u003ch2\u003e変更が確定しました（変更の番号 4）｜",
+    "ac_0003_02_reject_silent": "実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003e192.168.1.12 が応答しないため、変更しませんでした｜\u003cp\u003e192.168.1.12 が応答しません｜\u003cp class=\"hint\"\u003e192.168.1.12 を起動してから、もう一度実行してください｜\n実際: 配布の回数=0",
+    "ac_0003_03_reserved": "実際: 終了コード=1、出力=\"変更しませんでした\\n192.168.1.11 はほかの変更の途中です\\n少し待ってから、もう一度実行してください\"\n実際: 確定した変更の番号 A・B・C=(3, 3, 3)",
+    "ac_0003_04_rollback": "実際: 確定した変更の番号 A・B・C=(5, 5, 5)\n実際: 変更の結果=[\"適用に失敗したので、ロールバックしました（変更の番号 5）\", \"192.168.1.12：exportfs -ra が失敗しました：failed\", \"ロールバックした PC：192.168.1.12\"]\n実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003e適用に失敗したので、ロールバックしました（変更の番号 5）｜\u003cp\u003e192.168.1.12：exportfs -ra が失敗しました：failed｜\u003cp\u003eロールバックした PC：192.168.1.12｜\u003cp class=\"hint\"\u003e192.168.1.12 の状態を確認してから、もう一度実行してください｜",
+    "ac_0003_05_rollback_fail": "実際: 確定した変更の番号 A・B・C=(5, 5, 3)\n実際: 変更の結果=[\"適用に失敗したので、ロールバックしました（変更の番号 5）\", \"192.168.1.12：exportfs -ra が失敗しました：failed\", \"ロールバックした PC：192.168.1.12\", \"食い違っている PC：192.168.1.12（自動で一致させます）\"]",
+    "ac_0003_06_stale": "実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003e変更しませんでした｜\u003cp\u003eほかの人が設定を変えました。最新の設定を開き直してから、もう一度実行してください｜\u003cp class=\"hint\"\u003e入力した内容を直して、もう一度実行してください｜",
+    "ac_0003_06_stale_resubmit": "実際: フォーム=\u003cinput type=\"hidden\" name=\"revision\" value=\"3\"\u003e\u003clabel\u003eLAN の範囲\u003csmall\u003eこの範囲からの接続だけを許可します\u003c/small\u003e\u003cinput type=\"text\" name=\"lan_range\" value=\"192.168.1.0/24\" autocomplete=\"off\" required\u003e\u003c/label\u003e\u003clabel\u003e空きの下限\u003csmall\u003e空きがこれ未満のディスクには、新しいファイルを置きません（例：20G）\u003c/small\u003e\u003cinput type=\"text\" name=\"min_free\" value=\"20G\" autocomplete=\"off\" required\u003e\u003c/label\u003e\u003cp class=\"note\"\u003e参加済みのすべての PC が起動しているときだけ反映します。数分かかることがあるので、終わるまで画面を閉じないでください。\u003c/p\u003e\u003cbutton type=\"submit\"\u003e全 PC に反映\u003c/button\u003e",
+    "ac_0003_07_self_removal": "実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003e変更しませんでした｜\u003cp\u003eこの PC 自身は削除できません。ほかの PC の Web 画面で削除してください｜\u003cp class=\"hint\"\u003e入力した内容を直して、もう一度実行してください｜\n実際: 確定した変更の番号 A・B・C=(3, 3, 3)",
+    "ac_0003_08_input_error_recorded": "実際: 結果=[\"変更しませんでした\", \"空きの下限「abc」は、20G のように数と単位（K・M・G・T）で指定してください\"]",
+    "ac_0003_08_lan": "実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003e変更しませんでした｜\u003cp\u003e10.0.0.5 は LAN の範囲 192.168.1.0/24 に入っていません｜\u003cp class=\"hint\"\u003e入力した内容を直して、もう一度実行してください｜",
+    "ac_0003_09_min_free": "実際: コマンド=[\"rpm -q nfs-utils fuse3\", \"rpm -q --qf %{VERSION} mergerfs\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"mkdir -p -- /srv/pool\", \"getenforce \", \"getsebool nfs_export_all_rw\", \"setsebool -P nfs_export_all_rw on\", \"systemctl enable --now nfs-server\", \"systemctl start nfs-mountd\", \"exportfs -ra\", \"systemctl daemon-reload\", \"systemctl enable mnt-branches-192.168.1.10.mount\", \"systemctl daemon-reload\", \"systemctl enable mnt-pool.mount\"]、拡張属性=Some(\"20G\")、ユニット=\"# managed-by: moyai\\n[Unit]\\nDescription=moyai pool\\nDefaultDependencies=no\\nWants=network-online.target mnt-branches-192.168.1.10.mount\\nAfter=network-online.target remote-fs-pre.target mnt-branches-192.168.1.10.mount\\nBefore=remote-fs.target umount.target\\nConflicts=umount.target\\n\\n[Mount]\\nWhat=/srv/pool/pool-data:/mnt/branches/192.168.1.10/pool-data\\nWhere=/mnt/pool\\nType=mergerfs\\nOptions=allow_other,category.create=epff,minfreespace=20G,passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool\\n\\n[Install]\\nWantedBy=remote-fs.target\\n\"",
+    "ac_0003_10_lan_range": "実際: 規則=[\"rule family=\\\"ipv4\\\" source address=\\\"192.168.0.0/16\\\" service name=\\\"nfs\\\" accept\", \"rule family=\\\"ipv4\\\" source address=\\\"192.168.0.0/16\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\"]",
+    "ac_0003_11_origin": "実際: Origin=Some(\"http://evil.example\") 状態コード=403\n実際: Origin=Some(\"null\") 状態コード=403\n実際: Origin=None 状態コード=403\n実際: 一致する Origin の状態コード=200、番号=4",
+    "ac_0003_12_unapplied": "実際: 残したファイル=[\"moyai.toml.unapplied-20270115-080000\"]、moyai.toml=\"# moyai の設定。変更が確定するたびに moyai が書き直します。\\n# 手で書き換えたら sudo moyai apply で全 PC に配ります。\\nformat = 1\\nrevision = 4\\nlan_range = \\\"192.168.1.0/24\\\"\\ndisk_dir = \\\"/srv/pool\\\"\\npool_dir = \\\"/mnt/pool\\\"\\nbranch_dir = \\\"/mnt/branches\\\"\\nmin_free = \\\"20G\\\"\\nstorage = [\\\"192.168.1.10\\\", \\\"192.168.1.11\\\"]\\nclients = []\\npending_storage = []\\npending_clients = []\\n\"",
+    "ac_0003_13_add_pending": "実際: 画面の上の表示=\u003cdiv class=\"banner\" role=\"status\"\u003e\u003ch2\u003e変更が確定しました（変更の番号 4）｜\u003cp\u003e192.168.1.12 を参加待ちにしました。192.168.1.12 で sudo moyai join 192.168.1.10 を実行してください｜\n実際: 予約の送り先 B=1、C=0\n実際: Member { ip: 192.168.1.12, role: Client, joined: false }\n実際: Member { ip: 192.168.1.12, role: Client, joined: false }",
+    "ac_0003_14_pending_down": "実際: 番号=4、C への送信=0",
+    "ac_0003_15_web_scope": "実際: 入力欄の名前=[\"viewport\", \"revision\", \"ip\", \"role\", \"revision\", \"lan_range\", \"min_free\"]\n実際: disk_dir=/srv/pool、pool_dir=/mnt/pool",
+    "ac_0003_16_extend": "実際: 延長を送った時刻（秒）=[20, 40, 60]、番号=4",
+    "ac_0003_17_release": "実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003e変更しませんでした｜\u003cp\u003e192.168.1.12 はほかの変更の途中です｜\u003cp class=\"hint\"\u003e少し待ってから、もう一度実行してください｜\n実際: A と B の予約=(None, None)\n実際: B が始めた変更の予約=true",
+    "ac_0003_18_screen_error": "実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003e192.168.1.12 が応答しないため、変更しませんでした｜\u003cp\u003e192.168.1.12 が応答しません｜\u003cp class=\"hint\"\u003e192.168.1.12 を起動してから、もう一度実行してください｜",
+    "ac_0003_19_forbidden": "実際: 状態コード=403",
+    "ac_0003_20_branch_dir_busy": "実際: 終了コード=1、出力=\"適用に失敗したので、ロールバックしました（変更の番号 5）\\n192.168.1.11：/mnt/branches/192.168.1.10 をマウントし直せません。/mnt/pool を使っているプログラムを停止して、もう一度実行してください\\nロールバックした PC：192.168.1.11\"\n実際: B のコマンド=[\"systemctl stop mnt-branches-192.168.1.10.mount\", \"rpm -q nfs-utils fuse3\", \"rpm -q --qf %{VERSION} mergerfs\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"mkdir -p -- /srv/pool\", \"getenforce \", \"getsebool nfs_export_all_rw\", \"setsebool -P nfs_export_all_rw on\", \"systemctl enable --now nfs-server\", \"systemctl start nfs-mountd\", \"exportfs -ra\", \"systemctl daemon-reload\", \"systemctl enable mnt-branches-192.168.1.10.mount\", \"systemctl daemon-reload\", \"systemctl enable mnt-pool.mount\"]",
+    "ac_0003_20_path_busy": "実際: 終了コード=1、出力=\"適用に失敗したので、ロールバックしました（変更の番号 5）\\n192.168.1.11：/mnt/pool をマウントし直せません。/mnt/pool を使っているプログラムを停止して、もう一度実行してください\\nロールバックした PC：192.168.1.11\"\n実際: マウント先 A=/mnt/pool、B=/mnt/pool",
+    "ac_0003_21_single": "実際: 送信=0、番号=2",
+    "ac_0003_22_other_pool": "実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003e変更しませんでした｜\u003cp\u003e192.168.1.12 の共有ストレージが違います｜\u003cp class=\"hint\"\u003eWeb 画面で 192.168.1.12 を削除してから、もう一度実行してください｜",
+    "ac_0003_23_apply_status": "実際: 終了コード=0、出力=\"変更が確定しました（変更の番号 4）\"\n実際: 参加する PC=[Member { ip: 192.168.1.10, role: Storage, joined: true }, Member { ip: 192.168.1.11, role: Storage, joined: false }, Member { ip: 192.168.1.12, role: Storage, joined: false }]",
+    "ac_0003_23_omitted_items_kept": "実際: 終了コード=0、出力=\"変更が確定しました（変更の番号 4）\"",
+    "ac_0003_24_apply_role": "実際: 終了コード=1、出力=\"変更しませんでした\\n192.168.1.11 の役割は変えられません。削除して参加待ちとして追加し直してください\\n入力した内容を直して、もう一度実行してください\"",
+    "ac_0003_25_last_storage": "実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003e変更しませんでした｜\u003cp\u003eディスクを提供する PC が 1 台は必要です｜\u003cp class=\"hint\"\u003e入力した内容を直して、もう一度実行してください｜",
+    "ac_0003_26_stop_failed_retry": "実際: コマンド=[\"rpm -q nfs-utils fuse3\", \"rpm -q --qf %{VERSION} mergerfs\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"mkdir -p -- /srv/pool2\", \"getenforce \", \"getsebool nfs_export_all_rw\", \"setsebool -P nfs_export_all_rw on\", \"systemctl enable --now nfs-server\", \"systemctl start nfs-mountd\", \"exportfs -ra\", \"systemctl daemon-reload\", \"systemctl enable mnt-branches-192.168.1.11.mount\", \"systemctl stop mnt-branches-192.168.1.11.mount\", \"systemctl start mnt-branches-192.168.1.11.mount\", \"systemctl daemon-reload\", \"systemctl enable mnt-pool.mount\"]",
+    "ac_0003_26_unit_changed": "実際: コマンド=[\"rpm -q nfs-utils fuse3\", \"rpm -q --qf %{VERSION} mergerfs\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"mkdir -p -- /srv/pool2\", \"getenforce \", \"getsebool nfs_export_all_rw\", \"setsebool -P nfs_export_all_rw on\", \"systemctl enable --now nfs-server\", \"systemctl start nfs-mountd\", \"exportfs -ra\", \"systemctl daemon-reload\", \"systemctl enable mnt-branches-192.168.1.11.mount\", \"systemctl stop mnt-branches-192.168.1.11.mount\", \"systemctl start mnt-branches-192.168.1.11.mount\", \"systemctl daemon-reload\", \"systemctl enable mnt-pool.mount\"]、適用=Ok([])",
+    "ac_0003_27_apply_remove": "実際: 終了コード=1、出力=\"変更しませんでした\\n192.168.1.12 が設定ファイルにありません。PC の削除は Web 画面で行ってください\\n入力した内容を直して、もう一度実行してください\"",
+    "ac_0003_28_unit_unreachable": "実際: 適用=Ok([])、umount の上限=1s、時刻=0ns",
+    "ac_0003_29_not_member": "実際: 終了コード=1、出力=\"この PC は参加していません\"\n実際: 画面の上の表示=\u003cdiv class=\"banner error\" role=\"alert\"\u003e\u003ch2\u003eこの PC は参加していません｜\u003cp class=\"hint\"\u003e参加している PC の Web 画面で操作してください｜",
+    "ac_0004_01_confirm": "実際: 確認の画面=\u003cmain class=\"wrap\"\u003e\n\u003csection class=\"narrow danger-zone\"\u003e\u003ch2\u003e192.168.1.12（ストレージを提供する）を削除しますか\u003c/h2\u003e\u003cul\u003e\u003cli\u003e192.168.1.12 のディスクにあるファイルは、共有ストレージから見えなくなります。ファイルは消えず、192.168.1.12 に残ります。\u003c/li\u003e\u003cli\u003e192.168.1.12 は応答していません。192.168.1.12 の中のマウントと設定は、ここからは取り除けません。\u003c/li\u003e\u003cli\u003e後で参加し直すには、参加待ちとして追加してから、192.168.1.12 で sudo moyai join 192.168.1.10 を実行します。\u003c/li\u003e\u003c/ul\u003e\u003cform method=\"post\" action=\"/remove\"\u003e\u003cinput type=\"hidden\" name=\"ip\" value=\"192.168.1.12\"\u003e\u003cinput type=\"hidden\" name=\"revision\" value=\"3\"\u003e\u003cdiv class=\"actions\"\u003e\u003cbutton type=\"submit\" class=\"danger\"\u003e削除する\u003c/button\u003e\u003ca class=\"button secondary\" href=\"/\"\u003eやめる\u003c/a\u003e\u003c/div\u003e\u003c/form\u003e\u003c/section\u003e\n\u003c/main\u003e\n\u003c/body\u003e\n\u003c/html\u003e",
+    "ac_0004_02_exclude": "実際: 番号 A=4 B=4、C への予約=0",
+    "ac_0004_03_notify": "実際: C の状態=Left、ユニット=[]、公開=None、規則=0",
+    "ac_0004_04_managed_only": "実際: 残った mount ユニット=[\"mnt-mine.mount\"]",
+    "ac_0004_05_refuse_removed": "実際: 状態の問い合わせ=StatusReply { ok: false, refusal: Some(NotMember), revision: Some(ConfigRevision(4)), format: 1, capacity: None, free: None, version: \"0.1.0\" }、予約=Ack { ok: false, refusal: Some(NotMember), revision: Some(ConfigRevision(4)), error: None }",
+    "ac_0004_06_notify_other_pool": "実際: 通知の回数=1、理由=Some(\"共有ストレージが違う\")",
+    "ac_0004_07_busy": "実際: C のコマンド=[\"rpm -q nfs-utils fuse3\", \"rpm -q --qf %{VERSION} mergerfs\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --add-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --permanent --add-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --reload\", \"mkdir -p -- /srv/pool\", \"getenforce \", \"getsebool nfs_export_all_rw\", \"setsebool -P nfs_export_all_rw on\", \"systemctl daemon-reload\", \"systemctl enable --now nfs-server\", \"systemctl start nfs-mountd\", \"exportfs -ra\", \"systemctl daemon-reload\", \"systemctl enable mnt-branches-192.168.1.10.mount\", \"systemctl enable mnt-branches-192.168.1.11.mount\", \"systemctl start mnt-branches-192.168.1.10.mount\", \"systemctl start mnt-branches-192.168.1.11.mount\", \"systemctl daemon-reload\", \"systemctl enable mnt-pool.mount\", \"systemctl start mnt-pool.mount\", \"systemctl disable --now mnt-pool.mount\", \"umount -l /mnt/pool\", \"systemctl disable mnt-pool.mount\", \"umount -f -l /mnt/branches/192.168.1.10\", \"systemctl disable --now mnt-branches-192.168.1.10.mount\", \"umount -f -l /mnt/branches/192.168.1.11\", \"systemctl disable --now mnt-branches-192.168.1.11.mount\", \"systemctl daemon-reload\", \"systemctl daemon-reload\", \"exportfs -ra\", \"systemctl is-active -q firewalld\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --remove-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --permanent --remove-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --reload\"]、記録=この PC はほかの PC から削除されています。参加し直すには、ほかの PC の Web 画面でこの PC を参加待ちとして追加してから、sudo moyai join \u003c参加中の PC の IP\u003e を実行してください。/mnt/pool を使っているプログラムがあります",
+    "ac_0005_01_failure_result_kept": "実際: 遅れている C から見た状態=[(192.168.1.10, Matching), (192.168.1.11, Matching), (192.168.1.12, Diverged)]\n実際: 192.168.1.10 の結果=[\"適用に失敗したので、ロールバックしました（変更の番号 5）\", \"192.168.1.12：boom\", \"食い違っている PC：192.168.1.12（自動で一致させます）\", \"自動で一致させた PC：192.168.1.12\"]\n実際: 192.168.1.12 の結果=[\"適用に失敗したので、ロールバックしました（変更の番号 5）\", \"192.168.1.12：boom\", \"食い違っている PC：192.168.1.12（自動で一致させます）\", \"自動で一致させた PC：192.168.1.12\"]",
+    "ac_0005_01_sync": "実際: C の番号=5\n実際: 192.168.1.10 の結果=[\"自動で一致させた PC があります（変更の番号 5）\", \"自動で一致させた PC：192.168.1.12\"]\n実際: 192.168.1.11 の結果=[\"自動で一致させた PC があります（変更の番号 5）\", \"自動で一致させた PC：192.168.1.12\"]\n実際: 192.168.1.12 の結果=[\"自動で一致させた PC があります（変更の番号 5）\", \"自動で一致させた PC：192.168.1.12\"]",
+    "ac_0005_02_retry": "実際: 1 回目の後=3、2 回目の後=5",
+    "ac_0005_03_reserved_no_sync": "実際: 問い合わせ=0、番号=3",
+    "ac_0005_04_removed_while_down": "実際: 192.168.1.11 の状態=Left、ユニット=[]\n実際: 終了コード=0、出力=\"この PC：192.168.1.11（参加していない）\\nお知らせ：この PC はほかの PC から削除されています。参加し直すには、ほかの PC の Web 画面でこの PC を参加待ちとして追加してから、sudo moyai join \u003c参加中の PC の IP\u003e を実行してください\\nこの PC は共有ストレージに参加していません\"\n実際: 192.168.1.12 の状態=Left、ユニット=[]\n実際: 終了コード=0、出力=\"この PC：192.168.1.12（参加していない）\\nお知らせ：この PC はほかの PC から削除されています。参加し直すには、ほかの PC の Web 画面でこの PC を参加待ちとして追加してから、sudo moyai join \u003c参加中の PC の IP\u003e を実行してください\\nこの PC は共有ストレージに参加していません\"",
+    "ac_0005_05_not_counted": "実際: B の状態=Idle、番号=5、コマンド=[]",
+    "ac_0005_06_rejoined_pending": "実際: X の状態=Left\n実際: 終了コード=0、出力=\"この PC：192.168.1.11（参加していない）\\nお知らせ：この PC はほかの PC から削除されています。参加し直すには、ほかの PC の Web 画面でこの PC を参加待ちとして追加してから、sudo moyai join \u003c参加中の PC の IP\u003e を実行してください\\nこの PC は共有ストレージに参加していません\"",
+    "ac_0005_07_format": "実際: 終了コード=0、出力=\"この PC：192.168.1.11（ストレージを提供する）\\nお知らせ：形式番号が違う PC があります。moyai のバージョンを全 PC で一致させてください\\n共有ストレージ /mnt/pool：マウントしている\\n確定した変更の番号：4\\nPC の状態（取得した時刻 2027-01-15 08:00:05）：\\n  192.168.1.10  応答あり  容量 不明  空き 不明  設定：食い違っている\\n  192.168.1.11（この PC）  接続  容量 1.0 TiB  空き 512.0 GiB  設定：一致している\\n合計：容量 1.0 TiB  空き 512.0 GiB\"",
+    "ac_0005_08_recover_higher": "実際: 番号=5、確定していない設定=None",
+    "ac_0005_09_recover_restore": "実際: 番号=4、確定していない設定=None、ユニット=\"# managed-by: moyai\\n[Unit]\\nDescription=moyai pool\\nDefaultDependencies=no\\nWants=network-online.target mnt-branches-192.168.1.10.mount\\nAfter=network-online.target remote-fs-pre.target mnt-branches-192.168.1.10.mount\\nBefore=remote-fs.target umount.target\\nConflicts=umount.target\\n\\n[Mount]\\nWhat=/srv/pool/pool-data:/mnt/branches/192.168.1.10/pool-data\\nWhere=/mnt/pool\\nType=mergerfs\\nOptions=allow_other,category.create=epff,minfreespace=10G,passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool\\n\\n[Install]\\nWantedBy=remote-fs.target\\n\"",
+    "ac_0005_09_restore_retried": "実際: コマンド=[\"rpm -q nfs-utils fuse3\", \"rpm -q --qf %{VERSION} mergerfs\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"mkdir -p -- /srv/pool\", \"getenforce \", \"getsebool nfs_export_all_rw\", \"setsebool -P nfs_export_all_rw on\", \"systemctl enable --now nfs-server\", \"systemctl start nfs-mountd\", \"exportfs -ra\", \"systemctl daemon-reload\", \"systemctl enable mnt-branches-192.168.1.10.mount\", \"systemctl start mnt-branches-192.168.1.10.mount\", \"systemctl daemon-reload\", \"systemctl enable mnt-pool.mount\", \"systemctl start mnt-pool.mount\"]",
+    "ac_0005_10_startup": "実際: ユニット=\"# managed-by: moyai\\n[Unit]\\nDescription=moyai pool\\nDefaultDependencies=no\\nWants=network-online.target mnt-branches-192.168.1.10.mount\\nAfter=network-online.target remote-fs-pre.target mnt-branches-192.168.1.10.mount\\nBefore=remote-fs.target umount.target\\nConflicts=umount.target\\n\\n[Mount]\\nWhat=/srv/pool/pool-data:/mnt/branches/192.168.1.10/pool-data\\nWhere=/mnt/pool\\nType=mergerfs\\nOptions=allow_other,category.create=epff,minfreespace=10G,passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool\\n\\n[Install]\\nWantedBy=remote-fs.target\\n\"",
+    "ac_0005_11_startup_left": "実際: コマンド=[]、ユニット=[]",
+    "ac_0006_01_detach": "実際: 切り離すまで=2s、状態=切り離し中、コマンド=[\"umount -f -l /mnt/branches/192.168.1.11\", \"systemctl reset-failed mnt-branches-192.168.1.11.mount\"]",
+    "ac_0006_02_worst": "実際: 失敗し始めてから切り離すまで=6.9s",
+    "ac_0006_03_interval": "実際: 接続を始めた時刻（ミリ秒） B=[0, 5000, 10000] C=[0, 5000, 10000] D=[0, 5000, 10000]",
+    "ac_0006_04_remount": "実際: コマンド=[\"systemctl start mnt-branches-192.168.1.11.mount\"]、状態=接続",
+    "ac_0006_05_no_remount": "実際: コマンド=[]",
+    "ac_0006_06_follow": "実際: 監視の対象=[(\"192.168.1.12\", \"接続\"), (\"192.168.1.13\", \"未接続\")]",
+    "ac_0007_01_nodes": "実際: 行=\u003ctr data-ip=\"192.168.1.11\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.11\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge ok\"\u003e接続\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e1.0 TiB\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e512.0 GiB\u003cmeter min=\"0\" max=\"100\" high=\"90\" optimum=\"10\" value=\"50\"\u003e使用 50%\u003c/meter\u003e\u003cspan class=\"sub\"\u003e使用 50%\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge ok\"\u003e一致している\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003ca class=\"button small danger-link\" href=\"/remove?ip=192.168.1.11\"\u003e削除\u003c/a\u003e\u003c/td\u003e\n実際: 行=\u003ctr data-ip=\"192.168.1.12\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.12\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge bad\"\u003e応答なし\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e不明\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e不明\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge \"\u003e確認できません\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003ca class=\"button small danger-link\" href=\"/remove?ip=192.168.1.12\"\u003e削除\u003c/a\u003e\u003c/td\u003e\n実際: 行=\u003ctr data-ip=\"192.168.1.13\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.13\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する・参加待ち\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge \"\u003e参加待ち\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e不明\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e不明\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge \"\u003e参加待ち\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003ca class=\"button small danger-link\" href=\"/remove?ip=192.168.1.13\"\u003e削除\u003c/a\u003e\u003c/td\u003e",
+    "ac_0007_01_refused": "実際: 行=\u003ctr data-ip=\"192.168.1.11\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.11\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge ok\"\u003e応答あり\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e不明\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e不明\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge warn\"\u003e食い違っている\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003ca class=\"button small danger-link\" href=\"/remove?ip=192.168.1.11\"\u003e削除\u003c/a\u003e\u003c/td\u003e\n実際: 行=\u003ctr data-ip=\"192.168.1.11\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.11\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge ok\"\u003e接続\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e1.0 TiB\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e512.0 GiB\u003cmeter min=\"0\" max=\"100\" high=\"90\" optimum=\"10\" value=\"50\"\u003e使用 50%\u003c/meter\u003e\u003cspan class=\"sub\"\u003e使用 50%\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge ok\"\u003e一致している\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003ca class=\"button small danger-link\" href=\"/remove?ip=192.168.1.11\"\u003e削除\u003c/a\u003e\u003c/td\u003e",
+    "ac_0007_02_fresh": "実際: 返るまで=2.1s、取得の時刻=2027-01-15 08:00:00（リクエストから 0 秒）\n実際: 行=\u003ctr data-ip=\"192.168.1.11\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.11\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge bad\"\u003e応答なし\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e不明\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e不明\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge \"\u003e確認できません\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003ca class=\"button small danger-link\" href=\"/remove?ip=192.168.1.11\"\u003e削除\u003c/a\u003e\u003c/td\u003e",
+    "ac_0007_03_removed_not_listed": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）\\n共有ストレージ /mnt/pool：マウントしていない\\n確定した変更の番号：4\\nPC の状態（取得した時刻 2027-01-15 08:00:00）：\\n  192.168.1.10（この PC）  接続  容量 1.0 TiB  空き 512.0 GiB  設定：一致している\\n  192.168.1.11  未接続  容量 1.0 TiB  空き 512.0 GiB  設定：一致している\\n合計：容量 2.0 TiB  空き 1.0 TiB\"\n実際: C への問い合わせ=0",
+    "ac_0007_04_config_state": "実際: 行=\u003ctr data-ip=\"192.168.1.11\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.11\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge warn\"\u003e未接続\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e1.0 TiB\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e512.0 GiB\u003cmeter min=\"0\" max=\"100\" high=\"90\" optimum=\"10\" value=\"50\"\u003e使用 50%\u003c/meter\u003e\u003cspan class=\"sub\"\u003e使用 50%\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge ok\"\u003e一致している\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003ca class=\"button small danger-link\" href=\"/remove?ip=192.168.1.11\"\u003e削除\u003c/a\u003e\u003c/td\u003e\n実際: 行=\u003ctr data-ip=\"192.168.1.12\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.12\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge warn\"\u003e未接続\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e1.0 TiB\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e512.0 GiB\u003cmeter min=\"0\" max=\"100\" high=\"90\" optimum=\"10\" value=\"50\"\u003e使用 50%\u003c/meter\u003e\u003cspan class=\"sub\"\u003e使用 50%\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge warn\"\u003e食い違っている\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003ca class=\"button small danger-link\" href=\"/remove?ip=192.168.1.12\"\u003e削除\u003c/a\u003e\u003c/td\u003e",
+    "ac_0007_05_size": "実際: 行=\u003ctr data-ip=\"192.168.1.10\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.10\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する・この PC\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge ok\"\u003e接続\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e1.9 GiB\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e1.9 GiB\u003cmeter min=\"0\" max=\"100\" high=\"90\" optimum=\"10\" value=\"0\"\u003e使用 0%\u003c/meter\u003e\u003cspan class=\"sub\"\u003e使用 0%\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge ok\"\u003e一致している\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003c/td\u003e\n実際: 行=\u003ctr data-ip=\"192.168.1.11\"\u003e\u003ctd data-label=\"PC\"\u003e\u003cdiv\u003e\u003cspan class=\"ip\"\u003e192.168.1.11\u003c/span\u003e\u003cspan class=\"sub\"\u003eストレージを提供する\u003c/span\u003e\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"状態\"\u003e\u003cspan class=\"badge bad\"\u003e応答なし\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"容量\" class=\"num\"\u003e不明\u003c/td\u003e\u003ctd data-label=\"空き\" class=\"num\"\u003e\u003cdiv\u003e不明\u003c/div\u003e\u003c/td\u003e\u003ctd data-label=\"設定\"\u003e\u003cspan class=\"badge \"\u003e確認できません\u003c/span\u003e\u003c/td\u003e\u003ctd data-label=\"操作\"\u003e\u003ca class=\"button small danger-link\" href=\"/remove?ip=192.168.1.11\"\u003e削除\u003c/a\u003e\u003c/td\u003e\n実際: 容量の合計=1.9 GiB",
+    "ac_0007_05_unknown_total": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（使うだけ）\\n共有ストレージ /mnt/pool：マウントしていない\\n確定した変更の番号：5\\nPC の状態（取得した時刻 2027-01-15 08:00:00）：\\n  192.168.1.11  応答なし  容量 不明  空き 不明  設定：確認できません\\n  192.168.1.10（この PC）  接続  容量 なし  空き なし  設定：一致している\\n  192.168.1.13  参加待ち  容量 不明  空き 不明\\n合計：容量 不明  空き 不明\"",
+    "ac_0007_06_no_refresh": "実際: / の長さ=11130\n実際: /remove?ip=192.168.1.11 の長さ=6997",
+    "ac_0007_07_pool_mount": "実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）\\n共有ストレージ /mnt/pool：マウントしていない\\n確定した変更の番号：1\\nPC の状態（取得した時刻 2027-01-15 08:00:00）：\\n  192.168.1.10（この PC）  接続  容量 1.0 TiB  空き 512.0 GiB  設定：一致している\\n  192.168.1.11  応答なし  容量 不明  空き 不明  設定：確認できません\\n合計：容量 1.0 TiB  空き 512.0 GiB\"\n実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）\\n共有ストレージ /mnt/pool：マウントしている\\n確定した変更の番号：1\\nPC の状態（取得した時刻 2027-01-15 08:00:00）：\\n  192.168.1.10（この PC）  接続  容量 1.0 TiB  空き 512.0 GiB  設定：一致している\\n  192.168.1.11  応答なし  容量 不明  空き 不明  設定：確認できません\\n合計：容量 1.0 TiB  空き 512.0 GiB\"",
+    "ac_0008_01_daemon_reload_after_dropin": "実際: 終了コード=0、出力=\"moyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\\nほかの PC の Web 画面で、この PC を削除してください。削除するまで、ほかの PC で設定を変えられません。元の仲間に戻るなら、削除せずに sudo moyai join \u003cほかの PC の IP\u003e を実行してください\"",
+    "ac_0008_01_firewalld_stopped": "実際: 終了コード=0、出力=\"firewalld が動いていないので、moyai が追加した規則を取り除けません。firewalld を起動してから、もう一度 sudo moyai uninstall を実行してください\\nmoyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\\nほかの PC の Web 画面で、この PC を削除してください。削除するまで、ほかの PC で設定を変えられません。元の仲間に戻るなら、削除せずに sudo moyai join \u003cほかの PC の IP\u003e を実行してください\"\n実際: 終了コード=0、出力=\"firewalld が動いていないので、moyai が追加した規則を取り除けません。firewalld を起動してから、もう一度 sudo moyai uninstall を実行してください\\nmoyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\\nほかの PC の Web 画面で、この PC を削除してください。削除するまで、ほかの PC で設定を変えられません。元の仲間に戻るなら、削除せずに sudo moyai join \u003cほかの PC の IP\u003e を実行してください\\nmoyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\"",
+    "ac_0008_01_uninstall": "実際: 終了コード=0、出力=\"moyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\\nほかの PC の Web 画面で、この PC を削除してください。削除するまで、ほかの PC で設定を変えられません。元の仲間に戻るなら、削除せずに sudo moyai join \u003cほかの PC の IP\u003e を実行してください\"\n実際: コマンド=[\"systemctl disable --now moyai.service\", \"systemctl disable --now mnt-pool.mount\", \"umount -f -l /mnt/branches/192.168.1.11\", \"systemctl disable --now mnt-branches-192.168.1.11.mount\", \"systemctl daemon-reload\", \"systemctl daemon-reload\", \"exportfs -ra\", \"systemctl is-active -q firewalld\", \"systemctl is-active -q firewalld\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --remove-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" service name=\\\"nfs\\\" accept\", \"firewall-cmd --permanent --query-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --permanent --remove-rich-rule=rule family=\\\"ipv4\\\" source address=\\\"192.168.1.0/24\\\" port port=\\\"8740\\\" protocol=\\\"tcp\\\" accept\", \"firewall-cmd --reload\"]",
+    "ac_0008_02_while_member": "実際: 終了コード=0、出力=\"moyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\\nほかの PC の Web 画面で、この PC を削除してください。削除するまで、ほかの PC で設定を変えられません。元の仲間に戻るなら、削除せずに sudo moyai join \u003cほかの PC の IP\u003e を実行してください\"",
+    "ac_0008_03_in_change": "実際: 終了コード=1、出力=\"設定の変更か join の途中です。変更が終わってから、もう一度実行してください\"\n実際: コマンド=[]",
+    "ac_0008_04_again": "実際: 終了コード=0、出力=\"moyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\"\n実際: 終了コード=0、出力=\"moyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\\nmoyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\"\n実際: 終了コード=0・0、取り除いた=true、2 回目のコマンド=[\"systemctl disable --now moyai.service\"]",
+    "ac_0008_05_unjoined": "実際: 終了コード=1、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\nhttps://api.github.com/repos/trapexit/mergerfs/releases?per_page=100 を取得できません（状態コード 404）\"\n実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\nhttps://api.github.com/repos/trapexit/mergerfs/releases?per_page=100 を取得できません（状態コード 404）\\nmoyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています\"\n実際: uninstall の終了コード=0、規則=0\n実際: 終了コード=0、出力=\"この PC：192.168.1.10（ストレージを提供する）として適用します\\n192.168.1.11 を参加待ちにしました\\n参加待ちの PC では sudo moyai join 192.168.1.10 を実行してください\\n共有ストレージ /mnt/pool を使えます。root の所有なので、使うユーザーに書き込み権限を与えてください（どれか 1 台で 1 回）：sudo chown \u003cユーザー\u003e:\u003cグループ\u003e /mnt/pool\"",
+    "ac_0009_01_move": "実際: 終了コード=0、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n元のデータを削除しています\\napp を 192.168.1.10 に移しました\"\n実際: コピー中に元が見える=Some(false)、移した後=[\"  40755 1798569760 1000:1000 0\", \"hard fn main() {} 100750 1000000 1000:1000 2\", \"src  40755 1798569760 1000:1000 0\", \"src/main.rs fn main() {} 100750 1000000 1000:1000 2\", \"sym src/main.rs 120777 1798569760 1000:1000 1\"]",
+    "ac_0009_02_mount_on_source": "実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.11：使用中かを確認できません（/srv/pool/pool-data/app/src にマウントがあります）\"\n実際: 出力=移しませんでした\n192.168.1.11：使用中かを確認できません（/srv/pool/pool-data/app/src にマウントがあります）",
+    "ac_0009_02_preconditions": "実際: 終了コード=1、出力=\"「..」は共有ストレージの直下のディレクトリの名前ではありません\"\n実際: 名前が ..：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\napp の実体は、すでに 192.168.1.11 にあります\"\n実際: 移し先が実体のある PC：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\napp は 2 台以上のディスクにあります（移し先にある場合を含みます）\\n192.168.1.11：/mnt/branches/192.168.1.11/pool-data/app\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\"\n実際: 2 台にある：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\napp は 2 台以上のディスクにあります（移し先にある場合を含みます）\\n192.168.1.10：/srv/pool/pool-data/app\\n192.168.1.11：/mnt/branches/192.168.1.11/pool-data/app\"\n実際: 移し先に同じ名前：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.10 の空きが足りません（移した後の空きが下限の 10G を切ります）\"\n実際: 空きが足りない：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.11：/mnt/branches/192.168.1.11/pool-data/app/hard に拡張属性か ACL（user.x）が付いています\"\n実際: 拡張属性：終了コード=1\n実際: 終了コード=1、出力=\"移し先の 192.168.1.13 は、ストレージを提供する参加済みの PC ではありません\"\n実際: 移し先が参加していない：終了コード=1\n実際: 終了コード=1、出力=\"移し先の 192.168.1.12 は、ストレージを提供する参加済みの PC ではありません\"\n実際: 移し先が参加待ち：終了コード=1\n実際: 終了コード=1、出力=\"この PC は参加していません\"\n実際: 実行する PC が参加していない：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.11：/mnt/branches/192.168.1.11/pool-data/app/src にマウントがあります\"\n実際: 中にマウント：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.11：/mnt/branches/192.168.1.11/pool-data/app/hard は、プロジェクトの外にも名前があるハードリンクです\"\n実際: 外にもハードリンク：終了コード=1\n実際: 終了コード=1、出力=\"192.168.1.12：/mnt/branches/192.168.1.12 がマウントされていません\"\n実際: マウントされていない：終了コード=1\n実際: 終了コード=1、出力=\"移し先の 192.168.1.12 は、ストレージを提供する参加済みの PC ではありません\"\n実際: security.selinux を付けた=true\n実際: 終了コード=0、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n元のデータを削除しています\\napp を 192.168.1.10 に移しました\"",
+    "ac_0009_03_in_use": "実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.10：使用中です\"\n実際: 192.168.1.10・応答なし=false：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.11：使用中です\"\n実際: 192.168.1.11・応答なし=false：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.11：使用中かを確認できません（応答がありません：時間内に応答がありません）\"\n実際: 192.168.1.11・応答なし=true：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.12：使用中です\"\n実際: 192.168.1.12・応答なし=false：終了コード=1\n実際: 終了コード=1、出力=\"移しませんでした\\n192.168.1.12：使用中かを確認できません（応答がありません：時間内に応答がありません）\"\n実際: 192.168.1.12・応答なし=true：終了コード=1",
+    "ac_0009_04_in_use_detect": "実際: 開いている=Ok(true)\n実際: 名前を変える前に /mnt/pool で開いた=Ok(true)\n実際: 別のパスから開いた=Ok(true)\n実際: 作業ディレクトリ=Ok(true)\n実際: ルート=Ok(true)\n実際: 実行している=Ok(true)\n実際: 前の組が無い=Err(\"名前を変える前に調べた結果がありません\")",
+    "ac_0009_05_query": "実際: 192.168.1.10={\"ok\":true,\"refusal\":null,\"in_use\":false,\"error\":null,\"revision\":3,\"reserved\":false}\n実際: 192.168.1.10={\"ok\":true,\"refusal\":null,\"in_use\":false,\"error\":null,\"revision\":3,\"reserved\":true}\n実際: 192.168.1.10={\"ok\":true,\"refusal\":null,\"in_use\":false,\"error\":null,\"revision\":3,\"reserved\":false}\n実際: 192.168.1.10={\"ok\":true,\"refusal\":null,\"in_use\":false,\"error\":null,\"revision\":3,\"reserved\":false}\n実際: 192.168.1.10={\"ok\":true,\"refusal\":null,\"in_use\":false,\"error\":null,\"revision\":3,\"reserved\":false}\n実際: 192.168.1.13={\"ok\":false,\"refusal\":\"not_member\",\"in_use\":false,\"error\":null,\"revision\":3,\"reserved\":false}\n実際: 192.168.1.10={\"ok\":false,\"refusal\":\"pool_mismatch\",\"in_use\":false,\"error\":null,\"revision\":3,\"reserved\":false}\n実際: 192.168.1.10={\"ok\":false,\"refusal\":\"format_mismatch\",\"in_use\":false,\"error\":null,\"revision\":3,\"reserved\":false}",
+    "ac_0009_06_reservation": "実際: 終了コード=1、出力=\"移動の予約を取れないので、移しませんでした\\n192.168.1.11：ほかの変更の途中\"\n実際: 場合 0：終了コード=1\n実際: 終了コード=1、出力=\"移動の予約を取れないので、移しませんでした\\n192.168.1.11：応答がありません（時間内に応答がありません）\"\n実際: 場合 1：終了コード=1\n実際: 終了コード=1、出力=\"移動の予約を取れないので、移しませんでした\\n192.168.1.11：確定した変更の番号が違う\"\n実際: 場合 2：終了コード=1",
+    "ac_0009_07_change_during_move": "実際: 終了コード=0、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n元のデータを削除しています\\napp を 192.168.1.10 に移しました\"\n実際: 画面=\"\u003cdiv class=\\\"banner error\\\" role=\\\"alert\\\"\u003e\u003ch2\u003e変更しませんでした｜\u003cp\u003e192.168.1.10：プロジェクトの移動中です｜\u003cp\u003e192.168.1.11：プロジェクトの移動中です｜\u003cp class=\\\"hint\\\"\u003e移動が終わってから、もう一度実行してください｜\u003cp class=\\\"hint\\\"\u003e移動が終わってから、もう一度実行してください｜\"、延長の回数=8、終了コード=0",
+    "ac_0009_08_verify_fails": "実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした。元の状態に復元しました\\nhard の内容が一致しません\"\n実際: 内容：終了コード=1\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした。元の状態に復元しました\\nhard の権限か所有者が一致しません\"\n実際: 権限：終了コード=1\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした。元の状態に復元しました\\nadded の有無が一致しません\"\n実際: 追加：終了コード=1\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n移しませんでした。元の状態に復元しました\\nコピーに失敗しました：No space left on device\"\n実際: コピー失敗：終了コード=1\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした。元の状態に復元しました\\n192.168.1.11：使用中です\"\n実際: 使用中：終了コード=1\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした。元の状態に復元しました\\n192.168.1.11：確定した変更の番号が違います\"\n実際: 番号：終了コード=1\n実際: 終了コード=0、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n元のデータを削除しています\\napp を 192.168.1.10 に移しました\"",
+    "ac_0009_09_order": "実際: 終了コード=0、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n元のデータを削除しています\\napp を 192.168.1.10 に移しました\"\n実際: 順序=[\"in-use\", \"write-record\", \"hide\", \"copy\", \"sync-copy\", \"in-use\", \"drop-cache\", \"compare\", \"in-use\", \"publish\", \"sync-dir\", \"write-record\", \"delete-source\"]、名前の変更からの時間=70.5s",
+    "ac_0009_10_same_name": "実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/8e45be1a-15df-4846-9259-44925d4657ee\"\n実際: copy：終了コード=1、出力=移し終わるまで /mnt/pool/app は見えなくなります\n192.168.1.11 から 192.168.1.10 へコピーしています\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\n元と移し先を比較しています\n移しませんでした\n同じ名前が作られています。どちらも削除も上書きもしません\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\n同じ名前が作られています。どちらも削除も上書きもしません\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/8e45be1a-15df-4846-9259-44925d4657ee\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/8e45be1a-15df-4846-9259-44925d4657ee\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/8e45be1a-15df-4846-9259-44925d4657ee\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/8e45be1a-15df-4846-9259-44925d4657ee\"\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/3c12243b-f4d2-4c49-bd27-73a02be334c7\"\n実際: publish：終了コード=1、出力=移し終わるまで /mnt/pool/app は見えなくなります\n192.168.1.11 から 192.168.1.10 へコピーしています\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\n元と移し先を比較しています\n移しませんでした\n同じ名前が作られています。どちらも削除も上書きもしません\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\n同じ名前が作られています。どちらも削除も上書きもしません\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/3c12243b-f4d2-4c49-bd27-73a02be334c7\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/3c12243b-f4d2-4c49-bd27-73a02be334c7\\n同じ名前が作られています。どちらも削除も上書きもしません\\n192.168.1.12：/mnt/branches/192.168.1.12/pool-data/app\\n移動の記録を残しています：192.168.1.1\n…（長いので切りました）",
+    "ac_0009_11_recover": "実際: コピー中の中断の後=[\"  40755 1798569760 1000:1000 0\", \"hard fn main() {} 100750 1000000 1000:1000 2\", \"src  40755 1798569760 1000:1000 0\", \"src/main.rs fn main() {} 100750 1000000 1000:1000 2\", \"sym src/main.rs 120777 1798569760 1000:1000 1\"]\n実際: inode の違う同名=同じ名前が作られています。どちらも削除も上書きもしません\n192.168.1.10：/srv/pool/pool-data/app\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/m1",
+    "ac_0009_11_retries": "実際: 出力=中断した移動の後始末をやり直します：192.168.1.11：応答がありません（時間内に応答がありません）\n前の移動の後始末をしました（app を元の場所に復元しました）",
+    "ac_0009_11_target_left": "実際: 出力=192.168.1.10 はストレージを提供する参加済みの PC ではありません。移動の記録を残しています（192.168.1.11：m1）",
+    "ac_0009_12_copy_is_stopped": "実際: 停止までの時間=58.735977ms、結果=Err(NotStarted(\"sleep\"))",
+    "ac_0009_12_signal": "実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n移しませんでした。元の状態に復元しました\\n終了を求められたので、中止します\"\n実際: sync-copy：終了コード=1\n実際: 終了コード=0、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n元のデータを削除しています\\napp を 192.168.1.10 に移しました\"\n実際: sync-dir：終了コード=0",
+    "ac_0009_12_signal_before_record": "実際: 終了コード=1、出力=\"移しませんでした。元の状態に復元しました\\n終了を求められたので、中止します\"\n実際: 出力=移しませんでした。元の状態に復元しました\n終了を求められたので、中止します",
+    "ac_0009_13_output": "実際: 終了コード=0、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n元のデータを削除しています\\napp を 192.168.1.10 に移しました\"\n実際: 出力の位置=[22, 100, 190, 227, 267]",
+    "ac_0009_14_readme": "実際: sudo moyai move=true\n実際: 移しません=true\n実際: 移している間は見えません=true\n実際: 約 70 秒=true\n実際: ディスクが満杯=true\n実際: POSIX ACL=true\n実際: 検出できない=true",
+    "ac_0009_15_rerun": "実際: 終了コード=0、出力=\"前の移動の後始末をしました（app を元の場所に復元しました）\\n移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n元のデータを削除しています\\napp を 192.168.1.10 に移しました\"\n実際: 終了コード=0、出力=\"前の移動の後始末をしました（app は 192.168.1.10 に移し終わっていたので、元のデータを削除しました）\\n移動は完了しています\"",
+    "ac_0009_16_delete_fails": "実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n元のデータを削除しています\\n192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/d0567d08-21ef-49fa-989c-9d5060fb9687/data にマウントがあるので削除しません\\n移し先は作成しました。元のデータと移動の記録は残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/d0567d08-21ef-49fa-989c-9d5060fb9687\"\n実際: 終了コード=1",
+    "ac_0009_17_extend_fails_before_publish": "実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n移動の予約を持ち続けられなくなりました\\n元の名前は復元していません。移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/c07d6e65-ed85-4321-838b-79ffda701a9c\"\n実際: 延長の拒否=false：終了コード=1\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n移動の予約を持ち続けられなくなりました\\n元の名前は復元していません。移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/dcd80efb-6538-46cf-8f58-6978af3fb15a\"\n実際: 延長の拒否=true：終了コード=1",
+    "ac_0009_17_lost_reservation": "実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n192.168.1.11：移動の予約がありません\\n元の名前は復元していません。移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/fa5fc397-8578-4b4c-bf57-08f751a82df9\"\n実際: 延長の失敗=false：終了コード=1\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n移動の予約を持ち続けられなくなりました\\n元の名前は復元していません。移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/1eb23df9-2250-4c64-a5e4-3b67a37a35b1\"\n実際: 延長の失敗=true：終了コード=1",
+    "ac_0009_18_third_disk": "実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n192.168.1.12：/mnt/branches/192.168.1.12 がマウントされていません\\n192.168.1.12：/mnt/branches/192.168.1.12 がマウントされていません\\nマウントされていないディスクがあります\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/8ef37e79-5ada-43bd-98eb-244dd8400896\"\n実際: 切り離し=true：終了コード=1\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n/proc/202312/fd/33/pool-data/app を調べられません（Not a directory (os error 20)）\\n/proc/202312/fd/33/pool-data/app を調べられません（Not a directory (os error 20)）\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/0987d74a-eb46-4225-948b-00fe57a32350\"\n実際: 切り離し=false：終了コード=1",
+    "ac_0009_18_unmounted": "実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n移しませんでした\\n192.168.1.11：/mnt/branches/192.168.1.11 がマウントされていません\\nマウントされていないディスクがあります\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/c195fa06-1e84-489f-9584-c717a275721c\"\n実際: copy：終了コード=1\n実際: 終了コード=1、出力=\"移し終わるまで /mnt/pool/app は見えなくなります\\n192.168.1.11 から 192.168.1.10 へコピーしています\\n他の PC のキャッシュが新しくなるまで、約 70 秒待っています\\n元と移し先を比較しています\\n移しませんでした\\n192.168.1.11：/mnt/branches/192.168.1.11 がマウントされていません\\nマウントされていないディスクがあります\\n移動の記録を残しています：192.168.1.11：/mnt/branches/192.168.1.11/moyai-move/c73fd622-6c35-4339-b213-2128a3cc48df\"\n実際: compare：終了コード=1"
+  },
+  "sources": {
+    "ac_0001_01_first_install": "tests/feat_0001_install.rs",
+    "ac_0001_01_hand_written_file_kept": "tests/feat_0001_install.rs",
+    "ac_0001_02_apply_order": "tests/feat_0001_install.rs",
+    "ac_0001_03_mergerfs_official": "tests/feat_0001_install.rs",
+    "ac_0001_04_mergerfs_from_moyai_releases": "tests/feat_0001_install.rs",
+    "ac_0001_05_mergerfs_pinned": "tests/feat_0001_install.rs",
+    "ac_0001_06_broken_state": "tests/feat_0001_install.rs",
+    "ac_0001_06_mergerfs_already_installed": "tests/feat_0001_install.rs",
+    "ac_0001_07_no_rpm_anywhere": "tests/feat_0001_install.rs",
+    "ac_0001_08_rate_limit": "tests/feat_0001_install.rs",
+    "ac_0001_09_member_outside_lan": "tests/feat_0001_install.rs",
+    "ac_0001_10_mergerfs_version_too_old": "tests/feat_0001_install.rs",
+    "ac_0001_11_prior_record": "tests/feat_0001_install.rs",
+    "ac_0001_12_fresh": "tests/feat_0001_install.rs",
+    "ac_0001_13_no_shell_and_timeout": "tests/feat_0001_install.rs",
+    "ac_0001_14_release_workflow": "tests/feat_0001_install.rs",
+    "ac_0001_15_client_apply": "tests/feat_0001_install.rs",
+    "ac_0001_16_pending_not_exported": "tests/feat_0001_install.rs",
+    "ac_0001_17_new_unit_start_failure": "tests/feat_0001_install.rs",
+    "ac_0001_18_readme": "tests/feat_0001_install.rs",
+    "ac_0001_19_config_option": "tests/feat_0001_install.rs",
+    "ac_0001_20_self_option": "tests/feat_0001_install.rs",
+    "ac_0001_21_needs_storage": "tests/feat_0001_install.rs",
+    "ac_0001_22_fresh_failure_keeps_record": "tests/feat_0001_install.rs",
+    "ac_0001_23_rpm_restarts_service": "tests/feat_0001_install.rs",
+    "ac_0001_24_pool_mount_unit": "tests/feat_0001_install.rs",
+    "ac_0001_25_export": "tests/feat_0001_install.rs",
+    "ac_0001_26_units_enabled_for_boot": "tests/feat_0001_install.rs",
+    "ac_0001_32_client_options": "tests/feat_0001_install.rs",
+    "ac_0002_01_join": "tests/feat_0002_join.rs",
+    "ac_0002_02_branches_replaced_without_remount": "tests/feat_0002_join.rs",
+    "ac_0002_03_not_pending": "tests/feat_0002_join.rs",
+    "ac_0002_04_rejected": "tests/feat_0002_join.rs",
+    "ac_0002_05_rolled_back": "tests/feat_0002_join.rs",
+    "ac_0002_06_rejoin": "tests/feat_0002_join.rs",
+    "ac_0002_07_rejoin_after_added_again": "tests/feat_0002_join.rs",
+    "ac_0002_07_rejoin_after_removed": "tests/feat_0002_join.rs",
+    "ac_0002_07_rejoin_after_removed_restart": "tests/feat_0002_join.rs",
+    "ac_0002_08_peer_timeout": "tests/feat_0002_join.rs",
+    "ac_0002_08_server_limits": "tests/feat_0002_join.rs",
+    "ac_0002_09_member_join": "tests/feat_0002_join.rs",
+    "ac_0002_10_joining_reply": "tests/feat_0002_join.rs",
+    "ac_0002_11_other_pool": "tests/feat_0002_join.rs",
+    "ac_0002_12_rejoin_without_revision_replies": "tests/feat_0002_join.rs",
+    "ac_0002_13_recover_as_member": "tests/feat_0002_join.rs",
+    "ac_0002_14_left_record_kept": "tests/feat_0002_join.rs",
+    "ac_0002_15_rejoin_apply_failure": "tests/feat_0002_join.rs",
+    "ac_0002_16_pending_without_pool_id": "tests/feat_0002_join.rs",
+    "ac_0002_17_listen_before_request": "tests/feat_0002_join.rs",
+    "ac_0002_18_listen_expired": "tests/feat_0002_join.rs",
+    "ac_0002_18_listen_rolled_back": "tests/feat_0002_join.rs",
+    "ac_0002_19_listen_daemon_already_running": "tests/feat_0002_join.rs",
+    "ac_0002_20_restart_during_join": "tests/feat_0002_join.rs",
+    "ac_0002_21_restart_after_distribution": "tests/feat_0002_join.rs",
+    "ac_0002_21_restart_apply_retry": "tests/feat_0002_join.rs",
+    "ac_0002_21_restart_peer_silent": "tests/feat_0002_join.rs",
+    "ac_0002_21_waiting_cancelled_by_uninstall": "tests/feat_0002_join.rs",
+    "ac_0002_21_waiting_enables_daemon": "tests/feat_0002_join.rs",
+    "ac_0002_22_peer_unreachable": "tests/feat_0002_join.rs",
+    "ac_0002_23_lost_state": "tests/feat_0002_join.rs",
+    "ac_0003_01_distribute": "tests/feat_0003_change.rs",
+    "ac_0003_02_reject_silent": "tests/feat_0003_change.rs",
+    "ac_0003_03_reserved": "tests/feat_0003_change.rs",
+    "ac_0003_04_rollback": "tests/feat_0003_change.rs",
+    "ac_0003_05_rollback_fail": "tests/feat_0003_change.rs",
+    "ac_0003_06_stale": "tests/feat_0003_change.rs",
+    "ac_0003_06_stale_resubmit": "tests/feat_0003_change.rs",
+    "ac_0003_07_self_removal": "tests/feat_0003_change.rs",
+    "ac_0003_08_input_error_recorded": "tests/feat_0003_change.rs",
+    "ac_0003_08_lan": "tests/feat_0003_change.rs",
+    "ac_0003_09_min_free": "tests/feat_0003_change.rs",
+    "ac_0003_10_lan_range": "tests/feat_0003_change.rs",
+    "ac_0003_11_origin": "tests/feat_0003_change.rs",
+    "ac_0003_12_unapplied": "tests/feat_0003_change.rs",
+    "ac_0003_13_add_pending": "tests/feat_0003_change.rs",
+    "ac_0003_14_pending_down": "tests/feat_0003_change.rs",
+    "ac_0003_15_web_scope": "tests/feat_0003_change.rs",
+    "ac_0003_16_extend": "tests/feat_0003_change.rs",
+    "ac_0003_17_release": "tests/feat_0003_change.rs",
+    "ac_0003_18_screen_error": "tests/feat_0003_change.rs",
+    "ac_0003_19_forbidden": "tests/feat_0003_change.rs",
+    "ac_0003_20_branch_dir_busy": "tests/feat_0003_change.rs",
+    "ac_0003_20_path_busy": "tests/feat_0003_change.rs",
+    "ac_0003_21_single": "tests/feat_0003_change.rs",
+    "ac_0003_22_other_pool": "tests/feat_0003_change.rs",
+    "ac_0003_23_apply_status": "tests/feat_0003_change.rs",
+    "ac_0003_23_omitted_items_kept": "tests/feat_0003_change.rs",
+    "ac_0003_24_apply_role": "tests/feat_0003_change.rs",
+    "ac_0003_25_last_storage": "tests/feat_0003_change.rs",
+    "ac_0003_26_stop_failed_retry": "tests/feat_0003_change.rs",
+    "ac_0003_26_unit_changed": "tests/feat_0003_change.rs",
+    "ac_0003_27_apply_remove": "tests/feat_0003_change.rs",
+    "ac_0003_28_unit_unreachable": "tests/feat_0003_change.rs",
+    "ac_0003_29_not_member": "tests/feat_0003_change.rs",
+    "ac_0004_01_confirm": "tests/feat_0004_remove.rs",
+    "ac_0004_02_exclude": "tests/feat_0004_remove.rs",
+    "ac_0004_03_notify": "tests/feat_0004_remove.rs",
+    "ac_0004_04_managed_only": "tests/feat_0004_remove.rs",
+    "ac_0004_05_refuse_removed": "tests/feat_0004_remove.rs",
+    "ac_0004_06_notify_other_pool": "tests/feat_0004_remove.rs",
+    "ac_0004_07_busy": "tests/feat_0004_remove.rs",
+    "ac_0005_01_failure_result_kept": "tests/feat_0005_sync.rs",
+    "ac_0005_01_sync": "tests/feat_0005_sync.rs",
+    "ac_0005_02_retry": "tests/feat_0005_sync.rs",
+    "ac_0005_03_reserved_no_sync": "tests/feat_0005_sync.rs",
+    "ac_0005_04_removed_while_down": "tests/feat_0005_sync.rs",
+    "ac_0005_05_not_counted": "tests/feat_0005_sync.rs",
+    "ac_0005_06_rejoined_pending": "tests/feat_0005_sync.rs",
+    "ac_0005_07_format": "tests/feat_0005_sync.rs",
+    "ac_0005_08_recover_higher": "tests/feat_0005_sync.rs",
+    "ac_0005_09_recover_restore": "tests/feat_0005_sync.rs",
+    "ac_0005_09_restore_retried": "tests/feat_0005_sync.rs",
+    "ac_0005_10_startup": "tests/feat_0005_sync.rs",
+    "ac_0005_11_startup_left": "tests/feat_0005_sync.rs",
+    "ac_0006_01_detach": "tests/feat_0006_watch.rs",
+    "ac_0006_01_slow_reset_failed": "tests/feat_0006_watch.rs",
+    "ac_0006_02_worst": "tests/feat_0006_watch.rs",
+    "ac_0006_03_interval": "tests/feat_0006_watch.rs",
+    "ac_0006_04_remount": "tests/feat_0006_watch.rs",
+    "ac_0006_05_no_remount": "tests/feat_0006_watch.rs",
+    "ac_0006_06_follow": "tests/feat_0006_watch.rs",
+    "ac_0007_01_nodes": "tests/feat_0007_status.rs",
+    "ac_0007_01_refused": "tests/feat_0007_status.rs",
+    "ac_0007_02_fresh": "tests/feat_0007_status.rs",
+    "ac_0007_03_removed_not_listed": "tests/feat_0007_status.rs",
+    "ac_0007_04_config_state": "tests/feat_0007_status.rs",
+    "ac_0007_05_size": "tests/feat_0007_status.rs",
+    "ac_0007_05_unknown_total": "tests/feat_0007_status.rs",
+    "ac_0007_06_no_refresh": "tests/feat_0007_status.rs",
+    "ac_0007_07_pool_mount": "tests/feat_0007_status.rs",
+    "ac_0008_01_daemon_reload_after_dropin": "tests/feat_0008_uninstall.rs",
+    "ac_0008_01_firewall_reload_retried": "tests/feat_0008_uninstall.rs",
+    "ac_0008_01_firewalld_stopped": "tests/feat_0008_uninstall.rs",
+    "ac_0008_01_uninstall": "tests/feat_0008_uninstall.rs",
+    "ac_0008_02_while_member": "tests/feat_0008_uninstall.rs",
+    "ac_0008_03_in_change": "tests/feat_0008_uninstall.rs",
+    "ac_0008_04_again": "tests/feat_0008_uninstall.rs",
+    "ac_0008_05_unjoined": "tests/feat_0008_uninstall.rs",
+    "ac_0009_01_move": "tests/feat_0009_move.rs",
+    "ac_0009_02_mount_on_source": "tests/feat_0009_move.rs",
+    "ac_0009_02_preconditions": "tests/feat_0009_move.rs",
+    "ac_0009_03_in_use": "tests/feat_0009_move.rs",
+    "ac_0009_04_in_use_detect": "tests/feat_0009_move.rs",
+    "ac_0009_05_query": "tests/feat_0009_move.rs",
+    "ac_0009_06_reservation": "tests/feat_0009_move.rs",
+    "ac_0009_07_change_during_move": "tests/feat_0009_move.rs",
+    "ac_0009_08_verify_fails": "tests/feat_0009_move.rs",
+    "ac_0009_09_order": "tests/feat_0009_move.rs",
+    "ac_0009_10_same_name": "tests/feat_0009_move.rs",
+    "ac_0009_11_recover": "tests/feat_0009_move.rs",
+    "ac_0009_11_retries": "tests/feat_0009_move.rs",
+    "ac_0009_11_target_left": "tests/feat_0009_move.rs",
+    "ac_0009_12_copy_is_stopped": "tests/feat_0009_move.rs",
+    "ac_0009_12_signal": "tests/feat_0009_move.rs",
+    "ac_0009_12_signal_before_record": "tests/feat_0009_move.rs",
+    "ac_0009_13_output": "tests/feat_0009_move.rs",
+    "ac_0009_14_readme": "tests/feat_0009_move.rs",
+    "ac_0009_15_rerun": "tests/feat_0009_move.rs",
+    "ac_0009_16_delete_fails": "tests/feat_0009_move.rs",
+    "ac_0009_17_extend_fails_before_publish": "tests/feat_0009_move.rs",
+    "ac_0009_17_lost_reservation": "tests/feat_0009_move.rs",
+    "ac_0009_18_third_disk": "tests/feat_0009_move.rs",
+    "ac_0009_18_unmounted": "tests/feat_0009_move.rs"
+  },
+  "links": {
+    "AC-0001-01-FIRST": [
+      "ac_0001_01_first_install",
+      "ac_0001_01_hand_written_file_kept"
+    ],
+    "AC-0001-02-APPLY-ORDER": [
+      "ac_0001_02_apply_order"
+    ],
+    "AC-0001-03-MERGERFS-OFFICIAL": [
+      "ac_0001_03_mergerfs_official"
+    ],
+    "AC-0001-04-MERGERFS-OWN": [
+      "ac_0001_04_mergerfs_from_moyai_releases"
+    ],
+    "AC-0001-05-MERGERFS-PINNED": [
+      "ac_0001_05_mergerfs_pinned"
+    ],
+    "AC-0001-06-MERGERFS-KEEP": [
+      "ac_0001_06_broken_state",
+      "ac_0001_06_mergerfs_already_installed"
+    ],
+    "AC-0001-07-MERGERFS-NONE": [
+      "ac_0001_07_no_rpm_anywhere"
+    ],
+    "AC-0001-08-RATE-LIMIT": [
+      "ac_0001_08_rate_limit"
+    ],
+    "AC-0001-09-VALIDATE": [
+      "ac_0001_09_member_outside_lan"
+    ],
+    "AC-0001-10-MERGERFS-VERSION": [
+      "ac_0001_10_mergerfs_version_too_old"
+    ],
+    "AC-0001-11-PRIOR-RECORD": [
+      "ac_0001_11_prior_record"
+    ],
+    "AC-0001-12-FRESH": [
+      "ac_0001_12_fresh"
+    ],
+    "AC-0001-13-NO-SHELL": [
+      "ac_0001_13_no_shell_and_timeout"
+    ],
+    "AC-0001-14-RPM": [
+      "ac_0001_14_release_workflow"
+    ],
+    "AC-0001-15-CLIENT": [
+      "ac_0001_15_client_apply"
+    ],
+    "AC-0001-16-PENDING-NOT-EXPORTED": [
+      "ac_0001_16_pending_not_exported"
+    ],
+    "AC-0001-17-NEW-UNIT-FAIL": [
+      "ac_0001_17_new_unit_start_failure"
+    ],
+    "AC-0001-18-README": [
+      "ac_0001_18_readme"
+    ],
+    "AC-0001-19-CONFIG": [
+      "ac_0001_19_config_option"
+    ],
+    "AC-0001-20-SELF": [
+      "ac_0001_20_self_option"
+    ],
+    "AC-0001-21-NEEDS-STORAGE": [
+      "ac_0001_21_needs_storage"
+    ],
+    "AC-0001-22-FRESH-FAIL": [
+      "ac_0001_22_fresh_failure_keeps_record"
+    ],
+    "AC-0001-23-RPM-RESTART": [
+      "ac_0001_23_rpm_restarts_service"
+    ],
+    "AC-0001-24-POOL-MOUNT": [
+      "ac_0001_24_pool_mount_unit"
+    ],
+    "AC-0001-25-EXPORT": [
+      "ac_0001_25_export"
+    ],
+    "AC-0001-26-BOOT": [
+      "ac_0001_26_units_enabled_for_boot"
+    ],
+    "AC-0001-32-CLIENT-OPTIONS": [
+      "ac_0001_32_client_options"
+    ],
+    "AC-0002-01-JOIN": [
+      "ac_0002_01_join"
+    ],
+    "AC-0002-02-BRANCHES": [
+      "ac_0002_02_branches_replaced_without_remount"
+    ],
+    "AC-0002-03-NOT-PENDING": [
+      "ac_0002_03_not_pending"
+    ],
+    "AC-0002-04-REJECTED": [
+      "ac_0002_04_rejected"
+    ],
+    "AC-0002-05-ROLLED-BACK": [
+      "ac_0002_05_rolled_back"
+    ],
+    "AC-0002-06-REJOIN": [
+      "ac_0002_06_rejoin"
+    ],
+    "AC-0002-07-REJOIN-REMOVED": [
+      "ac_0002_07_rejoin_after_added_again",
+      "ac_0002_07_rejoin_after_removed",
+      "ac_0002_07_rejoin_after_removed_restart"
+    ],
+    "AC-0002-08-PEER-TIMEOUT": [
+      "ac_0002_08_peer_timeout",
+      "ac_0002_08_server_limits"
+    ],
+    "AC-0002-09-MEMBER-JOIN": [
+      "ac_0002_09_member_join"
+    ],
+    "AC-0002-10-JOINING-REPLY": [
+      "ac_0002_10_joining_reply"
+    ],
+    "AC-0002-11-OTHER-POOL": [
+      "ac_0002_11_other_pool"
+    ],
+    "AC-0002-12-REJOIN-NO-REPLY": [
+      "ac_0002_12_rejoin_without_revision_replies"
+    ],
+    "AC-0002-13-RECOVER-MEMBER": [
+      "ac_0002_13_recover_as_member"
+    ],
+    "AC-0002-14-LEFT-KEPT": [
+      "ac_0002_14_left_record_kept"
+    ],
+    "AC-0002-15-REJOIN-APPLY-FAIL": [
+      "ac_0002_15_rejoin_apply_failure"
+    ],
+    "AC-0002-16-PENDING-NO-ID": [
+      "ac_0002_16_pending_without_pool_id"
+    ],
+    "AC-0002-17-LISTEN": [
+      "ac_0002_17_listen_before_request"
+    ],
+    "AC-0002-18-LISTEN-ROLLBACK": [
+      "ac_0002_18_listen_expired",
+      "ac_0002_18_listen_rolled_back"
+    ],
+    "AC-0002-19-LISTEN-RUNNING": [
+      "ac_0002_19_listen_daemon_already_running"
+    ],
+    "AC-0002-20-LISTEN-RESTART": [
+      "ac_0002_20_restart_during_join"
+    ],
+    "AC-0002-21-RESTART-MEMBER": [
+      "ac_0002_21_restart_after_distribution",
+      "ac_0002_21_restart_apply_retry",
+      "ac_0002_21_restart_peer_silent",
+      "ac_0002_21_waiting_cancelled_by_uninstall",
+      "ac_0002_21_waiting_enables_daemon"
+    ],
+    "AC-0002-22-PEER-UNREACHABLE": [
+      "ac_0002_22_peer_unreachable"
+    ],
+    "AC-0002-23-LOST-STATE": [
+      "ac_0002_23_lost_state"
+    ],
+    "AC-0003-01-DISTRIBUTE": [
+      "ac_0003_01_distribute"
+    ],
+    "AC-0003-02-REJECT": [
+      "ac_0003_02_reject_silent"
+    ],
+    "AC-0003-03-RESERVED": [
+      "ac_0003_03_reserved"
+    ],
+    "AC-0003-04-ROLLBACK": [
+      "ac_0003_04_rollback"
+    ],
+    "AC-0003-05-ROLLBACK-FAIL": [
+      "ac_0003_05_rollback_fail"
+    ],
+    "AC-0003-06-STALE": [
+      "ac_0003_06_stale",
+      "ac_0003_06_stale_resubmit"
+    ],
+    "AC-0003-07-SELF-REMOVAL": [
+      "ac_0003_07_self_removal"
+    ],
+    "AC-0003-08-LAN": [
+      "ac_0003_08_input_error_recorded",
+      "ac_0003_08_lan"
+    ],
+    "AC-0003-09-MINFREE": [
+      "ac_0003_09_min_free"
+    ],
+    "AC-0003-10-LAN-RANGE": [
+      "ac_0003_10_lan_range"
+    ],
+    "AC-0003-11-ORIGIN": [
+      "ac_0003_11_origin"
+    ],
+    "AC-0003-12-UNAPPLIED": [
+      "ac_0003_12_unapplied"
+    ],
+    "AC-0003-13-ADD-PENDING": [
+      "ac_0003_13_add_pending"
+    ],
+    "AC-0003-14-PENDING-DOWN": [
+      "ac_0003_14_pending_down"
+    ],
+    "AC-0003-15-WEB-SCOPE": [
+      "ac_0003_15_web_scope"
+    ],
+    "AC-0003-16-EXTEND": [
+      "ac_0003_16_extend"
+    ],
+    "AC-0003-17-RELEASE": [
+      "ac_0003_17_release"
+    ],
+    "AC-0003-18-SCREEN-ERROR": [
+      "ac_0003_18_screen_error"
+    ],
+    "AC-0003-19-FORBIDDEN": [
+      "ac_0003_19_forbidden"
+    ],
+    "AC-0003-20-PATH-BUSY": [
+      "ac_0003_20_branch_dir_busy",
+      "ac_0003_20_path_busy"
+    ],
+    "AC-0003-21-SINGLE": [
+      "ac_0003_21_single"
+    ],
+    "AC-0003-22-OTHER-POOL": [
+      "ac_0003_22_other_pool"
+    ],
+    "AC-0003-23-APPLY-STATUS": [
+      "ac_0003_23_apply_status",
+      "ac_0003_23_omitted_items_kept"
+    ],
+    "AC-0003-24-APPLY-ROLE": [
+      "ac_0003_24_apply_role"
+    ],
+    "AC-0003-25-LAST-STORAGE": [
+      "ac_0003_25_last_storage"
+    ],
+    "AC-0003-26-UNIT-CHANGED": [
+      "ac_0003_26_stop_failed_retry",
+      "ac_0003_26_unit_changed"
+    ],
+    "AC-0003-27-APPLY-REMOVE": [
+      "ac_0003_27_apply_remove"
+    ],
+    "AC-0003-28-UNIT-UNREACHABLE": [
+      "ac_0003_28_unit_unreachable"
+    ],
+    "AC-0003-29-NOT-MEMBER": [
+      "ac_0003_29_not_member"
+    ],
+    "AC-0004-01-CONFIRM": [
+      "ac_0004_01_confirm"
+    ],
+    "AC-0004-02-EXCLUDE": [
+      "ac_0004_02_exclude"
+    ],
+    "AC-0004-03-NOTIFY": [
+      "ac_0004_03_notify"
+    ],
+    "AC-0004-04-MANAGED-ONLY": [
+      "ac_0004_04_managed_only"
+    ],
+    "AC-0004-05-REFUSE-REMOVED": [
+      "ac_0004_05_refuse_removed"
+    ],
+    "AC-0004-06-NOTIFY-OTHER-POOL": [
+      "ac_0004_06_notify_other_pool"
+    ],
+    "AC-0004-07-BUSY": [
+      "ac_0004_07_busy"
+    ],
+    "AC-0005-01-SYNC": [
+      "ac_0005_01_failure_result_kept",
+      "ac_0005_01_sync"
+    ],
+    "AC-0005-02-RETRY": [
+      "ac_0005_02_retry"
+    ],
+    "AC-0005-03-RESERVED-NO-SYNC": [
+      "ac_0005_03_reserved_no_sync"
+    ],
+    "AC-0005-04-REMOVED-WHILE-DOWN": [
+      "ac_0005_04_removed_while_down"
+    ],
+    "AC-0005-05-NOT-COUNTED": [
+      "ac_0005_05_not_counted"
+    ],
+    "AC-0005-06-REJOINED-PENDING": [
+      "ac_0005_06_rejoined_pending"
+    ],
+    "AC-0005-07-FORMAT": [
+      "ac_0005_07_format"
+    ],
+    "AC-0005-08-RECOVER-HIGHER": [
+      "ac_0005_08_recover_higher"
+    ],
+    "AC-0005-09-RECOVER-RESTORE": [
+      "ac_0005_09_recover_restore",
+      "ac_0005_09_restore_retried"
+    ],
+    "AC-0005-10-STARTUP": [
+      "ac_0005_10_startup"
+    ],
+    "AC-0005-11-STARTUP-LEFT": [
+      "ac_0005_11_startup_left"
+    ],
+    "AC-0006-01-DETACH": [
+      "ac_0006_01_detach",
+      "ac_0006_01_slow_reset_failed"
+    ],
+    "AC-0006-02-WORST": [
+      "ac_0006_02_worst"
+    ],
+    "AC-0006-03-INTERVAL": [
+      "ac_0006_03_interval"
+    ],
+    "AC-0006-04-REMOUNT": [
+      "ac_0006_04_remount"
+    ],
+    "AC-0006-05-NO-REMOUNT": [
+      "ac_0006_05_no_remount"
+    ],
+    "AC-0006-06-FOLLOW": [
+      "ac_0006_06_follow"
+    ],
+    "AC-0007-01-NODES": [
+      "ac_0007_01_nodes",
+      "ac_0007_01_refused"
+    ],
+    "AC-0007-02-FRESH": [
+      "ac_0007_02_fresh"
+    ],
+    "AC-0007-03-REMOVED-NOT-LISTED": [
+      "ac_0007_03_removed_not_listed"
+    ],
+    "AC-0007-04-CONFIG-STATE": [
+      "ac_0007_04_config_state"
+    ],
+    "AC-0007-05-SIZE": [
+      "ac_0007_05_size",
+      "ac_0007_05_unknown_total"
+    ],
+    "AC-0007-06-NO-REFRESH": [
+      "ac_0007_06_no_refresh"
+    ],
+    "AC-0007-07-POOL-MOUNT": [
+      "ac_0007_07_pool_mount"
+    ],
+    "AC-0008-01-UNINSTALL": [
+      "ac_0008_01_daemon_reload_after_dropin",
+      "ac_0008_01_firewall_reload_retried",
+      "ac_0008_01_firewalld_stopped",
+      "ac_0008_01_uninstall"
+    ],
+    "AC-0008-02-WHILE-MEMBER": [
+      "ac_0008_02_while_member"
+    ],
+    "AC-0008-03-IN-CHANGE": [
+      "ac_0008_03_in_change"
+    ],
+    "AC-0008-04-AGAIN": [
+      "ac_0008_04_again"
+    ],
+    "AC-0008-05-UNJOINED": [
+      "ac_0008_05_unjoined"
+    ],
+    "AC-0009-01-MOVE": [
+      "ac_0009_01_move"
+    ],
+    "AC-0009-02-PRECONDITIONS": [
+      "ac_0009_02_mount_on_source",
+      "ac_0009_02_preconditions"
+    ],
+    "AC-0009-03-IN-USE": [
+      "ac_0009_03_in_use"
+    ],
+    "AC-0009-04-IN-USE-DETECT": [
+      "ac_0009_04_in_use_detect"
+    ],
+    "AC-0009-05-QUERY": [
+      "ac_0009_05_query"
+    ],
+    "AC-0009-06-RESERVATION": [
+      "ac_0009_06_reservation"
+    ],
+    "AC-0009-07-CHANGE-DURING-MOVE": [
+      "ac_0009_07_change_during_move"
+    ],
+    "AC-0009-08-VERIFY-FAILS": [
+      "ac_0009_08_verify_fails"
+    ],
+    "AC-0009-09-ORDER": [
+      "ac_0009_09_order"
+    ],
+    "AC-0009-10-SAME-NAME": [
+      "ac_0009_10_same_name",
+      "ac_0009_18_third_disk"
+    ],
+    "AC-0009-11-RECOVER": [
+      "ac_0009_11_recover",
+      "ac_0009_11_retries",
+      "ac_0009_11_target_left"
+    ],
+    "AC-0009-12-SIGNAL": [
+      "ac_0009_12_copy_is_stopped",
+      "ac_0009_12_signal",
+      "ac_0009_12_signal_before_record"
+    ],
+    "AC-0009-13-OUTPUT": [
+      "ac_0009_13_output"
+    ],
+    "AC-0009-14-README": [
+      "ac_0009_14_readme"
+    ],
+    "AC-0009-15-RERUN": [
+      "ac_0009_15_rerun"
+    ],
+    "AC-0009-16-DELETE-FAILS": [
+      "ac_0009_16_delete_fails"
+    ],
+    "AC-0009-17-LOST-RESERVATION": [
+      "ac_0009_17_extend_fails_before_publish",
+      "ac_0009_17_lost_reservation"
+    ],
+    "AC-0009-18-UNMOUNTED": [
+      "ac_0009_18_third_disk",
+      "ac_0009_18_unmounted"
+    ]
+  },
+  "coverage": {
+    "format": "lcov",
+    "unit": "lines",
+    "files": {
+      "src/console/application/mod.rs": [
+        28,
+        29
+      ],
+      "src/console/application/size.rs": [
+        6,
+        6
+      ],
+      "src/console/application/status_text.rs": [
+        47,
+        51
+      ],
+      "src/console/presentation/mod.rs": [
+        11,
+        11
+      ],
+      "src/console/presentation/pages.rs": [
+        191,
+        200
+      ],
+      "src/console/presentation/web.rs": [
+        79,
+        85
+      ],
+      "src/foundation/infrastructure/command.rs": [
+        80,
+        84
+      ],
+      "src/foundation/infrastructure/fs.rs": [
+        82,
+        86
+      ],
+      "src/foundation/infrastructure/http.rs": [
+        201,
+        267
+      ],
+      "src/foundation/infrastructure/platform.rs": [
+        23,
+        77
+      ],
+      "src/lib.rs": [
+        36,
+        62
+      ],
+      "src/main.rs": [
+        0,
+        24
+      ],
+      "src/membership/application/change.rs": [
+        202,
+        224
+      ],
+      "src/membership/application/commands.rs": [
+        144,
+        155
+      ],
+      "src/membership/application/join.rs": [
+        223,
+        260
+      ],
+      "src/membership/application/maintenance.rs": [
+        206,
+        241
+      ],
+      "src/membership/application/mod.rs": [
+        89,
+        96
+      ],
+      "src/membership/application/move_reservation.rs": [
+        148,
+        157
+      ],
+      "src/membership/application/participant.rs": [
+        277,
+        318
+      ],
+      "src/membership/application/protocol.rs": [
+        17,
+        19
+      ],
+      "src/membership/domain/config.rs": [
+        86,
+        93
+      ],
+      "src/membership/domain/config_change.rs": [
+        89,
+        93
+      ],
+      "src/membership/domain/node_config.rs": [
+        150,
+        172
+      ],
+      "src/membership/domain/sync_state.rs": [
+        53,
+        54
+      ],
+      "src/membership/domain/values.rs": [
+        64,
+        79
+      ],
+      "src/membership/infrastructure/config_file.rs": [
+        84,
+        90
+      ],
+      "src/membership/infrastructure/daemon_socket.rs": [
+        0,
+        58
+      ],
+      "src/membership/infrastructure/peer_client.rs": [
+        22,
+        26
+      ],
+      "src/membership/infrastructure/state_file.rs": [
+        72,
+        88
+      ],
+      "src/membership/presentation/cli.rs": [
+        55,
+        64
+      ],
+      "src/membership/presentation/peer_api.rs": [
+        41,
+        47
+      ],
+      "src/monitoring/application/status.rs": [
+        68,
+        71
+      ],
+      "src/monitoring/application/watch.rs": [
+        79,
+        83
+      ],
+      "src/monitoring/domain/status.rs": [
+        9,
+        10
+      ],
+      "src/monitoring/domain/watch.rs": [
+        36,
+        38
+      ],
+      "src/monitoring/infrastructure/mod.rs": [
+        13,
+        14
+      ],
+      "src/provisioning/application/apply.rs": [
+        192,
+        206
+      ],
+      "src/provisioning/application/firewall.rs": [
+        91,
+        103
+      ],
+      "src/provisioning/application/in_use.rs": [
+        125,
+        134
+      ],
+      "src/provisioning/application/mergerfs.rs": [
+        82,
+        100
+      ],
+      "src/provisioning/application/mod.rs": [
+        110,
+        116
+      ],
+      "src/provisioning/application/move_project.rs": [
+        492,
+        529
+      ],
+      "src/provisioning/application/project_tree.rs": [
+        138,
+        154
+      ],
+      "src/provisioning/application/remove.rs": [
+        23,
+        24
+      ],
+      "src/provisioning/domain/mergerfs.rs": [
+        25,
+        25
+      ],
+      "src/provisioning/domain/node_provision.rs": [
+        13,
+        13
+      ],
+      "src/provisioning/domain/placed.rs": [
+        78,
+        80
+      ],
+      "src/provisioning/domain/project_move.rs": [
+        39,
+        40
+      ]
+    }
+  },
+  "lint": {
+    "tools": [
+      "go vet"
+    ],
+    "findings": [
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "kind",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      },
+      {
+        "tool": "go vet",
+        "rule": "crate_types",
+        "level": "warning",
+        "file": "",
+        "line": 0,
+        "message": ""
+      }
+    ]
+  }
+}
