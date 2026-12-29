@@ -1,0 +1,13 @@
+format: sdh/flow@1
+id: FLOW-0003-NODE-STATUS
+title: 各 PC の状態の取得から、Web 画面の表示まで
+carries: NodeStatus
+steps:
+  - context: monitoring
+  - context: console
+    via: REL-0003-NODE-STATUS
+end_to_end:
+  - id: E2E-0006-STATUS-FRESH
+    statement: "Web 画面のリクエストを受けたとき、表示する各 PC の状態は、その受けた時刻から 10 秒以内に取得したものである（取得した時刻は、問い合わせを始めた時刻を、問い合わせた PC の時計で表す。応答しない PC は、応答しなかった問い合わせを始めた時刻）。容量と空きのバイト数は、その PC が statvfs で求めた値から変えずに渡し、表示のときだけ単位（GiB・TiB）を付けて小数 1 桁に丸める。画面は自動で読み込み直さない"
+    tolerance: 10
+    rationale: "ストーリー STORY-0001-RUST から：人は「画面を開いたり読み込み直したりした時点から 10 秒以内の状態を出す。開いたままでは自動で更新しない」と答えた。許容差の単位は秒。PC の間の時計のずれの影響を受けないよう、時刻は問い合わせた PC の時計だけで比較する"

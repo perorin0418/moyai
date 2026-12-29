@@ -1,12 +1,140 @@
 format: sdh/context-map@1
+name: moyai
+purpose: 複数の Fedora PC のディスクを束ね、全 PC から同じ共有ストレージ（/mnt/pool）として使えるようにする。1 つの実行ファイルにして、Web 画面で状態を見て設定を変えられるようにする
+background: |
+  複数の Fedora PC で共有ストレージを組んで使う人は、今はシェルスクリプト（setup-pool.sh）と、全 PC に同じ内容で置く設定ファイル（pool.conf）で構成している（STORY-0001-RUST）。
+  参加する PC を変えるたびに、全 PC の設定ファイルを手で書き換えて install し直す必要がある。
+  シェルスクリプトのままでは、Web 画面での設定の変更や、ネットワークの構築などの機能を後から追加しにくい。
+  作り直さなければ、機能を追加するたびにスクリプトが複雑になり、PC ごとに設定が食い違う手作業も残る。
 contexts:
   - name: membership
     title: 共有ストレージの構成（参加する PC・設定と、全 PC への設定の配布）
+    layers: [domain, application, infrastructure, presentation]
   - name: provisioning
     title: この PC への適用と取り除き（NFS の公開・マウント・mergerfs・ファイアウォール）
+    layers: [domain, application, infrastructure, presentation]
   - name: monitoring
     title: 接続の監視と状態（応答しない PC の切り離し・再マウント・ディスクの容量）
+    layers: [domain, application, infrastructure, presentation]
   - name: console
-    title: Web 画面（状態の表示と設定の変更）
+    title: 状態の表示と設定の変更の窓口（Web 画面と moyai status）
+    layers: [application, presentation]
   - name: foundation
-    title: 共通基盤（OS のコマンドの実行・ファイルの書き込み・PC の間の通信）
+    title: 共通基盤（OS のコマンドの実行・ファイルの書き込み・HTTP の送受信）
+    layers: [infrastructure]
+relations:
+  - id: REL-0001-CONFIG-APPLY
+    upstream: membership
+    downstream: provisioning
+    pattern: customer-supplier
+    rationale: "ストーリー STORY-0001-RUST から：設定を変えると全 PC に反映される。membership が検証して保存した設定と、membership が判定したこの PC の役割（設定から自分が消えたときは「参加していない」）を、provisioning がこの PC に適用する。provisioning は設定を書き換えない"
+    carries: [PoolConfig, Role]
+  - id: REL-0002-BRANCH-SET
+    upstream: provisioning
+    downstream: monitoring
+    pattern: customer-supplier
+    rationale: "AI が決めた：監視が切り離し・再マウントする対象（他の PC の IP・マウント先・mount ユニットの名前）と、容量を調べる自分のディスクの場所は、provisioning がこの PC に置いたものそのもの。monitoring が相手を知る出どころをここ 1 つにし、設定と監視の対象がずれないようにする"
+    carries: [BranchSet]
+  - id: REL-0003-NODE-STATUS
+    upstream: monitoring
+    downstream: console
+    pattern: customer-supplier
+    rationale: "ストーリー STORY-0001-RUST から：Web 画面で、各 PC のディスクの容量・空きと、接続しているかを見られる。monitoring が集めた状態を console が Web 画面と moyai status に表示する"
+    carries: [NodeStatus]
+  - id: REL-0004-CONFIG-EDIT
+    upstream: membership
+    downstream: console
+    pattern: conformist
+    rationale: "ストーリー STORY-0001-RUST から：Web 画面で設定を変え、参加待ちの PC・変更を拒んだ理由・ロールバックした結果・一致させた PC を見る。console は membership の言葉をそのまま使い、変更は membership の application 層に頼む。設定の規則を console に書かないため"
+    carries: [PoolConfig, ConfigSyncState]
+  - id: REL-0005-MEMBER-LIST
+    upstream: membership
+    downstream: monitoring
+    pattern: customer-supplier
+    rationale: "AI が決めた：状態を集める相手は、確定した設定の参加する PC 全部（使うだけの PC・参加待ちの PC を含む）。ディスクの組（REL-0002-BRANCH-SET）には他のストレージを提供する PC しか入らないので、一覧は設定から受け取る。切り離しの対象はディスクの組だけから決め、出どころを分ける"
+    carries: [PoolConfig]
+  - id: REL-0006-BASE-MEMBERSHIP
+    upstream: foundation
+    downstream: membership
+    pattern: conformist
+    rationale: "AI が決めた：設定ファイルの書き込みと、他の PC との HTTP の送受信に使う"
+  - id: REL-0007-BASE-PROVISIONING
+    upstream: foundation
+    downstream: provisioning
+    pattern: conformist
+    rationale: "AI が決めた：OS のコマンド（systemctl・exportfs・firewall-cmd・dnf など）の実行と、ユニット・公開の設定ファイルの書き込みに使う"
+  - id: REL-0008-BASE-MONITORING
+    upstream: foundation
+    downstream: monitoring
+    pattern: conformist
+    rationale: "AI が決めた：OS のコマンド（umount・systemctl）の実行と、他の PC への HTTP の問い合わせに使う"
+  - id: REL-0009-BASE-CONSOLE
+    upstream: foundation
+    downstream: console
+    pattern: conformist
+    rationale: "AI が決めた：HTTP のリクエストの受け付けと応答に使う"
+public_contracts:
+  - name: moyai コマンド
+    kind: コマンド
+    contexts: [membership, provisioning, monitoring, console]
+    items:
+      - name: "moyai install"
+        description: 最初の 1 台で、手で書いた設定ファイル（/etc/moyai/moyai.toml）を読み、この PC に適用して、常駐プロセスを有効にする。root で実行する
+        data: "引数は --config <パス>（任意）・--self <IP>（任意）。標準出力に進み具合、標準エラーにエラーを日本語で出し、終了コード（0 は成功、1 は失敗、2 は使い方の誤り）を返す"
+        change_risk: コマンドの名前やオプションを変えると、README どおりに実行した人のコマンドが失敗する。終了コードの意味を変えると、スクリプトから呼ぶ人が失敗に気づかない
+      - name: "moyai join <参加中の PC の IP>"
+        description: 新しい PC で、参加中の PC から設定を取得して、この PC に適用して参加する。Web 画面で先に追加されていない PC は拒まれる。root で実行する
+        data: "引数は参加中の PC の IPv4 アドレス（必須）と --self <IP>（任意）。出力と終了コードは install と同じ"
+        change_risk: 引数の形（IP だけを受け付ける）を変えると、名前で指定した人が別の PC に接続するか失敗する
+      - name: "moyai apply"
+        description: この PC の設定ファイルを手で書き換えた後に、その内容を Web 画面での変更と同じ手順で全 PC に配る。root で実行する
+        data: "引数は --config <パス>（任意）。出力と終了コードは install と同じ。拒んだ理由と、ロールバックした PC を出す。設定ファイルの変更の番号が確定した番号と違えば拒む"
+        change_risk: 配る範囲を変える（この PC だけに適用するなど）と、パスが PC ごとに違って他の PC のディスクをマウントできなくなる
+      - name: "moyai status"
+        description: この PC の役割、各 PC の状態（接続・切り離し中・未接続・参加待ち）、ディスクの容量と空き、共有ストレージのマウントの状態、設定の状態（変更の番号・食い違っている PC）を表示する
+        data: 日本語の文。PC ごとに IP・状態・容量・空きを 1 行ずつ出す。実行した時点で取得した状態を出す
+        change_risk: 行の形や状態の名前を変えると、出力を読むスクリプトが PC の状態を誤って読む
+      - name: "moyai uninstall"
+        description: moyai が置いたマウント・公開・ファイアウォールの規則を取り除き、常駐プロセスを停止する。/etc/moyai の下（設定ファイルと、moyai が持つ確定した設定の state.toml）とデータは残す
+        data: 引数なし。出力と終了コードは install と同じ
+        change_risk: 残すものを変えると（設定ファイルやデータを削除するなど）、利用者のデータが失われる
+  - name: 設定ファイル
+    kind: 設定（TOML）
+    contexts: [membership]
+    items:
+      - name: /etc/moyai/moyai.toml
+        description: 参加する PC（ストレージを提供する PC・使うだけの PC・参加待ちの PC の IPv4 アドレス）、LAN の範囲、共有に提供するディレクトリ、マウント先、空きの下限、mergerfs のバージョン、形式番号、変更の番号。パスは全 PC で同じ
+        data: "TOML。IPv4 アドレスは文字列、LAN の範囲は CIDR の文字列、空きの下限は「20G」のような文字列（1024 進）、形式番号と変更の番号は整数。最初の 1 台で手で書くときは変更の番号を省いてよく、省くと 1 とみなす"
+        change_risk: 項目の名前を変えると、手で書いた設定ファイルを読めなくなる。形式番号を上げずに形を変えると、PC ごとに違う設定が残る。空きの下限の単位を変えると、エラーにならないまま、ディスクの使い方が変わる
+  - name: Web 画面
+    kind: Web（HTML）
+    contexts: [console]
+    items:
+      - name: "http://<PC の IP>:8740/"
+        description: 各 PC の状態と設定の状態を表示し、参加する PC の追加・削除（削除の前に確認）、LAN の範囲・空きの下限の変更のフォームを出す。全 PC のアドレス（0.0.0.0）で待ち受け、ファイアウォールで LAN の範囲だけに許可する
+        data: "HTML（JavaScript を使わず、自動で読み込み直さない）。フォームは application/x-www-form-urlencoded で送り、画面で見た変更の番号を含める"
+        change_risk: ポートや URL を変えると、ブックマークで開けなくなる。Host・Origin のヘッダーの確認を緩めると、利用者が開いた他のサイトのページから設定を変えられる。待ち受ける範囲を広げると、LAN の外から設定を変えられる
+  - name: PC の間の通信
+    kind: HTTP の API（JSON）
+    contexts: [membership, monitoring]
+    items:
+      - name: 設定の状態の問い合わせと予約
+        description: 設定を変える前に、相手の形式番号・確定した変更の番号を問い合わせ、変更の予約を取る。予約は 60 秒で切れる
+        data: "JSON。形式番号（整数）・確定した変更の番号（整数）・予約の識別子（文字列）"
+        change_risk: 予約を取らずに配るようにすると、2 つの画面から同時に変えたときに PC ごとに違う設定が残る
+      - name: 設定の配布・確定・ロールバック
+        description: 予約した全 PC に新しい設定を送信して適用させ、全 PC が成功したら確定を送る。1 台でも失敗したら、送信した全 PC（応答が無かった PC を含む）に変更前の設定を新しい変更の番号で送り直す。join する PC に確定した設定を渡す
+        data: "JSON。形式番号（整数）・設定の内容・変更の番号（整数）・予約の識別子"
+        change_risk: 形式番号を上げずに形を変えると、dnf upgrade の途中の PC に読めない設定が送信され、PC ごとに違う設定が残る。変更の番号の上げ方を変えると、ロールバックした設定と失敗した設定を区別できなくなる。送り元の IP の確認を緩めると、削除した PC や LAN の機器が設定を書き換えられる
+      - name: 状態の取得
+        description: その PC のディスクの容量と空き、moyai のバージョン、形式番号、確定した変更の番号を返す
+        data: "JSON。容量と空きはバイト数（整数）"
+        change_risk: 単位を変えると、エラーにならないまま、Web 画面の容量を誤って表示する
+  - name: この PC に置くファイル
+    kind: 設定ファイルとユニット
+    contexts: [provisioning]
+    items:
+      - name: "/etc/exports.d/moyai.exports・/etc/systemd/system/<マウント先から systemd-escape -p で決めた名前>.mount・nfs-server.service.d/moyai-mountd.conf・firewalld の規則"
+        description: NFS の公開、他の PC のディスクのマウント、共有ストレージのマウント、nfs-mountd の起動、LAN の範囲からの NFS と 8740 への接続の許可
+        data: "テキストのファイルは、1 行目に「# managed-by: moyai」を持つ"
+        change_risk: 目印の行を変えると、uninstall で取り除けないファイルが残る。マウント先を変えると、/mnt/pool を前提にした利用者の作業が失敗する

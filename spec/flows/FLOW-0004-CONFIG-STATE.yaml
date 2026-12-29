@@ -1,0 +1,13 @@
+format: sdh/flow@1
+id: FLOW-0004-CONFIG-STATE
+title: 設定の状態から、Web 画面と moyai status の表示まで
+carries: ConfigSyncState
+steps:
+  - context: membership
+  - context: console
+    via: REL-0004-CONFIG-EDIT
+end_to_end:
+  - id: E2E-0007-CONFIG-STATE-SHOWN
+    statement: "Web 画面と moyai status に出す設定の状態（確定した変更の番号、PC ごとの一致している・食い違っている・参加待ち、直前の変更で拒んだ理由と相手の PC・ロールバックした PC・自動で一致させた PC）は、membership が持つ設定の状態と一致する。Web 画面のフォームで送った値（参加する PC・LAN の範囲・空きの下限）は、変更が成功したとき、確定した設定の値と一致する。フォームに含めた変更の番号が確定した変更の番号と違えば、変更を拒む（画面を開いた後にほかの人が変えた設定を、見ないまま上書きしない）"
+    tolerance: 0
+    rationale: "ストーリー STORY-0001-RUST から：人は「Web 画面で設定を変えると全 PC に反映される」「参加待ちとして画面に出す」「そろえたことを Web 画面に出す」と答えた。拒んだ理由とロールバックした PC が画面に出ないと、利用者は設定が反映されたと思い込む"

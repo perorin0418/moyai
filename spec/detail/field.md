@@ -1,7 +1,7 @@
 ---
 format: sdh/detail@1
 derives_from:
-  - { id: STORY-0001-RUST, blob: fedf8f197fd5ba77b0602eeea401b7ddea1a4d44 }
+  - { id: STORY-0001-RUST, blob: 32180003673d50b866d5549416f24f5fba9600fa }
 ---
 # 検査範囲の詳細
 
@@ -18,13 +18,15 @@ derives_from:
 - 新しい PC は、参加中の PC の Web 画面で追加した後、新しい PC で moyai join <参加中の PC の IP> を実行して参加する。最初の 1 台だけは設定を書いて moyai install する（STORY-0001-RUST の問い）。
 - PC を削除する前に確認を出す。削除された PC では、マウントと公開を自動で取り除き、データと設定ファイルは残す。Web 画面で変えられるのは参加する PC・LAN の範囲・空きの下限だけ（STORY-0001-RUST の問い）。
 
+- 設定を配っている途中で 1 台が失敗したときは、新しい設定を受け取った PC をロールバックする（STORY-0001-RUST の問い。手順は spec/detail/FLOW-0001-CONFIG-APPLY.md）。
+
 ## AI が決めたこと
 
 - **コンテキストを 5 つに分ける**：変わる理由が違うものを分け、Web 画面やネットワークの構築を後から追加するときに、変える範囲を限れるようにする。
   - membership（構成）：設定（参加する PC・LAN の範囲・パス・空きの下限）の検証、この PC の役割（ストレージを提供する PC か、使うだけの PC か）の判定、設定の変更を参加している全 PC に配布すること。Web 画面と端末のコマンドの両方が使う。
   - provisioning（適用）：設定から、この PC に置くもの（NFS の公開、他の PC のディスクの mount ユニット、mergerfs の mount ユニット、ファイアウォールの規則、mergerfs 本体）を決めて置き、uninstall で取り除く。OS の手順が変わる理由（Fedora のバージョンの違いなど）で変わる。
   - monitoring（監視）：応答しない PC のマウントを切り離し、復帰したら再マウントする。ディスクの容量と接続の状態を集める。
-  - console（Web 画面）：状態の表示と設定の変更の画面。業務の規則は持たず、membership と monitoring を呼ぶだけなので、層は application と presentation だけにする。
+  - console（Web 画面と moyai status）：状態の表示と設定の変更の窓口。端末の moyai status も、Web 画面と同じ状態を出すので console に置く（戦略設計で決めた）。業務の規則は持たず、membership と monitoring を呼ぶだけなので、層は application と presentation だけにする。
   - foundation（共通基盤）：OS のコマンドの実行、ファイルの書き込み、HTTP の送受信など、どのコンテキストにも固有でない処理。何を送るか（設定・状態の形）は membership と monitoring が決め、foundation は汎用の送受信だけを担当する。業務の規則を持たないので、層は infrastructure だけにする。
 - **設定を受け取った PC の動き**：membership の application 層が、受け取った設定を検証して保存し、provisioning の application 層を呼んでこの PC に反映する。流れは工程 2 で書く。
 - **コードの場所**：`src/<コンテキスト>/<層>/` に置く。フォルダーの名前がコンテキストと層の名前と同じなので、対応の書き間違いに気づきやすい。コンテキストの直下には `.rs` を置かず、モジュールの宣言は `src/lib.rs` にまとめる（直下のファイルはどの層にも対応せず、境界の検査を受けないため）。端末のコマンドの引数の解析は、各コンテキストの presentation 層に置き、`src/main.rs` は振り分けだけにする。
@@ -47,7 +49,6 @@ derives_from:
 
 ## まだ決まっていないこと
 
-- 設定を配っている途中で 1 台が失敗したとき（ネットワークの切断など）の扱い（やり直すか、失敗を画面に出すか）。工程 2 の流れで決める。
 
 - setup-pool.sh と pool.conf を、新しいコードが動くようになったときに削除するか。互換は要らないと聞いているが、削除してよいとは聞いていないので、実装と検証の工程で人に確認する。
 
