@@ -1,7 +1,7 @@
 format: sdh/review@1
 bundle: verify
-round: 2
-at: "2026-12-29T14:41:47Z"
+round: 1
+at: "2026-12-29T18:43:02Z"
 tool_version: 0.12.4
 files:
     - path: spec/contexts/console/model.yaml
@@ -9,13 +9,13 @@ files:
     - path: spec/contexts/foundation/model.yaml
       blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
     - path: spec/contexts/membership/model.yaml
-      blob: 6f4eb2bf72feef707c51158e4f42395c95032ffd
+      blob: cbd6fe075d3db559263fd46d6d2d206a09a38177
     - path: spec/contexts/monitoring/model.yaml
       blob: 1f9a3754cacddc216b3a4771fca6e623757fb647
     - path: spec/contexts/provisioning/model.yaml
-      blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
+      blob: 832907bcde48459209d872821786b99f8f3a15c7
     - path: spec/features/FEAT-0001-INSTALL.yaml
-      blob: de688c194fe33fa1b82c7ba32ef56bab714f172a
+      blob: 0a61afdcab87b383510e7caff98ad8f28e3ed444
     - path: spec/features/FEAT-0002-JOIN.yaml
       blob: d685e245799e22ecbc41922220977809301fa69f
     - path: spec/features/FEAT-0003-CHANGE.yaml
@@ -30,8 +30,10 @@ files:
       blob: dd9b6b890d0ce9f727a5deb8700ad00109c819b3
     - path: spec/features/FEAT-0008-UNINSTALL.yaml
       blob: d5d92db69a5ec25c410e85170ac7979c2ab605ab
+    - path: spec/features/FEAT-0009-MOVE.yaml
+      blob: f3329f0790482105b160f082cd518af2acf70a11
     - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
-      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
+      blob: 392037918662672327da622fa0911dfaf5bc052c
     - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
       blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
     - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
@@ -40,34 +42,36 @@ files:
       blob: cc3a6095afa7be04abffbcf660b449de70bac01a
     - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
       blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+    - path: spec/flows/FLOW-0006-PROJECT-MOVE.yaml
+      blob: 812f5ff7fe64bfc51e8c0e497b32a99cc408fa4e
     - path: code#field
-      blob: 51cef5d52bbf3bd1867958595ac1adb7eb4a5397
+      blob: c799fdeddb9824e3cd4459450c5fdf5be819aadc
 reviews:
     - reviewer: code-reviewer
       findings:
-          - summary: '[foundation] moyai の固有値（CSP・ポート 8740）が汎用の送受信にある、DNS の名前解決に取得の時間の上限が掛からない、ファイルロックの待ちに上限が無い、POL-0401・0402 に業務寄りの時間の規則がある'
-            at: src/foundation/infrastructure/http.rs
+          - summary: '[provisioning] recover の段階の判定が、集約 ProjectMove の操作を通らない'
             resolution: declined
-            reason: 利用者のデータや設定が壊れる経路ではない。最初の版では直さない
-          - summary: '[provisioning] dnf install の時間の枠が REQ-0001-08 より長い場合がある。NodeProvision の状態とイベントを使っていない。mergerfs を入れるかの判定が application 層にある。getsebool が on なら setsebool を省く。firewalld 停止中は警告だけで適用が成功する'
-            at: src/provisioning/application/mergerfs.rs
+            reason: 後始末は INV-0115 のとおり、記録と実物を見て決める。集約は 1 回の移動の間だけ使う
+          - summary: '[provisioning] 移し終えた後に記録が残り、移し先を削除して同じ名前で作り直すと inode 番号が同じになりうる'
             resolution: declined
-            reason: getsebool の条件は合議の指摘を受けて意図して入れた。ほかは動作に影響しない構成の違いで、最初の版では直さない
-          - summary: '[monitoring] 監視の状態を表示に使わず、接続の可否と mountinfo から別に判定する。BranchSet ではなく設定からマウント先を組み立てる。取得時刻を読んでいない'
-            at: src/monitoring/application/status.rs
+            reason: 削除されるのは移す前の古いデータだけ。spec/detail/FLOW-0006-PROJECT-MOVE.md に制限として書いた
+          - summary: '[provisioning] 受入基準のテストが、POSIX ACL・移し先の切り離し・所有者の違うファイル・途中のコピーが残る後始末を確かめていない'
             resolution: declined
-            reason: 表示は実際のマウントの状態から出している。構成の整理は最初の版では行わない
-          - summary: '[console] moyai status の表示や一部の状態の表示を直接検査するテストが足りない。使っていない型がある'
-            at: tests/feat_0007_status.rs
+            reason: ACL は拡張属性の場合と同じ経路、移し先の切り離しは移し元と同じ経路、所有者の保持は root で動かす環境テスト env_0015 で確認している
+          - summary: '[membership] 使用中の問い合わせの送信と判定が、戦術設計の記述（provisioning の送信側）と違い membership にある。延長の失敗の判定基準が戦術設計に無い'
             resolution: declined
-            reason: 受入基準 114 件はすべてテストで合格している。テストの追加は実機の確認と合わせて行う
-          - summary: '[membership] 延長・解放・確定の通信に識別子と形式番号が無い。受け取った設定の再検証が無い。moyai.toml のパスの規則が仕様に無い。join_expired の操作を使わない'
-            at: src/membership/application/protocol.rs
-            resolution: declined
-            reason: 予約の識別子と送り元の IP の確認で防げる範囲で、LAN の中の信頼は人が認めた前提。仕様への追記は次の変更で行う
+            reason: 承認済みの戦術設計は直さず、コードの置き場所と判定基準を spec/detail/FLOW-0006-PROJECT-MOVE.md に書いた
     - reviewer: domain-reviewer
       findings:
-          - summary: 関係の説明（context-map・用語集・モデル）とコードの渡し方・呼び出し・名前に食い違いがある（BranchSet の受け渡し、ApplyPort の引数、監視の状態問い合わせ、4 つ目の状態「確認できません」、BranchMount の範囲）
-            at: spec/strategic/context-map.yaml
+          - summary: 使用中の問い合わせの送り手・REL-0001 の説明と carries・問い合わせの data の項目が、context-map と model の記述と違う
             resolution: declined
-            reason: 利用者から見える振る舞いは受入基準を満たす。コードに合わせた文書の見直しは次の変更で行い、作業の終わりに利用者へ挙げる
+            reason: 審査済みの戦略設計・戦術設計の文言は直さず、実際の形を spec/detail/FLOW-0006-PROJECT-MOVE.md に書いた
+          - summary: provisioning の別名 PoolId が使われていない
+            resolution: false_positive
+            reason: 戦術設計の値オブジェクト PoolId に当たる型が無いと MODEL-CODE-NAME がエラーになる
+          - summary: moyai move の引数の解析が presentation 層に無い
+            resolution: declined
+            reason: 引数は 2 つだけで、ProjectMover の入口にまとめた
+          - summary: 用語集の code_name の欠けと「元の PC」「移し元」の不統一
+            resolution: declined
+            reason: 審査済みの用語集は直さない。コメントと仕様は同じ PC を指す
