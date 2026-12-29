@@ -345,6 +345,13 @@ fn ac_0009_05_query() {
     let ok = ask(A, body(POOL, 1));
     assert_eq!((&ok["ok"], &ok["in_use"], &ok["reserved"], &ok["revision"]),
         (&true.into(), &false.into(), &false.into(), &3.into()));
+    // 予約を持っているのは、同じ識別子・送り元で、期限内のときだけ
+    for (id, from, age, held) in [("r", A, 0, true), ("x", A, 0, false), ("r", C, 0, false), ("r", A, 60_000, false)] {
+        e.b.update(|n| {
+            n.reservation = Some(Reservation { id: id.into(), from: ip(from), touched_ms: e.w.clock.start_ms - age, moving: true })
+        });
+        assert_eq!(ask(A, body(POOL, 1))["reserved"], serde_json::Value::from(held), "{id} {from} {age}");
+    }
     for (from, pool, format, reason) in
         [(D, POOL, 1, "not_member"), (A, "other", 1, "pool_mismatch"), (A, POOL, 2, "format_mismatch")]
     {
@@ -366,8 +373,11 @@ fn ac_0009_06_reservation() {
         let code = e.mv("app", A);
         println!("実際: 場合 {case}：終了コード={code}");
         assert_eq!(code, 1);
-        assert!(e.a.out.text().contains(&format!("{B}：")));
+        let reason = ["ほかの変更の途中", "応答がありません", "番号"][case];
+        assert!(e.a.out.text().contains(&format!("{B}：")) && e.a.out.text().contains(reason), "{}", e.a.out.text());
         assert_eq!(snapshot(&e.b.fs.real(APP)), before);
+        assert!(e.c.state().reservation.is_none());
+        assert_eq!(e.b.state().reservation.is_some(), case == 0);
         assert!(e.a.state().reservation.is_none());
     }
 }
@@ -607,6 +617,113 @@ fn ac_0009_17_lost_reservation() {
     }
 }
 
+// AC-0009-17
+#[test]
+fn ac_0009_17_extend_fails_before_publish() {
+    for refused in [false, true] {
+        let e = env();
+        let (b, clock, net) = (e.b.clone(), e.w.clock.clone(), e.w.net.clone());
+        // 「公開」の直前は、この後に使用中の問い合わせが無い
+        e.at("publish", 1, move || {
+            use moyai::foundation::infrastructure::platform::Clock;
+            if refused {
+                b.update(|n| n.reservation = None);
+            } else {
+                net.block(B, "/peer/extend");
+            }
+            clock.sleep(Duration::from_secs(45));
+        });
+        let code = e.mv("app", A);
+        println!("実際: 延長の拒否={refused}：終了コード={code}");
+        assert_eq!(code, 1);
+        assert!(hidden(&e.b).join("src/main.rs").exists() && record(&e.b).is_some());
+        assert!(!e.b.fs.real(APP).exists() && !e.a.fs.real(APP).exists());
+    }
+}
+
+// AC-0009-02：移し元がほかの PC のときの、中のマウント
+#[test]
+fn ac_0009_02_mount_on_source() {
+    let e = env();
+    e.b.runner.mount("/srv/pool/pool-data/app/src", "ext4");
+    assert_eq!(e.mv("app", A), 1);
+    println!("実際: 出力={}", e.a.out.text());
+    assert!(e.a.out.text().contains(B) && e.a.out.text().contains("マウントがあります"));
+    assert!(e.b.fs.real(APP).join("src/main.rs").exists() && moves(&e.b).is_empty());
+}
+
+// AC-0009-10・18：第三の PC を調べられないときは、公開も削除もしない
+#[test]
+fn ac_0009_18_third_disk() {
+    for unmount in [true, false] {
+        let e = env();
+        let (a, c, point) = (e.a.clone(), e.c.clone(), branch(&e.c));
+        e.at("publish", 1, move || {
+            if unmount {
+                a.runner.unmount(&point);
+            } else {
+                // stat が「無い」以外のエラーになる
+                fs::remove_dir_all(c.fs.real("/srv/pool/pool-data")).unwrap();
+                fs::write(c.fs.real("/srv/pool/pool-data"), "x").unwrap();
+            }
+        });
+        let code = e.mv("app", A);
+        println!("実際: 切り離し={unmount}：終了コード={code}");
+        assert_eq!(code, 1);
+        assert!(!e.a.fs.real(APP).exists());
+        let original = e.b.fs.real(APP).join("src/main.rs").exists()
+            || (!moves(&e.b).is_empty() && hidden(&e.b).join("src/main.rs").exists());
+        assert!(original);
+    }
+}
+
+// AC-0009-11：後始末に失敗したら、繰り返す
+#[test]
+fn ac_0009_11_retries() {
+    let e = env();
+    interrupted(&e, None);
+    e.w.net.block(B, "/peer/reserve");
+    std::thread::scope(|s| {
+        let run = s.spawn(|| e.a.app.mover.recover_interrupted());
+        e.w.clock.drive(Duration::from_secs(10), || false);
+        assert!(!run.is_finished());
+        e.w.net.unblock(B, "/peer/reserve");
+        while !run.is_finished() {
+            e.w.clock.drive(Duration::from_secs(5), || run.is_finished());
+        }
+    });
+    println!("実際: 出力={}", e.a.out.text());
+    assert!(e.a.out.text().contains("やり直します") && e.b.fs.real(APP).join("src/main.rs").exists());
+}
+
+// AC-0009-12：記録を書く前の終了要求
+#[test]
+fn ac_0009_12_signal_before_record() {
+    let e = env();
+    let a = e.a.clone();
+    e.at("write-record", 1, move || a.app.mover.interrupted.store(true, Ordering::SeqCst));
+    assert_eq!(e.mv("app", A), 1);
+    println!("実際: 出力={}", e.a.out.text());
+    assert!(e.a.out.text().contains("元の状態に復元しました") && !e.a.out.text().contains("移動の記録を残しています"));
+    restored(&e, "write-record");
+}
+
+// AC-0009-11：移し先が構成から外れたら、繰り返さない
+#[test]
+fn ac_0009_11_target_left() {
+    let e = env();
+    interrupted(&e, None);
+    let mut config = e.config.clone();
+    config.members[0].role = Role::Client;
+    for n in [&e.a, &e.b, &e.c] {
+        n.set_member(&config);
+    }
+    e.a.app.mover.recover_interrupted();
+    println!("実際: 出力={}", e.a.out.text());
+    assert!(e.a.out.text().contains("移動の記録を残しています"));
+    assert!(hidden(&e.b).join("src/main.rs").exists() && record(&e.b).is_some());
+}
+
 #[test]
 fn ac_0009_18_unmounted() {
     for step in ["copy", "compare"] {
@@ -619,4 +736,16 @@ fn ac_0009_18_unmounted() {
         assert!(hidden(&e.b).join("src/main.rs").exists() && record(&e.b).is_some());
         assert!(!e.b.fs.real(APP).exists() && !e.a.fs.real(APP).exists());
     }
+}
+
+// AC-0009-12：コピー中の終了要求は、コピーのコマンドを停止する
+#[test]
+fn ac_0009_12_copy_is_stopped() {
+    use moyai::foundation::infrastructure::command::{CommandRunner, ProcessRunner};
+    let started = std::time::Instant::now();
+    let result = ProcessRunner.run_cancellable("sleep", &["30"], Duration::from_secs(60), &|| {
+        started.elapsed() >= Duration::from_millis(50)
+    });
+    println!("実際: 停止までの時間={:?}、結果={result:?}", started.elapsed());
+    assert!(result.is_err() && started.elapsed() < Duration::from_secs(10));
 }

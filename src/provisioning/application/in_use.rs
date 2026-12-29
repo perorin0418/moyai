@@ -1,5 +1,5 @@
 //! この PC のプロセスが、プロジェクトのファイルを使っているかを調べる（POL-0103-ANSWER-IN-USE）
-use crate::foundation::infrastructure::platform::Platform;
+use crate::foundation::infrastructure::platform::{mounts, Platform};
 use crate::membership::application::ports::InUsePort;
 use crate::provisioning::domain::*;
 use nix::sys::stat::makedev;
@@ -22,6 +22,10 @@ pub struct InUseChecker {
 
 fn gone(e: &io::Error) -> bool {
     matches!(e.kind(), ErrorKind::NotFound) || e.raw_os_error() == Some(nix::libc::ESRCH)
+}
+
+fn under(path: &str, root: &str) -> bool {
+    path.strip_prefix(root).is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
 }
 
 /// `path` とその下の全ファイルの組を集める。無いパスは飛ばす
@@ -64,10 +68,11 @@ impl InUseChecker {
     }
 
     /// プロセス 1 つが使っているか。終了したプロセスは使っていないとする
-    fn uses(&self, dir: &Path, ids: &FileIds, pool_path: &str) -> io::Result<bool> {
+    fn uses(&self, dir: &Path, ids: &FileIds, roots: &[String]) -> io::Result<bool> {
+        // デバイス番号が一致しないファイルシステム（btrfs）もあるので、パスでも調べる
         let under_pool = |path: &str| {
             let path = path.strip_suffix(" (deleted)").unwrap_or(path);
-            path.strip_prefix(pool_path).is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+            roots.iter().any(|root| under(path, root))
         };
         let mut links = vec![dir.join("cwd"), dir.join("root"), dir.join("exe")];
         match fs::read_dir(dir.join("fd")) {
@@ -110,7 +115,7 @@ impl InUseChecker {
         }))
     }
 
-    fn scan(&self, ids: &FileIds, pool_path: &str) -> io::Result<bool> {
+    fn scan(&self, ids: &FileIds, roots: &[String]) -> io::Result<bool> {
         let proc_dir = self.platform.fs.real("/proc");
         let own = std::process::id().to_string();
         for entry in fs::read_dir(proc_dir)? {
@@ -123,7 +128,7 @@ impl InUseChecker {
             if matches!(comm.trim(), "mergerfs" | "nfsd" | "moyai") {
                 continue;
             }
-            if self.uses(&entry.path(), ids, pool_path)? {
+            if self.uses(&entry.path(), ids, roots)? {
                 return Ok(true);
             }
         }
@@ -142,8 +147,23 @@ impl InUsePort for InUseChecker {
     ) -> Result<bool, String> {
         ProjectName::parse(project)?;
         ProjectName::parse(move_id)?;
+        // ほかの PC のディスクの中にあるマウントは、そのディスクを持つ PC だけが分かる
+        if config.role_of(self_ip) == Role::Storage {
+            let inside = [
+                format!("{}/{DATA_SUBDIR}/{project}", config.disk_dir),
+                format!("{}/moyai-move/{move_id}/data", config.disk_dir),
+            ];
+            if let Some((point, _)) =
+                mounts(&self.platform.fs).into_iter().find(|(p, _)| inside.iter().any(|root| under(p, root)))
+            {
+                return Err(format!("{point} にマウントがあります"));
+            }
+        }
         let mut ids = FileIds::new();
-        for path in self.views(config, self_ip, project, move_id) {
+        let views = self.views(config, self_ip, project, move_id);
+        let mut roots: Vec<String> = views.iter().map(|p| p.display().to_string()).collect();
+        roots.push(format!("{}/{project}", config.pool_dir));
+        for path in views {
             collect(&path, &mut ids).map_err(|e| format!("{} を調べられません（{e}）", path.display()))?;
         }
         {
@@ -155,7 +175,6 @@ impl InUsePort for InUseChecker {
                 before.insert(move_id.to_string(), ids.clone());
             }
         }
-        let pool_path = format!("{}/{project}", config.pool_dir);
-        self.scan(&ids, &pool_path).map_err(|e| format!("プロセスを調べられません（{e}）"))
+        self.scan(&ids, &roots).map_err(|e| format!("プロセスを調べられません（{e}）"))
     }
 }

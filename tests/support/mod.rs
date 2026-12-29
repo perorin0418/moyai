@@ -310,6 +310,9 @@ impl Net {
     pub fn block(&self, to: &str, path: &str) {
         self.blocked.lock().unwrap().insert((ip(to), path.into()));
     }
+    pub fn unblock(&self, to: &str, path: &str) {
+        self.blocked.lock().unwrap().remove(&(ip(to), path.into()));
+    }
     pub fn clear_log(&self) {
         self.log.lock().unwrap().clear();
     }

@@ -5,14 +5,17 @@ use super::Membership;
 use crate::membership::domain::*;
 use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
 /// 予約を延ばす間隔
 const EXTEND_EVERY: Duration = Duration::from_secs(20);
-/// 延長の返事が無いまま、この時間がたったら予約を失ったとみなす（期限は 60 秒）
+/// 最後に成功した延長を始めてからこの時間がたったら、予約を失ったとみなす（期限は 60 秒）
 const EXTEND_LIMIT: Duration = Duration::from_secs(40);
+
+/// （周期を数える時計, この PC の時刻）。サスペンド中は前者が進まないので、両方で数える
+type Seen = (Duration, Duration);
 
 /// 取った移動の予約。持っている間は 20 秒ごとに延ばし、落とすと解く
 pub struct MoveLease {
@@ -24,6 +27,8 @@ pub struct MoveLease {
     id: String,
     done: Arc<AtomicBool>,
     lost: Arc<AtomicBool>,
+    /// 全 PC のうち、最後の延長が最も古い PC の、その延長を始めた時刻
+    seen: Arc<Mutex<Seen>>,
     keeper: Option<JoinHandle<()>>,
 }
 
@@ -46,6 +51,7 @@ impl Membership {
             moving: true,
         };
         let targets: Vec<Ipv4Addr> = config.joined().collect();
+        let asked = self.now_both();
         let replies = parallel(&targets, |ip| self.reserve(self_ip, ip, &reserve));
         let refused: Vec<String> = replies
             .iter()
@@ -65,9 +71,11 @@ impl Membership {
         }
         let done = Arc::new(AtomicBool::new(false));
         let lost = Arc::new(AtomicBool::new(false));
+        let seen = Arc::new(Mutex::new(asked));
         let keeper = {
-            let (m, targets, done, lost) = (self.clone(), targets.clone(), done.clone(), lost.clone());
-            std::thread::spawn(move || m.keep_move(self_ip, &targets, &release, &done, &lost))
+            let (m, targets, done, lost, seen) =
+                (self.clone(), targets.clone(), done.clone(), lost.clone(), seen.clone());
+            std::thread::spawn(move || m.keep_move(self_ip, &targets, &release, &done, &lost, &seen))
         };
         Ok(MoveLease {
             membership: self.clone(),
@@ -78,8 +86,13 @@ impl Membership {
             id,
             done,
             lost,
+            seen,
             keeper: Some(keeper),
         })
+    }
+
+    fn now_both(&self) -> Seen {
+        (self.clock.monotonic(), self.clock.now())
     }
 
     fn keep_move(
@@ -89,22 +102,25 @@ impl Membership {
         request: &ReservationRef,
         done: &AtomicBool,
         lost: &AtomicBool,
+        oldest: &Mutex<Seen>,
     ) {
-        let start = self.clock.monotonic();
-        let mut next = start + EXTEND_EVERY;
-        let mut seen: Vec<Duration> = vec![start; targets.len()];
+        let Ok(first) = oldest.lock().map(|s| *s) else { return };
+        let mut seen = vec![first; targets.len()];
+        let mut next = first.0 + EXTEND_EVERY;
         while !done.load(Ordering::SeqCst) {
             if self.clock.monotonic() >= next {
                 next += EXTEND_EVERY;
+                let asked = self.now_both();
                 let replies = parallel(targets, |ip| self.extend(self_ip, ip, request));
-                let now = self.clock.monotonic();
                 for ((_, reply), seen) in replies.iter().zip(seen.iter_mut()) {
                     match reply {
-                        Ok(a) if a.ok => *seen = now,
+                        Ok(a) if a.ok => *seen = asked,
                         Ok(_) => lost.store(true, Ordering::SeqCst),
-                        Err(_) if now.saturating_sub(*seen) >= EXTEND_LIMIT => lost.store(true, Ordering::SeqCst),
                         Err(_) => {}
                     }
+                }
+                if let (Some(value), Ok(mut oldest)) = (seen.iter().min(), oldest.lock()) {
+                    *oldest = *value;
                 }
             }
             std::thread::sleep(Duration::from_millis(5));
@@ -113,8 +129,30 @@ impl Membership {
 }
 
 impl MoveLease {
+    /// 予約を失ったか。一度失ったら戻らない
     pub fn lost(&self) -> bool {
+        let now = self.membership.now_both();
+        let late = self.seen.lock().map_or(true, |seen| {
+            now.0.saturating_sub(seen.0) >= EXTEND_LIMIT || now.1.saturating_sub(seen.1) >= EXTEND_LIMIT
+        });
+        if late {
+            self.lost.store(true, Ordering::SeqCst);
+        }
         self.lost.load(Ordering::SeqCst)
+    }
+
+    /// 全 PC の予約をいま延ばす。元に戻せない操作の直前に呼ぶ
+    pub fn confirm_held(&self) -> Result<(), String> {
+        let request = ReservationRef { reservation_id: self.id.clone() };
+        let replies = parallel(&self.targets, |ip| self.membership.extend(self.self_ip, ip, &request));
+        if replies.iter().any(|(_, r)| !matches!(r, Ok(a) if a.ok)) {
+            self.lost.store(true, Ordering::SeqCst);
+        }
+        if self.lost() {
+            Err("移動の予約を持ち続けられなくなりました".into())
+        } else {
+            Ok(())
+        }
     }
 
     /// 参加済みの全 PC に使用中かを問い合わせる。

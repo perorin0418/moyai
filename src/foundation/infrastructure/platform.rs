@@ -103,6 +103,8 @@ impl Platform {
     }
 }
 
+use std::io::Write as _;
+
 static TERMINATION: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 extern "C" fn on_termination(_: nix::libc::c_int) {
@@ -133,10 +135,10 @@ pub struct Console;
 
 impl Output for Console {
     fn info(&self, line: &str) {
-        println!("{line}");
+        let _ = writeln!(std::io::stdout(), "{line}");
     }
     fn error(&self, line: &str) {
-        eprintln!("{line}");
+        let _ = writeln!(std::io::stderr(), "{line}");
     }
 }
 

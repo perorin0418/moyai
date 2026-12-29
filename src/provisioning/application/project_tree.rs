@@ -169,15 +169,19 @@ pub(super) fn drop_cache(root: &Path) -> Result<(), String> {
 }
 
 /// ディレクトリを中身ごと削除する。別のファイルシステムには入らない。無ければ何もしない
-pub(super) fn remove(root: &Path) -> Result<(), String> {
-    fn inner(path: &Path, device: u64) -> io::Result<()> {
+/// `stop` が true になったら、途中で停止する
+pub(super) fn remove(root: &Path, stop: &dyn Fn() -> bool) -> Result<(), String> {
+    fn inner(path: &Path, device: u64, stop: &dyn Fn() -> bool) -> io::Result<()> {
+        if stop() {
+            return Err(io::Error::other("中止しました"));
+        }
         let meta = fs::symlink_metadata(path)?;
         if meta.dev() != device {
             return Err(io::Error::other(format!("{} はマウントです", path.display())));
         }
         if meta.is_dir() {
             for entry in fs::read_dir(path)? {
-                inner(&entry?.path(), device)?;
+                inner(&entry?.path(), device, stop)?;
             }
             fs::remove_dir(path)
         } else {
@@ -189,5 +193,5 @@ pub(super) fn remove(root: &Path) -> Result<(), String> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
         Err(e) => return Err(format!("{} を読めません（{e}）", root.display())),
     };
-    inner(root, device).map_err(|e| format!("{} を削除できません（{e}）", root.display()))
+    inner(root, device, stop).map_err(|e| format!("{} を削除できません（{e}）", root.display()))
 }

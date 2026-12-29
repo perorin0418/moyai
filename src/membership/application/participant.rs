@@ -81,6 +81,14 @@ impl Membership {
 
     pub fn handle_extend(&self, from: Ipv4Addr, req: &ReservationRef) -> Ack {
         let now = self.now_ms();
+        // 期限が切れた移動の予約は、延長で復活させない（実行する PC がサスペンドした場合など）
+        let node = self.load();
+        let expired = node.reservation.as_ref().is_some_and(|r| {
+            r.moving && r.id == req.reservation_id && r.expired(self.clock.now())
+        });
+        if expired {
+            return Ack::refuse(Refusal::Busy, node.confirmed.as_ref().map(|c| c.revision));
+        }
         self.with_reservation(from, &req.reservation_id, |n| {
             let held = match &mut n.join {
                 Some(j) => j.reservation.as_mut(),
