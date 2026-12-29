@@ -21,7 +21,7 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [PC の間の通信]
   - id: REQ-0005-03-REMOVED-WHILE-DOWN
-    ears: 自分の確定した変更の番号より大きい番号を持つ PC から「問い合わせた PC が確定した設定で参加済みでない」と拒まれたとき、システムは leave して moyai が置いたものを取り除き、moyai status と Web 画面に、ほかの PC の Web 画面でこの PC を参加待ちとして追加し、moyai join を実行するよう出さなければならない。自分の番号以下の PC からの拒みと、「応答した PC 自身が参加していない」は数えてはならない
+    ears: 自分の確定した変更の番号より大きい番号を持つ PC から「問い合わせた PC が確定した設定で参加済みでない」と拒まれたとき、システムは leave して moyai が置いたものを取り除き、moyai status と、その PC の上で開いた Web 画面に、ほかの PC の Web 画面でこの PC を参加待ちとして追加し、moyai join を実行するよう出さなければならない。自分の番号以下の PC からの拒みと、「応答した PC 自身が参加していない」は数えてはならない
     rationale: 人から聞いた（STORY-0001-RUST の問い）：停止している間に削除された PC は、起動しても受け付けず、取り除く。AI が決めた（POL-0002-AUTO-SYNC）：番号で比較するのは、まだ参加している PC を誤って取り除かないため
     touches:
       context: membership

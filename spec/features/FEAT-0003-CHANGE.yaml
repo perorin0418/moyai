@@ -124,8 +124,8 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [Web 画面]
   - id: REQ-0003-16-APPLY-STATUS
-    ears: moyai apply で設定を変えるとき、システムは確定した設定にある IP の参加済み・参加待ちと役割を変えず、moyai.toml に新しく書かれた IP は参加待ちとして追加し、既にある IP の役割を変える内容は拒んで「削除して参加待ちとして追加し直してください」と出さなければならない
-    rationale: AI が決めた（INV-0020-APPLY-KEEPS-STATUS）：join していない PC を参加済みにすると、何も置かれないまま束ねるディスクと予約の対象に入るため
+    ears: moyai apply で設定を変えるとき、システムは確定した設定にある IP の参加済み・参加待ちと役割を変えず、moyai.toml に新しく書かれた IP は参加待ちとして追加し、確定した設定にある IP が moyai.toml に無い内容は拒んで「PC の削除は Web 画面で行ってください」と出し、既にある IP の役割を変える内容は拒んで「削除して参加待ちとして追加し直してください」と出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：moyai.toml から PC の行を削除して apply しても、実際には削除せず、Web 画面で削除するよう案内する。AI が決めた（INV-0020-APPLY-KEEPS-STATUS）：join していない PC を参加済みにすると、何も置かれないまま束ねるディスクと予約の対象に入るため
     touches:
       context: membership
       elements: [INV-0020-APPLY-KEEPS-STATUS, ConfigChange, start, Member, Role]
@@ -278,3 +278,8 @@ acceptance:
     given: A に B のディスクの mount ユニットがあり、B の共有に提供するディレクトリを変える設定を適用する
     when: A が適用する
     then: A の B のディスクの mount ユニットは停止して起動し直され、起動が失敗しても適用は成功する
+  - id: AC-0003-27-APPLY-REMOVE
+    requirement: REQ-0003-16-APPLY-STATUS
+    given: A の確定した設定に B と C があり、moyai.toml から C の行を削除してある
+    when: A で moyai apply を実行する
+    then: 変更は拒まれ、「PC の削除は Web 画面で行ってください」が出て、予約は送られず設定は変わらない

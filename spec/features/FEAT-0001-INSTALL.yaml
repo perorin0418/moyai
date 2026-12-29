@@ -68,7 +68,7 @@ requirements:
       elements: [POL-0401-COMMAND-NO-SHELL]
       contracts: [systemd]
   - id: REQ-0001-09-RPM
-    ears: タグを押したとき、リリースの GitHub Actions は、x86_64 と aarch64 の moyai の RPM と、Fedora 44・45 向けの mergerfs の RPM（公式のソースを変えずに作ったもの）を作り、Fedora のコンテナで入れて確認が済んだものだけを GitHub Releases に置かなければならない
+    ears: タグを押したとき、リリースの GitHub Actions は、x86_64 と aarch64 の moyai の RPM と、Fedora 44・45 向けの mergerfs の RPM（公式のソースを変えずに作ったもの）を作り、Fedora のコンテナで入れて確認が済んだものだけを GitHub Releases に置き、moyai の RPM は更新時に起動中の moyai.service を再起動するようにしなければならない
     rationale: 人から聞いた（STORY-0001-RUST の問い）：moyai の RPM は kuramori と同じ GitHub Releases に置き、sudo dnf install <RPM の URL> で入れる・更新する
     touches:
       context: foundation
@@ -224,3 +224,8 @@ acceptance:
     given: 確定した番号 7 の設定が残る PC で、mergerfs の用意が失敗する
     when: moyai install --fresh を実行する
     then: 終了コードは 1 で、state.toml の番号 7 の設定と共有ストレージの識別子は変わらない
+  - id: AC-0001-23-RPM-RESTART
+    requirement: REQ-0001-09-RPM
+    given: moyai の RPM の spec ファイル
+    when: ファイルを読む
+    then: 更新時に起動中の moyai.service を再起動する %systemd_postun_with_restart moyai.service がある
