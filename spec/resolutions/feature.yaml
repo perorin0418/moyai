@@ -1,0 +1,11 @@
+format: sdh/resolutions@1
+bundle: feature
+entries:
+    - key: R7:req-REQ-0001-01-FIRST
+      rule: R7
+      title: 安全に関わる語（権限・パスワードなど）を含む要求が 11 件あります。この内容でよいですか。
+      how: accepted
+      note: 安全に関わる 11 件は、人が認めた「LAN の誰でもパスワード無しで変更できる」を前提に、削除した PC や識別子の違う PC の拒否、Origin の確認、LAN の範囲への限定、シェルを通さない実行を足すもので、人の答えと食い違わない。
+      by: ai-panel
+      at: "2026-12-29T13:03:06Z"
+      via: panel
