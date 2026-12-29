@@ -1,2 +1,8 @@
 format: sdh/harness@1
 min_tool_version: 0.1.0
+review:
+  # 個人開発なので、書いた本人の審査で先へ進める（リポジトリの持ち主の指示）
+  solo:
+    stages: [model, feature, verify, change]
+    trusted: [16815485+perorin0418@users.noreply.github.com]
+    max_contexts: 5   # このプロジェクトのコンテキストは 5 個
