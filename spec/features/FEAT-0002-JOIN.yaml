@@ -207,4 +207,9 @@ acceptance:
     requirement: REQ-0002-13-LISTEN
     given: B の join の途中で、moyai.service が再起動する
     when: 常駐プロセスが起動する
-    then: join の 8740 番の許可は取り除かれ、state.toml は変わらず、moyai join は中断を出して終了コード 1 で終わる
+    then: join.toml をもとに確定した変更の番号を問い合わせ、参加済みでなければ 8740 番の許可と置いたものを取り除いて join.toml を削除し、moyai join のコマンドは moyai status で確認する案内を出して終了コード 1 で終わる
+  - id: AC-0002-21-RESTART-MEMBER
+    requirement: REQ-0002-13-LISTEN
+    given: B の join の途中で配布を受けた後に moyai.service が再起動し、A の番号 6 の確定した設定に B は参加済みとして載っている
+    when: 常駐プロセスが起動する
+    then: B は番号 6 の設定を確定して参加済み（idle）になり、join.toml は削除される

@@ -140,7 +140,7 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [Web 画面]
   - id: REQ-0003-18-UNIT-CHANGED
-    ears: パスが変わって既にある他の PC のディスクの mount ユニットの内容が変わったとき、システムはそのユニットを停止して起動し直し、停止に失敗したら適用の失敗にし、起動の失敗は適用の失敗に数えず監視に任せなければならない
+    ears: パスが変わって既にある他の PC のディスクの mount ユニットの内容が変わったとき、システムは、相手の NFS のポートに 2 秒以内に接続できるユニットは停止して起動し直し、接続できないユニットは umount -f -l で切り離して起動せず監視に任せ、停止に失敗したら適用の失敗にし、起動の失敗は適用の失敗に数えてはならない
     rationale: AI が決めた（INV-0105-START-NEW-UNITS-ONLY）：ユニット名が同じまま内容だけが変わると、古いディスクを束ねたままになり、全 PC から同じ内容が見えなくなるため
     touches:
       context: provisioning
@@ -283,3 +283,8 @@ acceptance:
     given: A の確定した設定に B と C があり、moyai.toml から C の行を削除してある
     when: A で moyai apply を実行する
     then: 変更は拒まれ、「PC の削除は Web 画面で行ってください」が出て、予約は送られず設定は変わらない
+  - id: AC-0003-28-UNIT-UNREACHABLE
+    requirement: REQ-0003-18-UNIT-CHANGED
+    given: A の B のディスクの mount ユニットの内容が変わる設定を適用するが、B の NFS のポートに接続できない
+    when: A が適用する
+    then: A は 3 秒以内に umount -f -l でユニットを切り離して起動せず、適用は成功する

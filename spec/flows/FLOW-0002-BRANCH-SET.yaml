@@ -8,6 +8,6 @@ steps:
     via: REL-0002-BRANCH-SET
 end_to_end:
   - id: E2E-0005-WATCH-TARGET
-    statement: "監視が切り離し・再マウントする対象（他の PC の IP・マウント先・mount ユニットの名前）と容量を調べるディスクは、provisioning がこの PC に置いたディスクの組と 1 対 1 で一致する。設定の変更で mount ユニットが増減したときは、監視の対象も同じに変わる。provisioning が設定を適用し直すときは、新しく置いた mount ユニットだけを起動し、既にある mount ユニットの起動（再マウント）は monitoring だけが行う（そのため、切り離し中のユニットを provisioning が起動することは無く、monitoring から provisioning への流れは要らない）"
+    statement: "監視が切り離し・再マウントする対象（他の PC の IP・マウント先・mount ユニットの名前）と容量を調べるディスクは、provisioning がこの PC に置いたディスクの組と 1 対 1 で一致する。設定の変更で mount ユニットが増減したときは、監視の対象も同じに変わる。provisioning が設定を適用し直すときは、新しく置いた mount ユニットと、内容が変わった他の PC のディスクの mount ユニット（相手の NFS のポートに接続できるときだけ）を起動し、それ以外の既にある mount ユニットの起動（再マウント）は monitoring だけが行う（そのため、接続できないユニットを provisioning が起動することは無く、monitoring から provisioning への流れは要らない）"
     tolerance: 0
     rationale: "AI が決めた：監視の対象が mount ユニットとずれると、停止した PC を切り離せずに共有ストレージ全体が待たされるか、削除した PC を再マウントし続ける。切り離し中のユニットを起動すると、応答しない PC で待たされる（ストーリー STORY-0001-RUST の「電源断・ネットワーク断で待たされるのは 10 秒以内」を守れない）"

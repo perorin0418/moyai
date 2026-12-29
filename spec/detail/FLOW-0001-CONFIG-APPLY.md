@@ -1,8 +1,8 @@
 ---
 format: sdh/detail@1
 derives_from:
-  - { id: FLOW-0001-CONFIG-APPLY, blob: 4f3a1669f7624c03cf21e9c9d247c91f58048f51 }
-  - { id: REL-0001-CONFIG-APPLY, blob: e83c2e2d4f514f39a7e5f0c4ed22f700cb4d235a }
+  - { id: FLOW-0001-CONFIG-APPLY, blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a }
+  - { id: REL-0001-CONFIG-APPLY, blob: 16aa48a15d20c72e94824f1750c3e79dc09a5e9b }
 ---
 # FLOW-0001-CONFIG-APPLY の詳細
 
@@ -37,4 +37,4 @@ derives_from:
 - **moyai apply と参加の状態**：確定した設定にある IP の参加済み・参加待ちと役割は変えず、新しい IP は参加待ちにする（INV-0020-APPLY-KEEPS-STATUS）。
 - **ディスクを出す PC**：参加済みのストレージを提供する PC が 1 台以上必要（人の答え。INV-0019-NEEDS-STORAGE）。
 - **join の間の待ち受け**：join する PC は、設定を取得した後、moyai.service を起動し、8740 番を LAN の範囲に許可してから参加済みにする変更を頼む。拒否・ロールバック・予約切れで参加しなければ元に戻す（POL-0008-JOIN-LISTEN）。
-- **コマンドと常駐プロセスの通信**：moyai join は Unix ソケット（/run/moyai/moyai.sock。root だけが接続できる）で常駐プロセスに依頼して結果を待つ。join の途中の状態は常駐プロセスのメモリーに持ち、再起動したら join は中断する（POL-0008-JOIN-LISTEN）。
+- **コマンドと常駐プロセスの通信**：moyai join は Unix ソケット（/run/moyai/moyai.sock。root だけが接続できる）で常駐プロセスに依頼して結果を待つ。join の途中の状態は /etc/moyai/join.toml に置き、常駐プロセスが再起動したら番号を問い合わせて確定か取り消しを決める（POL-0008-JOIN-LISTEN）。moyai uninstall も同じソケットで join の途中かを問い合わせる。

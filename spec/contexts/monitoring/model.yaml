@@ -8,6 +8,8 @@ value_objects:
       lan_range: cidr-ipv4
       min_free: "1024 進の数と単位（K・M・G・T）の文字列"
       revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
+  - name: PoolId
+    convention: { format: "最初の 1 台の moyai install（--fresh を含む）のたびに作る UUID（バージョン 4）。確定した設定と一緒に state.toml に残し、join で受け取る" }
   - name: BranchSet
     convention:
       local_branch: "共有に提供するディレクトリの下の pool-data の絶対パス"

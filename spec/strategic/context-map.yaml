@@ -52,7 +52,7 @@ relations:
     downstream: monitoring
     pattern: customer-supplier
     rationale: "AI が決めた：状態を集める相手は、確定した設定の参加する PC 全部（使うだけの PC・参加待ちの PC を含む）。ディスクの組（REL-0002-BRANCH-SET）には他のストレージを提供する PC しか入らないので、一覧は設定から受け取る。切り離しの対象はディスクの組だけから決め、出どころを分ける"
-    carries: [PoolConfig]
+    carries: [PoolConfig, PoolId]
   - id: REL-0006-BASE-MEMBERSHIP
     upstream: foundation
     downstream: membership
