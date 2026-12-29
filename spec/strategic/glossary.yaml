@@ -3,6 +3,15 @@ terms:
   - term: 共有ストレージ
     meanings:
       - { context: provisioning, definition: 全 PC で同じパス（既定は /mnt/pool）に見える 1 つのディレクトリ。各 PC のディスクを mergerfs で束ねたもの }
+  - term: プロジェクト
+    meanings:
+      - { context: provisioning, definition: 共有ストレージの直下の 1 つのディレクトリ。moyai move で移す単位 }
+  - term: 移動
+    meanings:
+      - { context: provisioning, definition: プロジェクトの実体を、ストレージを提供する別の PC のディスクへ移すこと。共有ストレージの上のパスは変わらない }
+  - term: 使用中
+    meanings:
+      - { context: provisioning, definition: プロジェクトの使用中。参加済みのどれかの PC に、そのプロジェクトのファイル（どのパスから見たものでも）を開いている・メモリにマップしている・実行している・作業ディレクトリかルートにしているプロセスがある状態。mergerfs・nfsd・moyai 自身は数えない }
   - term: 設定
     code_name: PoolConfig
     meanings:
@@ -22,7 +31,7 @@ terms:
       - { context: membership, definition: 設定の変更を受けて、予約・配布・確定を進める PC。Web 画面を開いた PC か、moyai apply を実行した PC }
   - term: 予約
     meanings:
-      - { context: membership, definition: 設定を変える前に、始めた PC が参加済みの全 PC から取る、その変更だけを受け付けるという約束。1 台の PC は同時に 1 つしか持てず、始めた PC からの連絡が 60 秒無ければ切れる }
+      - { context: membership, definition: 設定を変える前に、始めた PC が参加済みの全 PC から取る、その変更だけを受け付けるという約束。1 台の PC は同時に 1 つしか持てず、始めた PC からの連絡が 60 秒無ければ切れる。プロジェクトの移動でも、移動を実行する PC が同じ約束を取る（移動の予約。移動の間は設定の変更を受け付けない） }
   - term: 同期
     meanings:
       - { context: membership, definition: 確定した変更の番号がほかより小さい PC が、最大の番号を持つ PC から確定した設定を取得して適用すること。予約を取らない }

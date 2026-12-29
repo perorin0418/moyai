@@ -1,12 +1,12 @@
 format: sdh/signoff@1
 kind: examination
 bundle: strategy
-by: ai-panel
-at: "2026-12-29T13:02:57Z"
+by: 16815485+perorin0418@users.noreply.github.com
+at: "2026-12-29T17:27:53Z"
 tool_version: 0.12.4
 files:
     - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
-      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
+      blob: 392037918662672327da622fa0911dfaf5bc052c
     - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
       blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
     - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
@@ -15,11 +15,13 @@ files:
       blob: cc3a6095afa7be04abffbcf660b449de70bac01a
     - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
       blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+    - path: spec/flows/FLOW-0006-PROJECT-MOVE.yaml
+      blob: 812f5ff7fe64bfc51e8c0e497b32a99cc408fa4e
     - path: spec/strategic/context-map.yaml
-      blob: 16aa48a15d20c72e94824f1750c3e79dc09a5e9b
+      blob: 21a563f23a0a328fe4a9c1fcc5bc2b8fa16de319
     - path: spec/strategic/glossary.yaml
-      blob: 9eb3276c8c9761c81f11dcee09e848aa8b8879d5
+      blob: e5357ccc4a61a1ea148367e2bcd77590e10f1c59
     - path: spec/strategic/quality.yaml
       blob: 18bbeaa293148a3fa4c2b5476b4be1fb53502b10
-round: 3
+round: 2
 epoch: 0

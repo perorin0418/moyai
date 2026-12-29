@@ -1,7 +1,7 @@
 format: sdh/review@1
 bundle: model
 round: 1
-at: "2026-12-29T13:00:21Z"
+at: "2026-12-29T17:28:58Z"
 tool_version: 0.12.4
 files:
     - path: spec/contexts/console/model.yaml
@@ -9,15 +9,15 @@ files:
     - path: spec/contexts/foundation/model.yaml
       blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
     - path: spec/contexts/membership/model.yaml
-      blob: 6f4eb2bf72feef707c51158e4f42395c95032ffd
+      blob: cbd6fe075d3db559263fd46d6d2d206a09a38177
     - path: spec/contexts/monitoring/model.yaml
       blob: 1f9a3754cacddc216b3a4771fca6e623757fb647
     - path: spec/contexts/provisioning/model.yaml
-      blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
+      blob: 832907bcde48459209d872821786b99f8f3a15c7
     - path: spec/field.yaml
-      blob: aa4e7f2b957def9468ebaa8c627e6542d8004424
+      blob: 0c95094846e11603957ab4898d36685edc2f3d3f
     - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
-      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
+      blob: 392037918662672327da622fa0911dfaf5bc052c
     - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
       blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
     - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
@@ -26,10 +26,12 @@ files:
       blob: cc3a6095afa7be04abffbcf660b449de70bac01a
     - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
       blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+    - path: spec/flows/FLOW-0006-PROJECT-MOVE.yaml
+      blob: 812f5ff7fe64bfc51e8c0e497b32a99cc408fa4e
     - path: spec/strategic/context-map.yaml
-      blob: 16aa48a15d20c72e94824f1750c3e79dc09a5e9b
+      blob: 21a563f23a0a328fe4a9c1fcc5bc2b8fa16de319
     - path: spec/strategic/glossary.yaml
-      blob: 9eb3276c8c9761c81f11dcee09e848aa8b8879d5
+      blob: e5357ccc4a61a1ea148367e2bcd77590e10f1c59
     - path: spec/strategic/quality.yaml
       blob: 18bbeaa293148a3fa4c2b5476b4be1fb53502b10
 reviews:
@@ -38,11 +40,4 @@ reviews:
     - reviewer: domain-reviewer
       findings: []
     - reviewer: flow-reviewer
-      findings:
-          - summary: Web 画面のフォームの値が console から membership へ渡る向きの流れが宣言されていない
-            at: spec/strategic/context-map.yaml
-            resolution: declined
-            reason: console は membership の application 層を呼ぶだけ（REL-0004 は conformist）。業務の値として運ぶのではなく依頼として渡すので、流れとしては宣言しない
-          - summary: 流れの端数処理（rounding）が未観測になっている
-            resolution: declined
-            reason: お金を扱わず容量はバイトの整数で丸めない。表示の切り捨ては console の POL-0303-SIZE-DISPLAY に書いた
+      findings: []

@@ -23,6 +23,12 @@ value_objects:
   - name: ExportRule
   - name: FirewallRule
   - name: MergerfsVersion
+  - name: PoolId
+    convention: { format: "最初の 1 台の moyai install（--fresh を含む）のたびに作る UUID（バージョン 4）。membership から受け取る" }
+  - name: ProjectName
+    convention: { format: "共有ストレージの直下の 1 つのディレクトリの名前。空・「.」・「..」・「/」を含むものは受け付けない" }
+  - name: MoveRecord
+    convention: { fields: "移動の識別子・実行する PC の IP・元の PC の IP・移し先の PC の IP・段階・始めたときの確定した変更の番号", place: "元の PC の共有に提供するディレクトリの下の moyai-move（pool-data の外）" }
 aggregates:
   - name: NodeProvision
     root: NodeProvision
@@ -46,6 +52,12 @@ aggregates:
       - id: INV-0106-NO-REMOUNT-POOL
         statement: 束ねるディスクか空きの下限が変わったときは、共有ストレージをマウントし直さず、mergerfs の拡張属性（user.mergerfs.branches・user.mergerfs.minfreespace）で置き換える。mount ユニットのオプションも同じ値に書き直し、次の起動から使う
         rationale: "AI が決めた：共有ストレージを使っているプログラムを停止させずに、参加する PC の変更を反映するため（ENV-0008）"
+      - id: INV-0107-POOL-OPTIONS
+        statement: 共有ストレージの mount ユニットのオプションは、ストレージを提供する PC では category.create=epff、使うだけの PC では category.create=epmfs とし、どちらも passthrough.io=rw・cache.files=auto-full・cache.attr=10・cache.entry=10・allow_other・minfreespace・inodecalc=path-hash・fsname=pool を付け、moveonenospc は付けない
+        rationale: "ストーリー STORY-0002 から：自分のディスクにあるファイルを速く読み書きする。人から聞いた（STORY-0002 の問い）：他の PC での変更の反映の遅れと、ディスクが満杯のときのエラーは受け入れる。AI が決めた：使うだけの PC は epff だと新規作成が先頭の PC に集中するので epmfs のままにする。moveonenospc は passthrough.io と一緒には動作しない"
+      - id: INV-0108-OWN-DISK-FIRST
+        statement: ストレージを提供する PC では、mount ユニットでも user.mergerfs.branches の置き換えでも、自分のディスクをブランチの指定の先頭にする
+        rationale: "ストーリー STORY-0002 から：新しいプロジェクトを自分のディスクに作る。epff は指定の順で先のブランチを選ぶので、順序が違うとエラーにならないまま他の PC に作られる（ENV-0013）"
     commands:
       - name: apply_storage
         emits: [BranchSetChanged]
@@ -59,6 +71,51 @@ aggregates:
         emits: [BranchSetChanged]
         from: [bare, storage, client]
         to: bare
+  - name: ProjectMove
+    root: ProjectMove
+    states: [checking, copying, verified, published, completed, aborted, rejected]
+    terminal: [completed, aborted, rejected]
+    invariants:
+      - id: INV-0110-MOVE-PRECONDITIONS
+        statement: 名前が直下のディレクトリを指さない、移し先が参加済みのストレージを提供する PC でないか実体のある PC と同じ、実体が 2 台以上のディスクにある、移し先に同じ名前がある、移した後の移し先の空きが空きの下限を切る、拡張属性（security.selinux を除く）か ACL の付いたファイルがある、プロジェクトの外にも名前があるハードリンクがある、移動の予約を参加済みの全 PC から取れない、ストレージを提供する PC のディスクのどれかがマウントされていない、どれかの PC で使用中、のどれかなら移動を始めず（rejected。プロジェクトは見えたまま）、理由を出す。同じ名前の移動の記録があるときは、これらより先に INV-0115 の後始末を行う
+        rationale: "ストーリー STORY-0002 から。人から聞いた（STORY-0002 の問い）：使用中・同名がある・空きが足りないときは始めない。AI が決めた：残りの条件は、確認から PC やディスクが漏れるか、コピーで失われるものがあるため。外にも名前があるハードリンクは、コピーするとリンクが切れる"
+      - id: INV-0111-DELETE-AFTER-VERIFY
+        statement: 元のデータを削除するのは、次の順がすべて成功した後だけ。移し先の moyai-move にコピーしてディスクに確定する。名前を変えてから 70 秒以上たった後に、全 PC で使用中でないことを確認する。その後に、元と移し先の両方のキャッシュを破棄して全ファイルの内容と属性を読んで比較し、比較の後にもう一度、全 PC で使用中でないことを確認する。移し先の pool-data に名前を変え、親ディレクトリを fsync する。移し先が参加済みで pool-data にコピーがあることを確認し、記録を published にして fsync する
+        rationale: "人から聞いた（STORY-0002 の問い）：コピーの一致を確認してから入れ替え、一致したら自動で削除する。AI が決めた：更新日時の比較では、日時を保つ書き込みを見落とすので、全ファイルを読んで比較する"
+      - id: INV-0112-HIDE-BEFORE-COPY
+        statement: コピーの前に移動の記録を書き、元のプロジェクトを名前の変更で pool-data の外の moyai-move/<移動の識別子> に移す。移し先のコピー先も moyai-move/<移動の識別子> の下にする
+        rationale: "AI が決めた：見えたままコピーすると、コピーの後の書き込みを削除で失う。移動ごとにディレクトリを分けるのは、前の中断で残ったコピーと混ざらないようにするため"
+      - id: INV-0113-WAIT-CACHE-EXPIRY
+        statement: 使用中の確認と、元と移し先の比較は、名前を変えてから 70 秒以上たった後に、使用中の確認を先にして行う
+        rationale: "AI が決めた：他の PC は古い名前と属性を最大約 70 秒（NFS の最大 60 秒と mergerfs の 10 秒）キャッシュするので、その間の書き込みを確認で見つけるため"
+      - id: INV-0114-NEVER-OVERWRITE
+        statement: pool-data に名前を変える前（公開と復元の両方）に、ストレージを提供する全 PC の pool-data に同じ名前が無いことを確認し、後にもう一度確認する。あれば上書きも削除もせず、場所をすべて出して失敗にする（記録は残す）
+        rationale: "AI が決めた：隠している間にビルドなどが同じ名前を、元でも移し先でもない PC のディスクに作ることがあり、そのまま公開すると 2 台の内容が混ざるため。ファイルのあるディレクトリは名前の変更で置き換わらず、空のディレクトリが置き換わっても失われるファイルは無い"
+      - id: INV-0115-RESERVATION-WHILE-MOVING
+        statement: 移動と中断の後始末は、参加済みの全 PC の予約（membership の移動の予約）を取った PC だけが行い、終わるまで予約を延ばす。予約を失ったら、それ以降の名前の変更と削除を行わない。予約が取れた時点で残っている記録は中断とみなし、記録の「実行する PC」を自分に書き換えてから後始末する。後始末は記録の段階だけで判断せず、移し先の pool-data と moyai-move を調べる。移し先の pool-data に、記録したコピーのディレクトリの inode 番号を持つ同じ名前があれば、残った元のデータを削除する。無ければ、移し先の途中のコピーを削除し、元の名前を復元する
+        rationale: "AI が決めた：予約は同時に 1 つしか持てず、実行する PC が停止すれば 60 秒で切れるので、実行中と中断の区別、同時の実行、移動中の PC の追加と削除を、1 つの仕組みで防げる。名前の変更と記録の更新は同時にできないので、実物を調べる"
+      - id: INV-0116-ONLY-REAL-MOUNT
+        statement: 他の PC のディスクに対する各操作は、そのパスが相手の NFS のマウントであることを確認して開いたディレクトリを基準に行う。マウントでなければ中止する
+        rationale: "AI が決めた：監視が切り離すと、マウント先は実行する PC の空のディレクトリになり、そこへのコピーと確認が成功して元を削除してしまうため"
+    commands:
+      - name: start_move
+        from: [checking]
+        to: copying
+      - name: reject_move
+        from: [checking]
+        to: rejected
+      - name: verify_copy
+        from: [copying]
+        to: verified
+      - name: publish_copy
+        from: [verified]
+        to: published
+      - name: delete_source
+        from: [published]
+        to: completed
+      - name: abort_move
+        from: [copying, verified]
+        to: aborted
 events:
   - name: BranchSetChanged
 policies:
@@ -66,6 +123,15 @@ policies:
     name: MergerfsInstall
     statement: 入っている mergerfs の RPM のバージョンを調べ、無いか、設定で指定したバージョンと違うか、指定が無くて 2.41.0 より古いときだけ、公式の GitHub Releases から、この PC の Fedora のバージョンとアーキテクチャーに合う RPM を入れる。公式に合う RPM が無いときだけ、moyai の Releases に置いた RPM（公式のソースを変えずに作ったもの）を入れる。設定でバージョンを指定していなければ、kuramori と同じ選び方で、公式、次に moyai のリリースの一覧から、この Fedora とアーキテクチャーに合う正式リリースのうち 2.41.0 以上でいちばん新しい RPM を選ぶ。指定していれば、リリースの一覧を取らずに（API の回数の上限に当たらない）、公式のタグ <バージョン> と、moyai のタグ v<この moyai のバージョン> のダウンロードの URL を、この順に作って取得し（公式の URL で RPM が無い（404）ときだけ moyai を試し、通信の失敗は理由を出して失敗にする）、2.41.0 より古いバージョンの指定は拒む。どちらから入れるかを出力に出す。どちらにも無ければ、理由を出して適用を失敗にする。指定が無くて 2.41.0 以上が入っていれば、リリースの一覧を取らない。RPM を更新しても、動いている共有ストレージはマウントし直さず、次の起動から新しい mergerfs を使う（INV-0106-NO-REMOUNT-POOL）
     rationale: "人から聞いた（STORY-0001-RUST の問い）：mergerfs は GitHub 配布の RPM を入れる。公式に無いときは kuramori と同じに、moyai の Releases に置いた RPM を入れる。AI が決めた：比較するのは入っている RPM のバージョン（動いているプロセスではない）。指定が無くて 2.41.0 以上が入っていれば一覧を取らないのは、適用と自動の同期のやり直し（5 秒ごと）のたびに一覧を取ると、外への IP を共用する全 PC で API の回数の上限（1 時間に 60 回）にすぐ当たり、適用のたびに PC ごとのバージョンのずれが広がるため（入れた時期が違う PC のずれは残る。全 PC で同じにするには、設定でバージョンを指定する）。下限を 2.41.0 にしたのは、INV-0106 で使う拡張属性での置き換え（user.mergerfs.branches・minfreespace）を前提にし、kuramori と同じ下限に一致させるため（ENV-0008・ENV-0012 で確認する）。更新した後にマウントし直さないのは、共有ストレージを使っているプログラムを停止させないため（ENV-0008）。2.41.0 未満の指定は membership が配る前に拒むが、provisioning でも拒む（手で書いた state.toml などを受けないため）。moyai のタグに、設定ではなくこの PC の moyai のバージョンを使うのは、moyai の Releases に置く mergerfs の RPM が moyai のリリースごとに作られるため。PC ごとに moyai のバージョンが違うと一部の PC だけ取得に失敗することがあるが、その場合はロールバックされ、全 PC で moyai のバージョンを一致させるよう README に書く（形式番号の違いと同じ扱い）"
+  - id: POL-0103-ANSWER-IN-USE
+    name: AnswerInUse
+    statement: provisioning は、membership が定義した使用中の確認の窓口を実装する。プロジェクトの名前と移動の識別子を受け、共有ストレージ・各ディスクの pool-data・moyai-move から見えるそのプロジェクトのファイルの（デバイス番号・inode 番号）の組を集め、この PC のプロセス（mergerfs・nfsd・moyai 自身を除く）が開いている・マップしている・実行している・作業ディレクトリかルートにしているファイルの組と照合する。共有ストレージのマウントの上のファイルは、番号に加えて /proc に出るパスが /mnt/pool/<プロジェクト> の下かでも照合し、どちらかに当たれば使用中とする（名前を変える前に開いたファイルは、前のパスのまま出る）。名前を変えた後の確認では、名前を変える前に集めた組も合わせて照合し、その移動の識別子の組を持っていなければ（常駐プロセスの再起動など）失敗を返す。調べられなければ失敗を返す
+    rationale: "ストーリー STORY-0002 から：使用中なら始めない。AI が決めた：パスの文字列で調べると、コンテナやバインドマウントで別の場所に見せたファイルを見落とすため。調べられないときに使用中でないと返すと、書き込み中のファイルを移すため"
+  - id: POL-0104-RECOVER-INTERRUPTED-MOVE
+    name: RecoverInterruptedMove
+    statement: moyai move は、Ctrl-C などで終了を求められたら、元の名前を復元してから終了する。常駐プロセスは起動したときに、この PC が「実行する PC」の移動の記録があれば、予約を取って INV-0115 の後始末をする。予約が取れないか、ストレージを提供する全 PC の moyai-move を相手の NFS のマウント越しに調べられなければ、調べ終えて後始末が済むまで繰り返す（記録は元の PC のディスクにあるので、そのディスクを調べる前に「記録が無い」と判断しない）。ほかの PC からは、同じ moyai move の再実行で後始末する
+    order: { after: [AnswerInUse] }
+    rationale: "AI が決めた：停電などで中断すると、プロジェクトが /mnt/pool から見えないまま残るので、起動したら自動で復元する"
   - id: POL-0102-APPLY-ORDER
     name: ApplyOrder
     statement: 適用は、mergerfs の用意 → ファイアウォールの規則 → NFS の公開 → 他の PC のディスクの mount ユニット → 共有ストレージの mount ユニットの順に行う。取り除くときは逆の順にする

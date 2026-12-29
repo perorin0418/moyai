@@ -1,6 +1,7 @@
 ---
 format: sdh/detail@1
 derives_from:
+  - { id: STORY-0002, blob: c3a2f1d5a39be7eaf26177b7e6397cba739afbd1 }
   - { id: STORY-0001-RUST, blob: 59c8b1579093c7d0d5cd963b6d984047613ed5e8 }
 ---
 # 検査範囲の詳細
@@ -19,6 +20,9 @@ derives_from:
 - PC を削除する前に確認を出す。削除された PC では、マウントと公開を自動で取り除き、データと設定ファイルは残す。Web 画面で変えられるのは参加する PC・LAN の範囲・空きの下限だけ（STORY-0001-RUST の問い）。
 
 - 設定を配っている途中で 1 台が失敗したときは、新しい設定を受け取った PC をロールバックする（STORY-0001-RUST の問い。手順は spec/detail/FLOW-0001-CONFIG-APPLY.md）。
+- 自分のディスクにあるファイルを速く読み書きしたい。プロジェクトの実体はコマンドで別の PC へ移したい（STORY-0002）。
+- プロジェクトを移すコマンドは、コピーの一致を確認したら元のデータを自動で削除する。使用中・同名がある・空きが足りないときは始めない（STORY-0002 の問い）。
+- 他の PC での変更の反映が最大 10 秒遅れることと、書き込み中にディスクが満杯になるとエラーになることは、受け入れる（STORY-0002 の問い）。
 
 ## AI が決めたこと
 
@@ -27,7 +31,7 @@ derives_from:
   - provisioning（適用）：設定から、この PC に置くもの（NFS の公開、他の PC のディスクの mount ユニット、mergerfs の mount ユニット、ファイアウォールの規則、mergerfs 本体）を決めて置き、uninstall で取り除く。OS の手順が変わる理由（Fedora のバージョンの違いなど）で変わる。
   - monitoring（監視）：応答しない PC のマウントを切り離し、復帰したら再マウントする。ディスクの容量と接続の状態を集める。
   - console（Web 画面と moyai status）：状態の表示と設定の変更の窓口。端末の moyai status も、Web 画面と同じ状態を出すので console に置く（戦略設計で決めた）。業務の規則は持たず、membership と monitoring を呼ぶだけなので、層は application と presentation だけにする。
-  - foundation（共通基盤）：OS のコマンドの実行、ファイルの書き込み、HTTP の送受信など、どのコンテキストにも固有でない処理。何を送るか（設定・状態の形）は membership と monitoring が決め、foundation は汎用の送受信だけを担当する。業務の規則を持たないので、層は infrastructure だけにする。
+  - foundation（共通基盤）：OS のコマンドの実行、ファイルの書き込み、HTTP の送受信など、どのコンテキストにも固有でない処理。何を送るか（設定・状態・使用中の問い合わせの形）は membership・monitoring・provisioning が決め、foundation は汎用の送受信だけを担当する。業務の規則を持たないので、層は infrastructure だけにする。
 - **設定を受け取った PC の動き**：membership の application 層が、受け取った設定を検証して保存し、provisioning の application 層を呼んでこの PC に反映する。流れは工程 2 で書く。
 - **コードの場所**：`src/<コンテキスト>/<層>/` に置く。フォルダーの名前がコンテキストと層の名前と同じなので、対応の書き間違いに気づきやすい。コンテキストの直下には `.rs` を置かず、モジュールの宣言は `src/lib.rs` にまとめる（直下のファイルはどの層にも対応せず、境界の検査を受けないため）。端末のコマンドの引数の解析は、各コンテキストの presentation 層に置き、`src/main.rs` は振り分けだけにする。
 - **テスト**：`tests/` の下に置き、検査範囲に入れる（受入基準の ID をテストから読むため）。root と実機が要るテストは `#[ignore]` を付け、`--include-ignored` で実行する。
@@ -49,6 +53,10 @@ derives_from:
 - **空きの下限の反映**：mergerfs の拡張属性 user.mergerfs.minfreespace で、共有ストレージをマウントしたまま反映する（外部の公開契約に加えた）。
 - **mergerfs のバージョン**：設定ファイルで指定できるようにする（GitHub の API の回数の上限に当たったときや、バージョンを固定したいときのため）。
 - **aarch64**：環境契約の CI は、GitHub Actions の ARM の環境で Fedora 45 のコンテナを動かす。
+- **速くするための mergerfs の設定**（STORY-0002）：passthrough.io=rw（読み書きを直接渡す）、cache.files=auto-full（passthrough.io に必要）、cache.attr=10・cache.entry=10（属性と名前を覚える秒数）を指定する。ストレージを提供する PC は category.create=epff にして、自分のディスクを優先する。使うだけの PC は、epff だと新規作成がブランチの指定の先頭の PC に集中するので、epmfs のままにする。epff が自分のディスクを選ぶのは、ブランチの指定の先頭にある場合なので、mount ユニットでも user.mergerfs.branches の置き換えでも、自分のディスクを先頭にする。moveonenospc は passthrough.io と一緒には動かないので指定をやめ、ディスクが満杯になることへの備えは minfreespace だけにする。passthrough.io は Linux 6.9 以上と root が必要で、mergerfs 2.41.0 で追加されたので（2.41.0 のリリースノート）、バージョンの下限は 2.41.0 のままにする。属性と名前を覚える 10 秒は、実測した git status の繰り返しが速くなった値。環境契約のテスト（mergerfs のもの）は、本番と同じ passthrough.io・cache のオプションを付けて実行する。
+- **プロジェクトを移すコピー**（STORY-0002）：Fedora に同梱の coreutils の cp -a を使う。利用者が新しく入れるソフトを増やさないため、rsync は使わない。移すコマンドは、この PC のマウント（自分のディスクと NFS）を通して操作するので、provisioning に置き、コンテキストは増やさない。mergerfs を経由せず、各ディスクのパス（自分のディスクと NFS のマウント先）を直接操作する。コピーには時間がかかるので、OS のコマンドの既定の時間の上限（10 秒）は使わない。
+- **NFS の属性キャッシュは変えない**（STORY-0002 の問い：AI が決める）：NFS の側を短くすると、他の PC にあるファイルの操作が遅くなり、速くする目的に反する。そのため他の PC での変更の反映は、NFS の既定（最大 60 秒ほど）に mergerfs の 10 秒を追加した約 70 秒まで遅れることがあり、README に書く。この秒数は実機で確認していない。
+- **passthrough.io の確認**：CI のコンテナはホストのカーネルに依存し、速度も測れないので、ENV-0014 は実機の手作業の確認にする。
 
 ## まだ決まっていないこと
 

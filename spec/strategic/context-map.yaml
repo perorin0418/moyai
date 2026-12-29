@@ -1,17 +1,18 @@
 format: sdh/context-map@1
 name: moyai
-purpose: 複数の Fedora PC のディスクを束ね、全 PC から同じ共有ストレージ（/mnt/pool）として使えるようにする。1 つの実行ファイルにして、Web 画面で状態を見て設定を変えられるようにする
+purpose: 複数の Fedora PC のディスクを束ね、全 PC から同じ共有ストレージ（/mnt/pool）として使えるようにする。1 つの実行ファイルにして、Web 画面で状態を見て設定を変えられるようにする。自分のディスクにあるファイルは同じパスのまま速く読み書きでき、プロジェクトの実体はコマンドで別の PC へ移せる
 background: |
   複数の Fedora PC で共有ストレージを組んで使う人は、今はシェルスクリプト（setup-pool.sh）と、全 PC に同じ内容で置く設定ファイル（pool.conf）で構成している（STORY-0001-RUST）。
   参加する PC を変えるたびに、全 PC の設定ファイルを手で書き換えて install し直す必要がある。
   シェルスクリプトのままでは、Web 画面での設定の変更や、ネットワークの構築などの機能を後から追加しにくい。
   作り直さなければ、機能を追加するたびにスクリプトが複雑になり、PC ごとに設定が食い違う手作業も残る。
+  また、/mnt/pool での Rust のビルドなどが遅く、プロジェクトの実体がどの PC に置かれるかを利用者が選べない（他の PC のディスクにあるファイルは NFS を経由するので遅い。STORY-0002）。
 contexts:
   - name: membership
     title: 共有ストレージの構成（参加する PC・設定と、全 PC への設定の配布）
     layers: [domain, application, infrastructure, presentation]
   - name: provisioning
-    title: この PC への適用と取り除き（NFS の公開・マウント・mergerfs・ファイアウォール）
+    title: この PC への適用と取り除き（NFS の公開・マウント・mergerfs・ファイアウォール）と、プロジェクトの移動
     layers: [domain, application, infrastructure, presentation]
   - name: monitoring
     title: 接続の監視と状態（応答しない PC の切り離し・再マウント・ディスクの容量）
@@ -27,8 +28,8 @@ relations:
     upstream: membership
     downstream: provisioning
     pattern: customer-supplier
-    rationale: "ストーリー STORY-0001-RUST から：設定を変えると全 PC に反映される。membership が検証して保存した設定と、membership が判定したこの PC の役割（設定から自分が消えたときは「参加していない」）を、provisioning がこの PC に適用する。provisioning は設定を書き換えない"
-    carries: [PoolConfig, Role]
+    rationale: "ストーリー STORY-0001-RUST から：設定を変えると全 PC に反映される。membership が検証して保存した設定と、membership が判定したこの PC の役割（設定から自分が消えたときは「参加していない」）を、provisioning がこの PC に適用する。provisioning は設定を書き換えない。moyai move では、provisioning が確定した設定・共有ストレージの識別子・形式番号を membership の application 層から受け取る（state.toml を直接読まない）。ほかの PC からの使用中の問い合わせは、membership が送り元の IP・識別子・形式番号を検査して受け付け、membership が定義した窓口（実装は provisioning）で答えを得る。moyai move と中断の後始末は、membership の application 層で移動の予約を取る・延ばす・解く（STORY-0002）"
+    carries: [PoolConfig, Role, PoolId, FormatNumber, ConfigRevision]
   - id: REL-0002-BRANCH-SET
     upstream: provisioning
     downstream: monitoring
@@ -62,7 +63,7 @@ relations:
     upstream: foundation
     downstream: provisioning
     pattern: conformist
-    rationale: "AI が決めた：OS のコマンド（systemctl・exportfs・firewall-cmd・dnf など）の実行と、ユニット・公開の設定ファイルの書き込みに使う"
+    rationale: "AI が決めた：OS のコマンド（systemctl・exportfs・firewall-cmd・dnf・cp など）の実行と、ユニット・公開の設定ファイルの書き込み、ほかの PC への使用中の問い合わせの送信に使う"
   - id: REL-0008-BASE-MONITORING
     upstream: foundation
     downstream: monitoring
@@ -98,6 +99,10 @@ public_contracts:
         description: moyai が置いたマウント・公開・ファイアウォールの規則を取り除き、常駐プロセスを停止する。/etc/moyai の下（設定ファイルと、moyai が持つ確定した設定の state.toml）とデータは残す
         data: 引数なし。出力と終了コードは install と同じ
         change_risk: 残すものを変えると（設定ファイルやデータを削除するなど）、利用者のデータが失われる
+      - name: "moyai move <プロジェクト> <移し先の PC の IP>"
+        description: /mnt/pool の直下のディレクトリ（プロジェクト）の実体を、ストレージを提供する別の PC のディスクへ移す。パス（/mnt/pool/<プロジェクト>）は変わらない。次のどれかなら始めずに理由を出す：名前が直下のディレクトリを指さない／移し先が参加済みのストレージを提供する PC でないか、実体のある PC と同じ／実体が 2 台以上のディスクに分かれている／移し先に同じ名前がある／移した後に移し先の空きが空きの下限を切る／拡張属性か ACL の付いたファイルがある／参加済みの PC のどれかが応答しないか、確定した変更の番号が違う／ディスクのどれかがマウントされていない／どれかの PC で使用中。移している間は /mnt/pool/<プロジェクト> は見えない。コピーが元と一致することを確認してから置き換え、元のデータは削除する。root で実行する
+        data: "引数はプロジェクトの名前（/mnt/pool の直下のディレクトリ名）と移し先の IPv4 アドレス（どちらも必須）。出力と終了コードは install と同じ。始めなかったときは理由を出す"
+        change_risk: 引数の順や意味を変えると、手順書やスクリプトのとおりに実行した人が、別の PC へ移すか失敗する。元のデータを削除する条件を緩めると、利用者のファイルが失われる
   - name: 設定ファイル
     kind: 設定（TOML）
     contexts: [membership]
@@ -116,16 +121,20 @@ public_contracts:
         change_risk: ポートや URL を変えると、ブックマークで開けなくなる。Host・Origin のヘッダーの確認を緩めると、利用者が開いた他のサイトのページから設定を変えられる。待ち受ける範囲を広げると、LAN の外から設定を変えられる
   - name: PC の間の通信
     kind: HTTP の API（JSON）
-    contexts: [membership, monitoring]
+    contexts: [membership, monitoring, provisioning]
     items:
       - name: 設定の状態の問い合わせと予約
-        description: 設定を変える前に、相手の形式番号・確定した変更の番号を問い合わせ、変更の予約を取る。予約は 60 秒で切れる
+        description: 設定を変える前に、相手の形式番号・確定した変更の番号を問い合わせ、変更の予約を取る。予約は 60 秒で切れる。moyai move も同じ方法で移動の予約を取り、設定は配布せず、予約がある間は設定の変更を拒む
         data: "JSON。共有ストレージの識別子（UUID）・形式番号（整数）・確定した変更の番号（整数）・予約の識別子（文字列）"
         change_risk: 予約を取らずに配るようにすると、2 つの画面から同時に変えたときに PC ごとに違う設定が残る
       - name: 設定の配布・確定・ロールバック
         description: 予約した全 PC に新しい設定を送信して適用させ、全 PC が成功したら確定を送る。1 台でも失敗したら、送信した全 PC（応答が無かった PC を含む）に変更前の設定を新しい変更の番号で送り直す。join する参加待ちの PC と、参加中に uninstall して join する参加済みの PC（同期の取得として）に確定した設定を渡す
         data: "JSON。形式番号（整数）・設定の内容・変更の番号（整数）・予約の識別子"
         change_risk: 形式番号を上げずに形を変えると、dnf upgrade の途中の PC に読めない設定が送信され、PC ごとに違う設定が残る。変更の番号の上げ方を変えると、ロールバックした設定と失敗した設定を区別できなくなる。送り元の IP の確認を緩めると、削除した PC や LAN の機器が設定を書き換えられる
+      - name: 使用中の問い合わせ
+        description: moyai move が、参加済みの各 PC に、指定したプロジェクトのファイルを開いているプロセス（作業ディレクトリにしているものを含む）があるかを聞く。参加済みの PC の IP からだけ受ける。その PC がその移動の予約を持っているかと、確定した変更の番号も返す。拒むときは理由を返し、moyai move は「使用中でない」と返ったとき以外は始めない
+        data: "JSON。共有ストレージの識別子（UUID）・形式番号（整数）・プロジェクトの名前と移動の識別子を送り、使用中かどうか・その移動の予約を持っているか（真偽）と確定した変更の番号、拒むときは理由（文字列の列挙）を返す"
+        change_risk: 応答が無い PC を使用中でないとみなすと、書き込み中のファイルを移して、その書き込みが失われる。形式番号を上げずに形を変えると、バージョンの違う PC の応答を読み違える
       - name: 状態の取得
         description: その PC のディスクの容量と空き、moyai のバージョン、形式番号、確定した変更の番号を返す。問い合わせを拒むときは、理由（問い合わせた PC が確定した設定で参加済みでない・応答した PC 自身が参加していない・形式番号が違う・共有ストレージが違う）と、応答した PC の確定した変更の番号を返す。拒む応答は、monitoring では「応答あり」として扱い、容量は不明にする
         data: "JSON。容量と空きはバイト数（整数）。拒む応答は、理由（文字列の列挙）と確定した変更の番号（整数）"

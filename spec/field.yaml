@@ -60,10 +60,19 @@ external_contracts:
     check: Fedora の実機で、共有ストレージに書いたファイルがどのディスクに置かれるかを調べる結合テスト
     items:
       - { name: "ブランチの指定（: で区切ったパス）", description: 自分のディスクと他の PC のディスクを 1 つに束ねる }
-      - { name: category.create=epmfs・minfreespace・moveonenospc・inodecalc・allow_other・fsname, description: 新しいファイルの保存先を選ぶ方法と、空きの下限 }
+      - { name: category.create=epff・epmfs・minfreespace・inodecalc・allow_other・fsname, description: 新しいファイルの保存先を選ぶ方法と、空きの下限。ストレージを提供する PC は自分のディスクを優先する epff、使うだけの PC は空きが最も多いディスクを選ぶ epmfs にする }
+      - { name: passthrough.io=rw・cache.files=auto-full, description: 開いたファイルの読み書きを、mergerfs を経由せずにカーネルがディスクに直接渡す }
+      - { name: cache.attr・cache.entry, description: ファイルの属性と名前の有無を覚える秒数 }
       - { name: mergerfs --version, description: 導入済みかを調べる }
       - { name: "<マウント先>/.mergerfs の拡張属性 user.mergerfs.branches", description: 参加する PC が変わったときに、共有ストレージをマウントしたまま束ねるディスクを変える }
       - { name: "<マウント先>/.mergerfs の拡張属性 user.mergerfs.minfreespace", description: 空きの下限が変わったときに、共有ストレージをマウントしたまま反映する }
+  - name: coreutils の cp
+    kind: OS のコマンド
+    provider: GNU coreutils（Fedora 同梱）
+    contexts: [provisioning]
+    check: 一時ディレクトリをコピーして、内容と属性を比較するテスト
+    items:
+      - { name: cp -a, description: プロジェクトを別の PC のディスクへ移すときに、所有者・権限・更新日時・シンボリックリンク・ハードリンクを保ってコピーする }
   - name: mergerfs の配布物（GitHub Releases）
     kind: Web API とダウンロード
     provider: GitHub・trapexit/mergerfs と perorin0418/moyai
@@ -104,7 +113,7 @@ external_contracts:
   - name: Linux のマウント情報とファイルシステムの容量
     kind: OS の機能（/proc と statvfs）
     provider: Linux カーネル
-    contexts: [monitoring, membership]
+    contexts: [monitoring, membership, provisioning]
     check: 単体テスト（一時ディレクトリ）と、実機の結合テスト
     items:
       - { name: ネットワークのインターフェースの IPv4 アドレスの一覧（getifaddrs）, description: この PC が、設定のどの IP の PC かを判定する（名前解決はしない） }
@@ -156,11 +165,32 @@ environment_contracts:
     breaks: 切り離した PC のマウント先（ローカルの空ディレクトリ）に誤って書き込む、または共有ストレージ全体が使えなくなる
     verify: { by: test }
   - id: ENV-0006-MERGERFS-EPMFS
-    statement: mergerfs の category.create=epmfs は、新しいファイルを、親ディレクトリがあるブランチのうち空きが最も多いブランチに作る
+    statement: mergerfs の category.create=epmfs は、新しいファイルを、親ディレクトリがあるブランチのうち空きが最も多いブランチに作る（使うだけの PC で使う）
     used_in: [runtime]
     contexts: [provisioning]
     environments: [fedora-44, fedora-45, fedora-45-aarch64]
     breaks: 1 つのプロジェクトのファイルが複数の PC に分かれ、1 台が停止すると多くのプロジェクトが破損する
+    verify: { by: test }
+  - id: ENV-0013-MERGERFS-EPFF
+    statement: mergerfs の category.create=epff は、新しいファイルを、親ディレクトリがあり、空きが minfreespace 以上のブランチのうち、ブランチの指定で先にあるものに作る
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45, fedora-45-aarch64]
+    breaks: 自分の PC で作ったプロジェクトが他の PC に置かれて読み書きがネットワークを経由する、または 1 つのプロジェクトのファイルが複数の PC に分かれる
+    verify: { by: test }
+  - id: ENV-0014-MERGERFS-PASSTHROUGH
+    statement: Linux 6.9 以上で root がマウントした mergerfs は、passthrough.io=rw と cache.files=auto-full を指定すると、自分のディスクと NFS でマウントしたディスクのどちらのファイルも、内容を壊さずに読み書きでき、自分のディスクのファイルの読み書きはディスクを直接使う速さに近くなる
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45]
+    breaks: 共有ストレージのファイルを読み書きできない、または自分のディスクの読み書きが速くならない
+    verify: { by: manual, procedure: "2 台の PC で install し、/mnt/pool で、自分のディスクと他の PC のディスクのそれぞれにあるファイルを読み書きして sha256sum が一致することを確認する。次に、自分のディスクの 1GB のファイルの読み込みと書き込みを、/srv/disk/pool-data の直接のパス、/mnt/pool、passthrough.io=off でマウントした mergerfs の 3 通りで、毎回 /proc/sys/vm/drop_caches でキャッシュを削除してから 3 回ずつ測る。/mnt/pool の中央値が直接のパスの 1.5 倍以内で、passthrough.io=off より短いことを確認する" }
+  - id: ENV-0015-CP-PRESERVES
+    statement: cp -a は、ディレクトリを、所有者・権限・更新日時・シンボリックリンク・ハードリンクを保ってコピーする
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45, fedora-45-aarch64]
+    breaks: プロジェクトを別の PC へ移すと、権限やリンクが変わり、ビルドや git が失敗する
     verify: { by: test }
   - id: ENV-0007-RPMBUILD
     statement: rpmbuild で、Rust の実行ファイルと systemd のユニットを含む RPM を作れ、dnf install・dnf upgrade で入れ・更新できる
@@ -216,5 +246,9 @@ out_of_field:
     reason: moyai の外で利用者が整えるもので、sdh コマンドでは観測できない。README に書く（UID の食い違いは画面に出さない。STORY-0001-RUST の問い）
   - item: aarch64 の Fedora 44 での動作
     reason: 環境契約の CI は aarch64 では Fedora 45 だけで動かす。Fedora 44 の aarch64 は確認しない環境として README に書く
+  - item: aarch64 の Fedora での passthrough.io の動作と速度
+    reason: CI のコンテナはホストのカーネルで動き、速度の確認には実機が要る。aarch64 の実機では確認せず、README に書く
+  - item: NFS 越しの cp -a が、拡張属性と ACL を保つこと
+    reason: CI では 1 台の中の一時ディレクトリでしか確認できない。移すコマンドがコピー後に内容と属性を比較する
   - item: Web 画面の見た目
     reason: sdh コマンドは見た目を判定しない。画面のスクリーンショットを AI レビュアー（ui-reviewer）が見て確認する
