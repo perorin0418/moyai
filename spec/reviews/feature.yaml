@@ -1,7 +1,7 @@
 format: sdh/review@1
 bundle: feature
 round: 1
-at: "2026-12-29T13:05:35Z"
+at: "2026-12-29T18:05:31Z"
 tool_version: 0.12.4
 files:
     - path: spec/contexts/console/model.yaml
@@ -9,13 +9,13 @@ files:
     - path: spec/contexts/foundation/model.yaml
       blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
     - path: spec/contexts/membership/model.yaml
-      blob: 6f4eb2bf72feef707c51158e4f42395c95032ffd
+      blob: cbd6fe075d3db559263fd46d6d2d206a09a38177
     - path: spec/contexts/monitoring/model.yaml
       blob: 1f9a3754cacddc216b3a4771fca6e623757fb647
     - path: spec/contexts/provisioning/model.yaml
-      blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
+      blob: 832907bcde48459209d872821786b99f8f3a15c7
     - path: spec/features/FEAT-0001-INSTALL.yaml
-      blob: de688c194fe33fa1b82c7ba32ef56bab714f172a
+      blob: 0a61afdcab87b383510e7caff98ad8f28e3ed444
     - path: spec/features/FEAT-0002-JOIN.yaml
       blob: d685e245799e22ecbc41922220977809301fa69f
     - path: spec/features/FEAT-0003-CHANGE.yaml
@@ -30,8 +30,10 @@ files:
       blob: dd9b6b890d0ce9f727a5deb8700ad00109c819b3
     - path: spec/features/FEAT-0008-UNINSTALL.yaml
       blob: d5d92db69a5ec25c410e85170ac7979c2ab605ab
+    - path: spec/features/FEAT-0009-MOVE.yaml
+      blob: f3329f0790482105b160f082cd518af2acf70a11
     - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
-      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
+      blob: 392037918662672327da622fa0911dfaf5bc052c
     - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
       blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
     - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
@@ -40,12 +42,13 @@ files:
       blob: cc3a6095afa7be04abffbcf660b449de70bac01a
     - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
       blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+    - path: spec/flows/FLOW-0006-PROJECT-MOVE.yaml
+      blob: 812f5ff7fe64bfc51e8c0e497b32a99cc408fa4e
 reviews:
     - reviewer: spec-reviewer
-      findings:
-          - summary: join の参加済みにする変更の依頼の上限時間 300 秒が、foundation の POL-0402-PEER-TIMEOUT に無い
-            at: spec/features/FEAT-0002-JOIN.yaml
-            resolution: declined
-            reason: POL-0402 の一覧への追加ではなく、機能仕様の要求 REQ-0002-08 で決める値とする。理由を要求の rationale に書いた
-    - reviewer: domain-reviewer
       findings: []
+    - reviewer: domain-reviewer
+      findings:
+          - summary: 「公開」「確定」「実体」という用語が model と用語集で複数の意味や未定義のまま使われている
+            resolution: declined
+            reason: 審査済みの model と戦略設計の文言で、機能仕様の文は意味が分かる書き方に直した

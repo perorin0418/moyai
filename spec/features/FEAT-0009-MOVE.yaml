@@ -1,0 +1,177 @@
+format: sdh/feature@1
+id: FEAT-0009-MOVE
+title: プロジェクトの実体を別の PC へ移す（moyai move）
+purpose: 複数の Fedora PC で /mnt/pool を使う人が、Rust のビルドなどが遅いときに、プロジェクトのパスを変えないまま、よく使う PC のディスクへ実体を移せるようにするため。手でコピーすると、書き込み中のファイルや権限・リンクを失うことがある（STORY-0002）
+stories: [STORY-0002]
+requirements:
+  - id: REQ-0009-01-MOVE
+    ears: 参加済みの PC で利用者が sudo moyai move <プロジェクト> <移し先の PC の IP> を実行し、始めない条件が無いとき、システムはプロジェクトを移し先の PC のディスクの pool-data に移し、/mnt/pool/<プロジェクト> のパスと内容（ファイルの内容・所有者・権限・更新日時・シンボリックリンク・ハードリンク）を保ち、元のデータを削除して終了コード 0 で終わらなければならない
+    rationale: ストーリー STORY-0002 から：実体をコマンドで別の PC へ移す。人から聞いた（STORY-0002 の問い）：コピーの一致を確認してから置き換え、一致したら自動で削除する
+    touches:
+      context: provisioning
+      elements: [ProjectMove, start_move, verify_copy, publish_copy, delete_source, ProjectName, INV-0112-HIDE-BEFORE-COPY]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [moyai コマンド, coreutils の cp, Linux のマウント情報とファイルシステムの容量, ENV-0015-CP-PRESERVES]
+  - id: REQ-0009-02-PRECONDITIONS
+    ears: 名前が直下のディレクトリを指さない、移し先が参加済みのストレージを提供する PC でないか実体のある PC と同じ、実体が 2 台以上のディスクにある、移し先に同じ名前がある、移した後の移し先の空きが空きの下限を切る、security.selinux 以外の拡張属性か ACL の付いたファイルがある、実行した PC が参加済みでない、プロジェクトの外にも名前があるハードリンクがある、プロジェクトの中にマウント（同じファイルシステム内のバインドマウントを含む。マウント情報で調べる）がある、ストレージを提供する PC のディスクのどれかがマウントされていないとき、システムはプロジェクトを変えずに理由（該当する PC とパスを含む）を出し、終了コード 1 で終わらなければならない
+    rationale: 人から聞いた（STORY-0002 の問い）：同名がある・空きが足りないときは始めない。AI が決めた（INV-0110-MOVE-PRECONDITIONS）：残りの条件は、コピーで失われるものがあるか、確認から漏れるディスクがあるため
+    touches:
+      context: provisioning
+      elements: [INV-0110-MOVE-PRECONDITIONS, reject_move, INV-0116-ONLY-REAL-MOUNT]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [moyai コマンド, Linux のマウント情報とファイルシステムの容量]
+  - id: REQ-0009-03-IN-USE
+    ears: 参加済みのどれかの PC で、そのプロジェクトのファイルを開いている・マップしている・実行している・作業ディレクトリかルートにしているプロセスがあるか、使用中の確認ができない PC があるとき、システムは元のデータを削除せず（始める前に分かったときは名前を一度も変えず）、理由と PC を出して終了コード 1 で終わらなければならない
+    rationale: 人から聞いた（STORY-0002 の問い）：使用中は始めない。AI が決めた（POL-0103-ANSWER-IN-USE）：確認できないときに使用中でないとみなすと、書き込み中のファイルを失う
+    touches:
+      context: provisioning
+      elements: [POL-0103-ANSWER-IN-USE, INV-0110-MOVE-PRECONDITIONS, reject_move, abort_move, POL-0104-RECOVER-INTERRUPTED-MOVE]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [moyai コマンド, PC の間の通信]
+  - id: REQ-0009-04-IN-USE-QUERY
+    ears: 使用中の問い合わせを受けたとき、システムは送り元が参加済みの PC で、共有ストレージの識別子と形式番号が一致するときだけ、使用中かどうか・その移動の予約を持っているか・確定した変更の番号を返し、それ以外は理由を返して拒まなければならない
+    rationale: AI が決めた（POL-0009-IN-USE-PORT）：参加していない PC に、ファイルの使用状況を返さないため
+    touches:
+      context: membership
+      elements: [POL-0009-IN-USE-PORT, INV-0004-MEMBER-ONLY, INV-0016-SAME-POOL, INV-0003-SAME-FORMAT]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [PC の間の通信]
+  - id: REQ-0009-05-RESERVATION
+    ears: 移動と、中断した移動の復旧をしている間、システムは参加済みの全 PC の移動の予約を持ち続けなければならず、取れなければ何も変えずに理由と PC を出して終了コード 1 で終わり、予約がある間の設定の変更は「プロジェクトの移動中です」と拒まなければならない
+    rationale: AI が決めた（POL-0010-MOVE-RESERVATION・INV-0115）：移動の途中の PC の追加・削除と、同時の移動で、ファイルを失わないため
+    touches:
+      context: membership
+      elements: [POL-0010-MOVE-RESERVATION, INV-0001-ONE-RESERVATION, INV-0007-ALL-JOINED-UP, POL-0003-RESERVATION-EXPIRY, accept_reservation, release_reservation]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [moyai コマンド, PC の間の通信]
+  - id: REQ-0009-06-DELETE-AFTER-VERIFY
+    ears: システムは、名前を変えてから 70 秒以上たった後に、全 PC の使用中の確認、元と移し先の全ファイルの内容と属性の比較（通常のファイルは内容を読み直す。FIFO・ソケット・デバイスは開かずに種類と属性を比較する）、もう一度の使用中の確認がすべて通り、全 PC の予約と確定した変更の番号が始めたときと同じで、コピー全体をディスクに書き込み、両側のページキャッシュを破棄してから比較し、コピーを移し先の pool-data に移して親ディレクトリと移動の記録をディスクに書き込んだ後にだけ、元のデータを削除しなければならない。削除はマウントの境界を越えてはならない。移動の予約を持ち続けられなくなったときは、ほかの要求より優先して、それ以降の名前の変更・削除・元の名前の復元をせず、移動の記録を残して終了コード 1 で終わらなければならない。移し先の pool-data に移す前にどれかが失敗したか、移し元か移し先がマウントでなくなったときは、移し先の途中のコピーを削除して元の名前を復元し、終了コード 1 で終わらなければならない。マウントでない側では何も作らず削除もせず、移動の記録を残さなければならない。移した後に失敗したときは、元の名前を復元せず、移動の記録を残して終了コード 1 で終わらなければならない
+    rationale: 人から聞いた（STORY-0002 の問い）：コピーの一致を確認してから削除する。AI が決めた（INV-0111・INV-0113）：他の PC がキャッシュした古い名前での書き込みを見つけてから削除するため
+    touches:
+      context: provisioning
+      elements: [verify_copy, publish_copy, delete_source, INV-0115-RESERVATION-WHILE-MOVING, INV-0111-DELETE-AFTER-VERIFY, INV-0113-WAIT-CACHE-EXPIRY, abort_move, INV-0116-ONLY-REAL-MOUNT, POL-0104-RECOVER-INTERRUPTED-MOVE]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [coreutils の cp, ENV-0015-CP-PRESERVES, ENV-0003-NFS-SOFT, PC の間の通信]
+  - id: REQ-0009-07-SAME-NAME
+    ears: 移している間に、ストレージを提供するいずれかの PC の pool-data に同じ名前が作られたとき、システムは（元の名前の復元より優先して）上書きも元のデータの削除もせず、pool-data に移す前の途中のコピーは削除し、移した後のコピーは削除せず、後始末でも削除と復元の前に同じ確認をし、場所をすべて出して終了コード 1 で終わり、移動の記録を残さなければならない
+    rationale: AI が決めた（INV-0114-NEVER-OVERWRITE）：どちらが必要かを moyai は判断できないため
+    touches:
+      context: provisioning
+      elements: [INV-0114-NEVER-OVERWRITE, POL-0104-RECOVER-INTERRUPTED-MOVE]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [moyai コマンド]
+  - id: REQ-0009-08-RECOVER
+    ears: 移動の記録が残っている状態で、記録の「実行する PC」の常駐プロセスが起動したか、同じプロジェクトの moyai move が実行されたとき、システムは移動の予約を取ってから、記録した inode 番号と一致するコピーが移し先の pool-data にあれば残った元のデータを削除し、記録が published でなく、移し先を調べられて一致するものが無ければ、移し先の途中のコピーを削除して元の名前を復元しなければならない。移し先を調べられないときと、記録が published で一致するものが無いときは、復元も削除もせず、場所を出して記録を残さなければならない。moyai move の実行では、後始末の結果を出してから指定した移し先への移動を続け、すでに指定した移し先にあるときは「移動は完了しています」と出して終了コード 0 で終わらなければならない。moyai move が終了を求められたとき、コピーを移し先の pool-data に移す前なら元の名前を復元して終了し、移した後なら元の名前を復元せずに元のデータの削除を済ませてから終了しなければならない
+    rationale: AI が決めた（POL-0104-RECOVER-INTERRUPTED-MOVE・INV-0115）：停電などで、プロジェクトが /mnt/pool から見えないまま残らないようにするため。AI が決めた：やり直す人の目的は移動を終えることなので、後始末の後に続ける
+    touches:
+      context: provisioning
+      elements: [POL-0104-RECOVER-INTERRUPTED-MOVE, INV-0115-RESERVATION-WHILE-MOVING, MoveRecord]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [moyai コマンド, systemd, PC の間の通信]
+  - id: REQ-0009-09-OUTPUT
+    ears: moyai move が移動を始めるとき、システムは終わるまで /mnt/pool/<プロジェクト> が見えなくなることを出し、各段階（コピー・待ち時間・比較・削除）の開始を出さなければならない
+    rationale: AI が決めた：70 秒以上かかり、その間はプロジェクトが見えないので、利用者が停止したと誤解しないようにするため
+    touches:
+      context: provisioning
+      elements: [ProjectMove]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [moyai コマンド]
+  - id: REQ-0009-10-README
+    ears: システムの README は、moyai move の使い方・始めない条件・移している間はプロジェクトが見えないこと・他の PC での変更の反映が約 70 秒まで遅れること・ディスクが満杯のときはエラーになること・NFS 越しの POSIX ACL は検出できないことがあること・使用中の確認で検出できない書き込みがあることを説明しなければならない
+    rationale: 人から聞いた（STORY-0002 の問い）：遅れと満杯のエラーは受け入れる。AI が決めた：受け入れた制限を利用者が知らないと、ファイルが反映されない原因が分からないため
+    touches:
+      context: provisioning
+      elements: [ProjectMove]
+      flows: [FLOW-0006-PROJECT-MOVE]
+      contracts: [moyai コマンド]
+acceptance:
+  - id: AC-0009-01-MOVE
+    requirement: REQ-0009-01-MOVE
+    given: 一時ディレクトリを 2 台のディスクに見立て、B のディスクの pool-data/app に、内容・所有者・権限・更新日時・シンボリックリンク・ハードリンクを持つファイルがある（マウント・使用中・予約・時計は偽物。所有者の検査はテストを root で実行するときに行う）
+    when: moyai move app <A の IP> を実行する
+    then: 終了コードは 0 で、コピー中は B の pool-data に app が無く、終わった後の A の pool-data/app の内容と属性とリンクが元と同じで、B の pool-data と両方の moyai-move に app も記録も残らない
+  - id: AC-0009-02-PRECONDITIONS
+    requirement: REQ-0009-02-PRECONDITIONS
+    given: 名前が「..」、移し先が使うだけの PC、移し先が実体のある PC、実体が 2 台にある、移し先に同じ名前がある、空きが足りない、user の拡張属性か ACL がある、移し先が参加していないか参加待ち、実行した PC が参加済みでない、プロジェクトの中にマウントがある、外にも名前があるハードリンクがある、ディスクがマウントされていない、のそれぞれの状態
+    when: moyai move を実行する
+    then: どれも終了コードは 1 で理由と該当する PC かパスが出て、どのディスクの内容も変わらず、security.selinux だけが付いたファイルのあるプロジェクトは拒まれない
+  - id: AC-0009-03-IN-USE
+    requirement: REQ-0009-03-IN-USE
+    given: 実行した PC、ストレージを提供する B、使うだけの C のそれぞれの使用中の確認が「使用中」か「応答なし」を返す
+    when: moyai move を実行する
+    then: どれも終了コードは 1 でその PC の IP と理由が出て、名前は一度も変わらず、元のデータは pool-data に元の内容で残る
+  - id: AC-0009-04-IN-USE-DETECT
+    requirement: REQ-0009-03-IN-USE
+    given: プロジェクトのファイルを開いたプロセス、作業ディレクトリかルートにしたプロセス、マップか実行しているプロセス、名前を変える前に /mnt/pool のパスで開いたプロセス、別のパスにバインドした場所から開いたプロセス（/proc の偽物）がそれぞれある
+    when: 使用中の確認を実行する
+    then: どれも「使用中」を返し、/proc を調べられないときと名前を変える前の inode の組が無いときは失敗を返し、mergerfs と moyai 自身だけが開いているときは「使用中でない」を返す
+  - id: AC-0009-05-QUERY
+    requirement: REQ-0009-04-IN-USE-QUERY
+    given: 参加済みの PC の IP、参加していない IP、識別子が違う、形式番号が違う、の 4 つの問い合わせ
+    when: 使用中の問い合わせを受ける
+    then: 1 つ目は使用中かどうか・予約を持っているか・変更の番号を返し、残りは理由を返して拒む
+  - id: AC-0009-06-RESERVATION
+    requirement: REQ-0009-05-RESERVATION
+    given: 参加済みの B がほかの予約を持っているか、応答しないか、確定した変更の番号が違う
+    when: moyai move を実行する
+    then: 終了コードは 1 で B の IP と理由が出て、どのディスクの内容も変わらない
+  - id: AC-0009-07-CHANGE-DURING-MOVE
+    requirement: REQ-0009-05-RESERVATION
+    given: 移動の予約がある状態（時計は偽物）で、60 秒を超えて移動が続く
+    when: 移動を続けながら、Web 画面から参加する PC を削除する変更を送る
+    then: 「プロジェクトの移動中です」と拒まれ、予約は 20 秒ごとに延ばされて切れない
+  - id: AC-0009-08-VERIFY-FAILS
+    requirement: REQ-0009-06-DELETE-AFTER-VERIFY
+    given: コピーの後にサイズと更新日時を保って元の内容を書き換える、権限だけを変える、ファイルを追加する、コピーが失敗する、比較の後の確認が「使用中」か違う変更の番号を返す、のそれぞれの場合
+    when: moyai move を実行する
+    then: どれも終了コードは 1 で、元のデータは変更した内容を含めて pool-data に戻り、移し先に途中のコピーは残らず、FIFO を含むプロジェクトの比較は停止せずに終わる
+  - id: AC-0009-09-ORDER
+    requirement: REQ-0009-06-DELETE-AFTER-VERIFY
+    given: 時計と使用中の確認を偽物に差し替える
+    when: moyai move を実行する
+    then: 名前の変更から 70 秒以上たった後に、使用中の確認、コピーのディスクへの書き込み、ページキャッシュの破棄、比較、使用中の確認、予約と変更の番号の確認、移し先の pool-data への移動、親ディレクトリの書き込み、記録の書き込み、削除の順に実行される
+  - id: AC-0009-10-SAME-NAME
+    requirement: REQ-0009-07-SAME-NAME
+    given: コピーの間、比較の後、移し先の pool-data に移した直後の 3 つの時点のそれぞれで、元でも移し先でもない C の pool-data に同じ名前のディレクトリが作られる
+    when: moyai move を実行する
+    then: 終了コードは 1 で、C のディレクトリと元のデータ（moyai-move の下）の両方が残り、移す前なら移し先の途中のコピーは残らず、移した後ならコピーは削除されず、その後に常駐プロセスの起動か再実行をしても何も削除されず、両方の場所と移動の記録が残る
+  - id: AC-0009-11-RECOVER
+    requirement: REQ-0009-08-RECOVER
+    given: コピーの途中で中断した記録、移し先の pool-data に移した直後（記録の更新の前）に中断した記録、移し先の pool-data に inode 番号の違う同名のディレクトリがある記録のそれぞれ
+    when: 実行した PC の常駐プロセスを起動する
+    then: 1 つ目は元の名前が復元されて途中のコピーが削除され、2 つ目は移し先の内容が残って元のデータと記録が削除され、3 つ目は、pool-data の同名と元の PC の moyai-move の下の元データと記録が残り、元の名前は復元されず、移し先の moyai-move の下の途中のコピーは削除される
+  - id: AC-0009-12-SIGNAL
+    requirement: REQ-0009-08-RECOVER
+    given: コピー中の moyai move
+    when: 終了を求める
+    then: 元の名前が復元され、移し先の途中のコピーと記録が削除されて終了コードは 1 になる。移し先の pool-data に移した後に終了を求めた場合は、元の名前は復元されず、元のデータが削除される
+  - id: AC-0009-15-RERUN
+    requirement: REQ-0009-08-RECOVER
+    given: コピーの途中で中断した記録と、移し先の pool-data に移した後に中断した記録のそれぞれ
+    when: 同じ引数で moyai move を実行する
+    then: 1 つ目は後始末の後に移動が完了し、2 つ目は元のデータと記録が削除されて「移動は完了しています」が出る。どちらも終了コードは 0
+  - id: AC-0009-16-DELETE-FAILS
+    requirement: REQ-0009-06-DELETE-AFTER-VERIFY
+    given: 移し先の pool-data に移した後の元のデータの削除が失敗する
+    when: moyai move を実行する
+    then: 終了コードは 1 で、移し先の内容が残り、元の名前は復元されず、移動の記録が残る。その後に移し先の名前を変えて後始末を実行しても、復元も削除もされない
+  - id: AC-0009-17-LOST-RESERVATION
+    requirement: REQ-0009-06-DELETE-AFTER-VERIFY
+    given: 比較の後に予約が無いと返る場合と、予約の延長に失敗する場合
+    when: moyai move を実行する
+    then: 終了コードは 1 で、それ以降の名前の変更と削除はされず、移動の記録が残る
+  - id: AC-0009-18-UNMOUNTED
+    requirement: REQ-0009-06-DELETE-AFTER-VERIFY
+    given: コピーの前と比較の前のそれぞれで、移し元か移し先がマウントでなくなる
+    when: moyai move を実行する
+    then: 終了コードは 1 で、マウントでないパスには何も作られず削除もされず、元のデータと移動の記録が残る
+  - id: AC-0009-13-OUTPUT
+    requirement: REQ-0009-09-OUTPUT
+    given: AC-0009-01-MOVE の状態
+    when: moyai move を実行する
+    then: 出力に、終わるまで /mnt/pool/app が見えなくなることと、コピー・待ち時間・比較・削除の開始がこの順に出る
+  - id: AC-0009-14-README
+    requirement: REQ-0009-10-README
+    given: README.md
+    when: ファイルを読む
+    then: moyai move の使い方、始めない条件、移している間は見えないこと、約 70 秒の反映の遅れ、満杯のときのエラー、ACL と使用中の確認の制限の説明がある

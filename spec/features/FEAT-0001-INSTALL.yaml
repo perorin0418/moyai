@@ -2,7 +2,7 @@ format: sdh/feature@1
 id: FEAT-0001-INSTALL
 title: 最初の 1 台で共有ストレージを始める（moyai install）
 purpose: 複数の Fedora PC で共有ストレージ（/mnt/pool）を組んで使う人が、最初の 1 台で、手で書いた設定ファイルから共有ストレージを始められるようにするため。setup-pool.sh では PC ごとに同じ手順を手で繰り返していた（STORY-0001-RUST）
-stories: [STORY-0001-RUST]
+stories: [STORY-0001-RUST, STORY-0002]
 requirements:
   - id: REQ-0001-01-FIRST
     ears: 利用者が最初の 1 台で sudo moyai install を実行したとき、システムは /etc/moyai/moyai.toml を読み、共有ストレージの識別子を新しく作り、自分以外の PC を参加待ちとして変更の番号 1 の確定した設定にして state.toml に残し、参加待ちにした PC を出力に出し、役割に合わせて適用し、常駐プロセスを有効にして起動しなければならない
@@ -114,13 +114,13 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
   - id: REQ-0001-15-POOL-MOUNT
-    ears: 共有ストレージの mount ユニットを置くとき、システムは束ねるパスを自分のディスク（共有に提供するディレクトリの下の pool-data）と他の PC のマウント先の下の pool-data にし、Type=mergerfs、Options に allow_other・category.create=epmfs・minfreespace=<空きの下限>・moveonenospc=true・inodecalc=path-hash・fsname=pool を付け、Unit に DefaultDependencies=no・Wants=network-online.target と他の PC の mount ユニット・After=network-online.target と remote-fs-pre.target と他の PC の mount ユニット・Before=remote-fs.target と umount.target・Conflicts=umount.target、Install に WantedBy=remote-fs.target を付け、他の PC のディスクの mount ユニットにも network-online.target の Wants= と After=、WantedBy=remote-fs.target を付けなければならない。ストレージを提供する PC では pool-data ディレクトリを作らなければならない
-    rationale: ストーリー STORY-0001-RUST から：setup-pool.sh を参考に再作成する。同じ束ね方にする。AI が決めた：マウント先そのものを束ねると、切り離した後に残る空のローカルディレクトリに書き込むため、pool-data を束ねる（ENV-0005）
+    ears: 共有ストレージの mount ユニットを置くとき、システムは束ねるパスを自分のディスク（共有に提供するディレクトリの下の pool-data）と他の PC のマウント先の下の pool-data にし、Type=mergerfs、Options に allow_other・category.create=<ストレージを提供する PC は epff、使うだけの PC は epmfs>・minfreespace=<空きの下限>・passthrough.io=rw・cache.files=auto-full・cache.attr=10・cache.entry=10・inodecalc=path-hash・fsname=pool を付け（moveonenospc は付けない）、ストレージを提供する PC では自分のディスクをブランチの指定の先頭にし、Unit に DefaultDependencies=no・Wants=network-online.target と他の PC の mount ユニット・After=network-online.target と remote-fs-pre.target と他の PC の mount ユニット・Before=remote-fs.target と umount.target・Conflicts=umount.target、Install に WantedBy=remote-fs.target を付け、他の PC のディスクの mount ユニットにも network-online.target の Wants= と After=、WantedBy=remote-fs.target を付けなければならない。ストレージを提供する PC では pool-data ディレクトリを作らなければならない
+    rationale: ストーリー STORY-0001-RUST から：setup-pool.sh を参考に再作成し、束ねる構成は同じにする。ストーリー STORY-0002 から（オプションはここで変えた）：自分のディスクを優先し、ファイルの内容の読み書きをディスクに直接渡して速くする。人から聞いた（STORY-0002 の問い）：他の PC での変更の反映の遅れと、ディスクが満杯のときのエラーは受け入れる。AI が決めた：マウント先そのものを束ねると、切り離した後に残る空のローカルディレクトリに書き込むため、pool-data を束ねる（ENV-0005）
     touches:
       context: provisioning
-      elements: [apply_storage, apply_client, BranchSet, INV-0102-OWN-DISK-LOCAL]
+      elements: [apply_storage, apply_client, BranchSet, INV-0102-OWN-DISK-LOCAL, INV-0107-POOL-OPTIONS, INV-0108-OWN-DISK-FIRST]
       flows: [FLOW-0001-CONFIG-APPLY, FLOW-0002-BRANCH-SET]
-      contracts: [mergerfs, systemd, ENV-0005-MERGERFS-SKIP, ENV-0006-MERGERFS-EPMFS, ENV-0010-BOOT-ORDER]
+      contracts: [mergerfs, systemd, ENV-0005-MERGERFS-SKIP, ENV-0006-MERGERFS-EPMFS, ENV-0010-BOOT-ORDER, ENV-0013-MERGERFS-EPFF, ENV-0014-MERGERFS-PASSTHROUGH]
   - id: REQ-0001-16-EXPORT
     ears: ストレージを提供する PC で適用するとき、システムは共有に提供するディレクトリを参加済みの他の PC の IP ごとに rw,sync,no_subtree_check,no_root_squash で公開し、SELinux が無効でなければ setsebool -P nfs_export_all_rw on を実行し、nfs-server に nfs-mountd の drop-in を置いて systemctl enable --now nfs-server と start nfs-mountd を実行しなければならない
     rationale: ストーリー STORY-0001-RUST から：setup-pool.sh と同じ公開の仕方にする。AI が決めた：no_root_squash は mergerfs が下のディスクを管理するのに必要で、参加済みの PC にだけ許可する
@@ -255,9 +255,14 @@ acceptance:
     then: 更新時に起動中の moyai.service を再起動する %systemd_postun_with_restart moyai.service がある
   - id: AC-0001-24-POOL-MOUNT
     requirement: REQ-0001-15-POOL-MOUNT
-    given: この PC（192.168.1.10、/srv/pool）と 192.168.1.11 が参加済みのストレージを提供する PC で、空きの下限が 10G の確定した設定
+    given: この PC（192.168.1.12、/srv/pool）と 192.168.1.11 が参加済みのストレージを提供する PC で、空きの下限が 10G の確定した設定
     when: この PC に設定を適用する
-    then: /mnt/pool の mount ユニットは Type=mergerfs、What が /srv/pool/pool-data と 192.168.1.11 のマウント先の pool-data、Options に allow_other,category.create=epmfs,minfreespace=10G,moveonenospc=true,inodecalc=path-hash,fsname=pool があり、192.168.1.11 の mount ユニットと network-online.target を Wants と After に持ち（After には remote-fs-pre.target もある）、DefaultDependencies=no・Before=remote-fs.target umount.target・Conflicts=umount.target・WantedBy=remote-fs.target があり、192.168.1.11 の mount ユニットにも network-online.target と WantedBy=remote-fs.target があり、/srv/pool/pool-data が作られる
+    then: /mnt/pool の mount ユニットは Type=mergerfs、What が /srv/pool/pool-data（先頭）と 192.168.1.11 のマウント先の pool-data の順、Options に allow_other,category.create=epff,minfreespace=10G,passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool があり（moveonenospc は無い）、192.168.1.11 の mount ユニットと network-online.target を Wants と After に持ち（After には remote-fs-pre.target もある）、DefaultDependencies=no・Before=remote-fs.target umount.target・Conflicts=umount.target・WantedBy=remote-fs.target があり、192.168.1.11 の mount ユニットにも network-online.target と WantedBy=remote-fs.target があり、/srv/pool/pool-data が作られる
+  - id: AC-0001-32-CLIENT-OPTIONS
+    requirement: REQ-0001-15-POOL-MOUNT
+    given: この PC が「使うだけ」で、192.168.1.11 がストレージを提供する PC の確定した設定
+    when: この PC に設定を適用する
+    then: /mnt/pool の mount ユニットの Options は category.create=epmfs で、allow_other・minfreespace・inodecalc=path-hash・fsname=pool・passthrough.io=rw・cache.files=auto-full・cache.attr=10・cache.entry=10 があり、moveonenospc は無い
   - id: AC-0001-25-EXPORT
     requirement: REQ-0001-16-EXPORT
     given: SELinux が有効な PC（OS のコマンドは偽物で記録する）
