@@ -1,0 +1,39 @@
+format: sdh/signoff@1
+kind: examination
+bundle: model
+by: 16815485+perorin0418@users.noreply.github.com
+at: "2026-12-29T17:59:43Z"
+tool_version: 0.12.4
+files:
+    - path: spec/contexts/console/model.yaml
+      blob: 7d7d2e8b5da56fcd733cddc739dd16a8c4e40851
+    - path: spec/contexts/foundation/model.yaml
+      blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
+    - path: spec/contexts/membership/model.yaml
+      blob: cbd6fe075d3db559263fd46d6d2d206a09a38177
+    - path: spec/contexts/monitoring/model.yaml
+      blob: 1f9a3754cacddc216b3a4771fca6e623757fb647
+    - path: spec/contexts/provisioning/model.yaml
+      blob: 832907bcde48459209d872821786b99f8f3a15c7
+    - path: spec/field.yaml
+      blob: 0c95094846e11603957ab4898d36685edc2f3d3f
+    - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
+      blob: 392037918662672327da622fa0911dfaf5bc052c
+    - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
+      blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
+    - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
+      blob: dea181ab99ee83592f63cab637d965d0a97f4cf3
+    - path: spec/flows/FLOW-0004-CONFIG-STATE.yaml
+      blob: cc3a6095afa7be04abffbcf660b449de70bac01a
+    - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
+      blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+    - path: spec/flows/FLOW-0006-PROJECT-MOVE.yaml
+      blob: 812f5ff7fe64bfc51e8c0e497b32a99cc408fa4e
+    - path: spec/strategic/context-map.yaml
+      blob: 21a563f23a0a328fe4a9c1fcc5bc2b8fa16de319
+    - path: spec/strategic/glossary.yaml
+      blob: e5357ccc4a61a1ea148367e2bcd77590e10f1c59
+    - path: spec/strategic/quality.yaml
+      blob: 18bbeaa293148a3fa4c2b5476b4be1fb53502b10
+round: 1
+epoch: 0
