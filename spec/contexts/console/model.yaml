@@ -17,6 +17,7 @@ value_objects:
       unit: byte
       time_basis: "問い合わせた PC の時計"
       connection: "接続・切り離し中・未接続・応答あり・応答なし"
+      capacity: "容量と空きはバイト数。問い合わせを拒んだ PC と応答なしの PC は「不明」とし、0 として表示しない"
       pool_mount: "この PC の共有ストレージ：マウントしている・していない"
 policies:
   - id: POL-0305-READ-THROUGH-MEMBERSHIP
@@ -33,7 +34,7 @@ policies:
     rationale: "人から聞いた（STORY-0001-RUST の問い）：自動では更新しない。AI が決めた：JavaScript を使わないことで、ブラウザーによる違いを無くし、画面を開いたときの状態だけを出す"
   - id: POL-0303-SIZE-DISPLAY
     name: SizeDisplay
-    statement: 容量と空きは、1024 進の GiB か TiB で、小数第 2 位を切り捨てて小数第 1 位まで出す（1 TiB 以上は TiB）
+    statement: 容量と空きは、1024 進の GiB か TiB で、小数第 2 位を切り捨てて小数第 1 位まで出す（1 TiB 以上は TiB）。容量が「不明」の PC は「不明」と出し、合計にも数えない
     rationale: "AI が決めた：空きの下限を 1024 進で書く（これも AI が決めた）ので、画面の単位も一致させる。切り捨てにして、実際より空きが多く見えないようにする（E2E-0006-STATUS-FRESH）"
   - id: POL-0304-CONFIRM-REMOVAL
     name: ConfirmRemoval

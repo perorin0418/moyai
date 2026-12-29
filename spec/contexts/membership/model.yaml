@@ -7,7 +7,7 @@ value_objects:
       address: ipv4
       lan_range: cidr-ipv4
       min_free: "1024 進の数と単位（K・M・G・T）の文字列"
-      mergerfs_version: "省略か、2.41.0 以上の x.y.z の形のバージョン。始めた PC が予約の前に検査し、規則に合わなければ拒む（どの PC にも配らない）"
+      mergerfs_version: "省略か、2.41.0 以上の x.y.z の形のバージョン"
       revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
   - name: Member
   - name: LanRange
@@ -49,6 +49,9 @@ aggregates:
       - id: INV-0012-ROLE-FROM-CONFIG
         statement: 役割は、この PC が適用する設定と、この PC の IP から決める。設定に自分の IP が無いか、自分が参加待ちなら「参加していない」、共有に提供するディレクトリがあれば「ストレージを提供する」、無ければ「使うだけ」
         rationale: "AI が決めた：役割を決める規則を membership の 1 か所に置き、provisioning と console は結果を受け取るだけにするため（REL-0001-CONFIG-APPLY・REL-0004-CONFIG-EDIT）"
+      - id: INV-0015-MERGERFS-VERSION-CHECKED
+        statement: 設定の mergerfs のバージョンが規約（省略か、2.41.0 以上の x.y.z の形）に合わなければ、始めた PC が予約の前に拒み（どの PC にも配らない）、最初の 1 台の moyai install も拒む
+        rationale: "AI が決めた：全 PC に配ってから全 PC で適用に失敗してロールバックするより、配る前に拒むほうが、どの PC の設定も変わらないため（E2E-0002 の拒む変更）。2.41.0 の理由は provisioning の POL-0101"
       - id: INV-0014-INSTALL-NOT-MEMBER
         statement: moyai install は、state.toml に前に参加していた記録（確定した設定か「参加していない」の記録）があれば、ほかの PC が応答しなくても拒む。元の仲間に戻るなら moyai join を（ほかの PC でまだ参加済みのままなら、それだけで戻れる。既に削除されていれば、ほかの PC の Web 画面で参加待ちとして追加してから）、新しく作るなら、ほかの PC の Web 画面でこの PC を削除してから moyai install --fresh（前の記録を捨てて始める）を実行するよう案内する
         rationale: "人から聞いた（STORY-0001-RUST の問い）：前に参加していた記録が残っていたら install を拒んで案内する。元の仲間に戻るときは、ほかの PC でまだ参加済みなら moyai join だけで戻れるようにする。AI が決めた：uninstall した PC を入れ直したときに、変更の番号 1 で始めた設定と、ほかの PC の設定が、同じ番号で違う内容になったり、ほかの PC が後で起動して黙って元の仲間に戻ったりしないため（INV-0002-REVISION-INCREASES）。ほかの PC の応答では判断しない（新しく作るときも、ほかの PC はまだ応答しないため）。"

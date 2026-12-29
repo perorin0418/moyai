@@ -7,6 +7,7 @@ value_objects:
       address: ipv4
       lan_range: cidr-ipv4
       min_free: "1024 進の数と単位（K・M・G・T）の文字列"
+      mergerfs_version: "省略か、2.41.0 以上の x.y.z の形のバージョン"
       revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
   - name: Role
     convention:
@@ -63,8 +64,8 @@ events:
 policies:
   - id: POL-0101-MERGERFS-INSTALL
     name: MergerfsInstall
-    statement: mergerfs が無いか、設定のバージョンと違えば、公式の GitHub Releases から、この PC の Fedora のバージョンとアーキテクチャーに合う RPM を入れる。公式に合う RPM が無いときだけ、moyai の Releases に置いた RPM（公式のソースを変えずに作ったもの）を入れる。設定でバージョンを指定していなければ、kuramori と同じ選び方で、公式、次に moyai のリリースの一覧から、この Fedora とアーキテクチャーに合う正式リリースのうち 2.41.0 以上でいちばん新しい RPM を選ぶ。指定していれば、リリースの一覧を取らずに（API の回数の上限に当たらない）、公式のタグ <バージョン> と、moyai のタグ v<この moyai のバージョン> のダウンロードの URL を、この順に作って取得し（公式の URL で RPM が無い（404）ときだけ moyai を試し、通信の失敗は理由を出して失敗にする）、2.41.0 より古いバージョンの指定は拒む。どちらから入れるかを出力に出す。どちらにも無ければ、理由を出して適用を失敗にする
-    rationale: "人から聞いた（STORY-0001-RUST の問い）：mergerfs は GitHub 配布の RPM を入れる。公式に無いときは kuramori と同じに、moyai の Releases に置いた RPM を入れる。AI が決めた：設定のバージョンと比較すること。2.41.0 未満の指定は membership が配る前に拒むが、provisioning でも拒む（手で書いた state.toml などを受けないため）。moyai のタグに、設定ではなくこの PC の moyai のバージョンを使うのは、moyai の Releases に置く mergerfs の RPM が moyai のリリースごとに作られるため。PC ごとに moyai のバージョンが違うと一部の PC だけ取得に失敗することがあるが、その場合はロールバックされ、全 PC で moyai のバージョンを一致させるよう README に書く（形式番号の違いと同じ扱い）"
+    statement: 入っている mergerfs の RPM のバージョンを調べ、無いか、設定で指定したバージョンと違うか、指定が無くて 2.41.0 より古いときだけ、公式の GitHub Releases から、この PC の Fedora のバージョンとアーキテクチャーに合う RPM を入れる。公式に合う RPM が無いときだけ、moyai の Releases に置いた RPM（公式のソースを変えずに作ったもの）を入れる。設定でバージョンを指定していなければ、kuramori と同じ選び方で、公式、次に moyai のリリースの一覧から、この Fedora とアーキテクチャーに合う正式リリースのうち 2.41.0 以上でいちばん新しい RPM を選ぶ。指定していれば、リリースの一覧を取らずに（API の回数の上限に当たらない）、公式のタグ <バージョン> と、moyai のタグ v<この moyai のバージョン> のダウンロードの URL を、この順に作って取得し（公式の URL で RPM が無い（404）ときだけ moyai を試し、通信の失敗は理由を出して失敗にする）、2.41.0 より古いバージョンの指定は拒む。どちらから入れるかを出力に出す。どちらにも無ければ、理由を出して適用を失敗にする。指定が無くて 2.41.0 以上が入っていれば、リリースの一覧を取らない。RPM を更新しても、動いている共有ストレージはマウントし直さず、次の起動から新しい mergerfs を使う（INV-0106-NO-REMOUNT-POOL）
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：mergerfs は GitHub 配布の RPM を入れる。公式に無いときは kuramori と同じに、moyai の Releases に置いた RPM を入れる。AI が決めた：比較するのは入っている RPM のバージョン（動いているプロセスではない）。指定が無くて 2.41.0 以上が入っていれば一覧を取らないのは、適用と自動の同期のやり直し（5 秒ごと）のたびに一覧を取ると、外への IP を共用する全 PC で API の回数の上限（1 時間に 60 回）にすぐ当たり、適用のたびに PC ごとのバージョンのずれが広がるため（入れた時期が違う PC のずれは残る。全 PC で同じにするには、設定でバージョンを指定する）。下限を 2.41.0 にしたのは、INV-0106 で使う拡張属性での置き換え（user.mergerfs.branches・minfreespace）を前提にし、kuramori と同じ下限に一致させるため（ENV-0008・ENV-0012 で確認する）。更新した後にマウントし直さないのは、共有ストレージを使っているプログラムを停止させないため（ENV-0008）。2.41.0 未満の指定は membership が配る前に拒むが、provisioning でも拒む（手で書いた state.toml などを受けないため）。moyai のタグに、設定ではなくこの PC の moyai のバージョンを使うのは、moyai の Releases に置く mergerfs の RPM が moyai のリリースごとに作られるため。PC ごとに moyai のバージョンが違うと一部の PC だけ取得に失敗することがあるが、その場合はロールバックされ、全 PC で moyai のバージョンを一致させるよう README に書く（形式番号の違いと同じ扱い）"
   - id: POL-0102-APPLY-ORDER
     name: ApplyOrder
     statement: 適用は、mergerfs の用意 → ファイアウォールの規則 → NFS の公開 → 他の PC のディスクの mount ユニット → 共有ストレージの mount ユニットの順に行う。取り除くときは逆の順にする
