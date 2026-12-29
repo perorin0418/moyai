@@ -1,0 +1,18 @@
+format: sdh/story@1
+id: STORY-0001-RUST
+title: moyai を Rust の 1 つの実行ファイルに作り直す
+as: "複数の Fedora PC で共有ストレージ（/mnt/pool）を組んで使う人"
+want: "setup-pool.sh を参考に、moyai を Rust で一から作り直したい"
+so_that: "1 つの実行ファイルにして、Web 画面での設定変更やネットワークの構築などの機能を、後から足しやすくするため"
+questions:
+  - { stage: story, q: 今の setup-pool.sh の動作を先に仕様に書き起こしてから作り直すか、新しい案件として一から作るか, a: 新しい案件として一から作る。setup-pool.sh は参考にする }
+  - { stage: story, q: 技術的な前提を確かめますか, a: 確かめる }
+  - { stage: story, q: 作る言語は何にしますか, a: Rust }
+  - { stage: story, q: 今の setup-pool.sh との互換はどこまで要りますか, a: 互換は要らない。setup-pool.sh で入れた PC は、一度 uninstall してから入れ直す前提でよい }
+  - { stage: story, q: どう使うものにしますか, a: 端末で実行するコマンドに加えて、Web 画面も今回作る }
+  - { stage: story, q: どこで動けばよいですか, a: Fedora 44・45 の x86_64 と aarch64 }
+  - { stage: story, q: ライブラリの使い方に希望はありますか, a: crates.io の広く使われているライブラリは使ってよい。systemd・firewalld・NFS・dnf の操作は OS のコマンド（systemctl・firewall-cmd・exportfs・dnf）を呼ぶ }
+  - { stage: story, q: Web 画面で何ができればよいですか, a: 共有ストレージの状態（各 PC のディスクの容量・空き、つながっているか）を見られ、設定（参加する PC の追加・削除、空き容量の下限など）を変えると参加している全 PC に反映される。ネットワークの構築は次の作業で足す }
+  - { stage: story, q: Web 画面は誰がどこから開けるようにしますか, a: LAN から開けて、パスワードは無しで設定を変えられる }
+  - { stage: story, q: どうやって配り、更新してもらいますか, a: RPM にする。dnf で入れ、dnf で更新できるようにする }
+  - { stage: story, q: 前提にしてよい外部のソフトと、設定の保存先はどうしますか, a: mergerfs（GitHub 配布の RPM を自動で入れる）・nfs-utils・firewalld・systemd を前提にする。設定は各 PC の /etc/moyai/moyai.toml に置き、uninstall しても残す。データも残す }
