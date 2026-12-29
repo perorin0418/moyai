@@ -33,7 +33,9 @@ impl Membership {
             Err(e) => return JoinReport::failed(e),
         };
         if node.join.is_some() {
-            return JoinReport::failed("ほかの join の途中です。少し待ってから moyai status で確認してください");
+            return JoinReport::failed(
+                "ほかの join の途中です。少し待ってから moyai status で確認してください。中止するなら sudo moyai uninstall を実行してください",
+            );
         }
         // INV-0018-JOIN-NOT-IDLE
         if node.participating() {
@@ -65,6 +67,7 @@ impl Membership {
             self_ip,
             pool_id: pool_id.clone(),
             port_added: false,
+            enabled_service: false,
             fetched: config.clone(),
             pending: None,
             reservation: None,
@@ -101,7 +104,7 @@ impl Membership {
         if node.join.is_some() {
             // 確定したかをまだ確認できていない。常駐プロセスが次の回で確認する
             let mut lines = lines;
-            lines.push("参加できたかをまだ確認できていません。常駐プロセスが確認を続けるので、moyai status で確認してください".into());
+            lines.push("参加できたかをまだ確認できていません。常駐プロセスが確認を続けるので、moyai status で確認してください。中止するなら sudo moyai uninstall を実行してください".into());
             return JoinReport::fail(lines);
         }
         if node.participating() {
@@ -126,6 +129,12 @@ impl Membership {
         }
         if join.port_added {
             if let Err(e) = self.apply.close_join_port(&join.fetched) {
+                self.out.error(&e);
+            }
+        }
+        // 常駐プロセス自身が実行することがあるので、止めずに無効にする
+        if join.enabled_service {
+            if let Err(e) = self.apply.daemon(DaemonOp::Disable) {
                 self.out.error(&e);
             }
         }
@@ -200,9 +209,18 @@ impl Membership {
 
     /// 次の定期の処理でやり直す印として、切れた予約を残す
     fn retry_join_later(&self) {
+        // 再起動しても確認が再開するように、常駐プロセスを有効にする
+        let mut enabled = false;
+        if self.load().join.is_some_and(|j| !j.enabled_service) && !matches!(self.apply.daemon(DaemonOp::IsEnabled), Ok(true)) {
+            match self.apply.daemon(DaemonOp::EnableNow) {
+                Ok(_) => enabled = true,
+                Err(e) => self.out.error(&e),
+            }
+        }
         let now = self.clock.now();
         let saved = self.update(|n| {
             if let Some(j) = &mut n.join {
+                j.enabled_service |= enabled;
                 if j.reservation.as_ref().is_none_or(|r| r.expired(now)) {
                     j.reservation = Some(Reservation { id: String::new(), from: j.peer, touched_ms: 0 });
                 }

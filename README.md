@@ -75,6 +75,8 @@ sudo chown <ユーザー>:<グループ> /mnt/pool
 sudo moyai join <参加中の PC の IP>
 ```
 
+`join` が「参加できたかをまだ確認できていません」で終わったときは、常駐プロセスが相手の応答を待って確認を続けます（再起動しても続けます）。相手が復旧しないときは、`sudo moyai uninstall` で中止できます。置いたものを取り除きます。
+
 ## Web 画面
 
 ブラウザーで `http://<PC の IP アドレス>:8740/` を開きます。**IP アドレスの URL で開いてください。** PC の名前で開いた画面からは、設定を変えられません。
@@ -92,7 +94,7 @@ sudo moyai join <参加中の PC の IP>
 | `sudo moyai join <IP> [--self <IP>]` | 参加待ちの PC を参加させる。`uninstall` した PC が元の仲間に戻るときにも使う |
 | `sudo moyai apply [--config <パス>]` | 書き換えた設定ファイルを全 PC に配る |
 | `moyai status` | PC の状態と、設定の状態を表示する |
-| `sudo moyai uninstall` | moyai が置いたマウント・公開・ファイアウォールの規則を取り除く。データと `/etc/moyai` は残す |
+| `sudo moyai uninstall` | moyai が置いたマウント・公開・ファイアウォールの規則を取り除く。データと `/etc/moyai` は残す。確認を続けている `join` は中止する |
 
 RPM を削除する（`dnf remove moyai`）前に、`sudo moyai uninstall` を実行してください。mergerfs は残るので、不要なら `sudo dnf remove mergerfs` で削除します。
 

@@ -66,7 +66,12 @@ impl Membership {
         if node.has_record() && !options.fresh {
             return Err(CommandError::failed(PRIOR_RECORD));
         }
-        if node.join.is_some() || node.pending.is_some() || node.reservation.is_some() {
+        if node.join.is_some() {
+            return Err(CommandError::failed(
+                "join の途中です。終わるのを待つか、中止するなら sudo moyai uninstall を実行してから、もう一度実行してください",
+            ));
+        }
+        if node.pending.is_some() || node.reservation.is_some() {
             return Err(CommandError::failed("ほかの変更の途中です。変更が終わってから実行してください"));
         }
         let mut config = self.repo.read_config_file(options.config.as_deref(), None)?;
@@ -134,7 +139,9 @@ impl Membership {
     pub fn uninstall(&self, join_in_progress: Option<bool>) -> Result<(), CommandError> {
         const BUSY: &str = "設定の変更か join の途中です。変更が終わってから、もう一度実行してください";
         let node = self.repo.load()?;
-        if join_in_progress.unwrap_or(node.join.is_some()) {
+        // 相手の答えを待っている join と、常駐プロセスが動いていない join は、ここで中止できる
+        let cancel = node.join.as_ref().is_some_and(|j| join_in_progress.is_none() || j.waiting());
+        if join_in_progress.unwrap_or(node.join.is_some()) && !cancel {
             return Err(CommandError::failed(BUSY));
         }
         let state = node.state();
@@ -159,12 +166,13 @@ impl Membership {
                 return Err(CommandError::failed(e));
             }
         } else {
-            // 一度も参加していない PC には記録を作らない
-            let mut node = node.clone();
-            node.join = None;
-            let _ = node.clean_up();
+            // 一度も参加していない PC には記録を作らない（join.toml だけを削除する）
+            self.update(|n| n.join = None)?;
         }
         self.out.info("moyai が置いたものを取り除きました。/etc/moyai の下とデータは残しています");
+        if cancel {
+            self.out.info("join を中止しました。ほかの PC の Web 画面でこの PC が参加済みになっていれば、削除してください");
+        }
         if was_member {
             self.out.info("ほかの PC の Web 画面で、この PC を削除してください。削除するまで、ほかの PC で設定を変えられません。元の仲間に戻るなら、削除せずに sudo moyai join <ほかの PC の IP> を実行してください");
         }

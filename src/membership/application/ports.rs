@@ -11,7 +11,11 @@ pub enum DaemonOp {
     Start,
     Stop,
     DisableNow,
+    /// 止めずに、起動時の有効化だけをやめる（常駐プロセス自身が使う）
+    Disable,
     IsActive,
+    /// 有効になっていれば true
+    IsEnabled,
 }
 
 /// POL-0006-APPLY-PORT：適用の窓口。provisioning が実装する

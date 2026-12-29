@@ -234,6 +234,7 @@ fn join_context(fetched: PoolConfig) -> JoinContext {
         self_ip: ip(B),
         pool_id: PoolId(POOL.into()),
         port_added: false,
+        enabled_service: false,
         fetched,
         pending: None,
         reservation: None,
@@ -592,4 +593,52 @@ fn ac_0002_08_server_limits() {
     assert_eq!(stream.read(&mut [0u8; 1]).unwrap(), 0);
     println!("実際: 閉じるまで={:?}", started.elapsed());
     assert!(started.elapsed() < Duration::from_secs(20));
+}
+
+/// 配布を受けた後に、相手が応答しないままの B
+fn stuck() -> (World, Node, Node) {
+    let w = World::new();
+    let a = w.node(A);
+    a.set_member(&two(6));
+    let mut context = join_context(fetched());
+    context.pending = Some(two(5));
+    let b = listening(&w, context);
+    b.runner.state.lock().unwrap().daemon_active = true;
+    b.apply(&two(5)).unwrap();
+    w.net.set_down(A, true);
+    b.app.membership.startup();
+    (w, a, b)
+}
+
+fn daemon_enabled(node: &Node) -> bool {
+    node.runner.state.lock().unwrap().daemon_enabled
+}
+
+/// 確認を続ける間は有効にし、取り除くときは止めずに無効にする
+#[test]
+fn ac_0002_21_waiting_enables_daemon() {
+    let (w, a, b) = stuck();
+    assert!(daemon_enabled(&b));
+    a.set_member(&fetched());
+    w.net.set_down(A, false);
+    b.app.membership.tick();
+    assert!(b.state().join.is_none());
+    assert!(!daemon_enabled(&b));
+    assert!(daemon_active(&b));
+}
+
+#[test]
+fn ac_0002_21_waiting_cancelled_by_uninstall() {
+    let (_w, _a, b) = stuck();
+    assert_eq!(b.command(&["status"]), 0);
+    assert!(b.out.text().contains("中止するなら sudo moyai uninstall"));
+    let code = b.command(&["uninstall"]);
+    println!("実際: ユニット={:?}、規則={:?}", mount_units(&b), firewall(&b));
+    assert_eq!(code, 0);
+    assert!(b.out.text().contains("join を中止しました"));
+    assert!(mount_units(&b).is_empty());
+    assert!(firewall(&b).is_empty());
+    assert!(b.read("/etc/moyai/join.toml").is_none());
+    assert!(b.read("/etc/moyai/state.toml").is_none());
+    assert!(!daemon_enabled(&b) && !daemon_active(&b));
 }

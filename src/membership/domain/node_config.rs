@@ -34,11 +34,22 @@ pub struct JoinContext {
     /// この join で 8740 番の許可を追加したか
     #[serde(default)]
     pub port_added: bool,
+    /// 確認を続けるために、この join で常駐プロセスを有効にしたか
+    #[serde(default)]
+    pub enabled_service: bool,
     /// 取得した設定
     pub fetched: PoolConfig,
     /// 配布を受けて適用した設定
     pub pending: Option<PoolConfig>,
     pub reservation: Option<Reservation>,
+}
+
+impl JoinContext {
+    /// 相手の答えを待てず、定期の処理で確認を続けている。このときだけ uninstall で中止できる
+    pub fn waiting(&self) -> bool {
+        // retry_join_later が残す、識別子の無い予約
+        self.reservation.as_ref().is_some_and(|r| r.id.is_empty())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

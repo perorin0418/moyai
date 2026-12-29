@@ -120,6 +120,11 @@ impl Membership {
             last_result: node.result.clone(),
             notices: node.notice.clone().into_iter().collect(),
         };
+        if node.join.as_ref().is_some_and(|j| j.waiting()) {
+            state.notices.push(
+                "参加できたかを確認できていないので、確認を続けています。中止するなら sudo moyai uninstall を実行してください".into(),
+            );
+        }
         let (Some(config), Some(self_ip)) = (&node.confirmed, node.self_ip) else {
             return state;
         };

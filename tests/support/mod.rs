@@ -101,6 +101,7 @@ pub struct RunnerState {
     pub mergerfs: Option<String>,
     pub rules_in_firewall: HashSet<String>,
     pub daemon_active: bool,
+    pub daemon_enabled: bool,
     pub selinux: String,
     pub fedora: String,
     pub arch: String,
@@ -191,8 +192,16 @@ impl FakeRunner {
             ("systemctl", ["is-active", "-q", "moyai.service"]) => {
                 code(if self.state.lock().unwrap().daemon_active { 0 } else { 3 })
             }
+            ("systemctl", ["is-enabled", "-q", "moyai.service"]) => {
+                code(if self.state.lock().unwrap().daemon_enabled { 0 } else { 1 })
+            }
             ("systemctl", [.., op, "moyai.service"]) => {
                 let mut s = self.state.lock().unwrap();
+                if args.contains(&"enable") {
+                    s.daemon_enabled = true;
+                } else if args.contains(&"disable") {
+                    s.daemon_enabled = false;
+                }
                 match *op {
                     "start" | "--now" => s.daemon_active = !args.contains(&"disable"),
                     "stop" => s.daemon_active = false,
@@ -596,7 +605,9 @@ impl Node {
             n.self_ip = Some(own);
             n.confirmed = Some(config.clone());
         });
-        self.runner.state.lock().unwrap().daemon_active = true;
+        let mut runner = self.runner.state.lock().unwrap();
+        runner.daemon_active = true;
+        runner.daemon_enabled = true;
     }
 
     pub fn set_left(&self, config: &PoolConfig) {

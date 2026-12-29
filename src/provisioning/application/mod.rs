@@ -167,6 +167,8 @@ impl ApplyPort for Provisioner {
         let budget = self.budget();
         let args: &[&str] = match op {
             DaemonOp::IsActive => return Ok(budget.succeeds("systemctl", &["is-active", "-q", SERVICE])),
+            DaemonOp::IsEnabled => return Ok(budget.succeeds("systemctl", &["is-enabled", "-q", SERVICE])),
+            DaemonOp::Disable => &["disable", SERVICE],
             DaemonOp::EnableNow => &["enable", "--now", SERVICE],
             DaemonOp::Start => &["start", SERVICE],
             DaemonOp::Stop => &["stop", SERVICE],
