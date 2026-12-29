@@ -1,0 +1,25 @@
+format: sdh/signoff@1
+kind: examination
+bundle: strategy
+by: ai-panel
+at: "2026-12-29T08:44:53Z"
+tool_version: 0.12.4
+files:
+    - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
+      blob: 341c0fc0cfe65c4c4cf7e87e08ba1013a7fe74d4
+    - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
+      blob: 94adc500ae6d7a6956e8b2d42a4226d05d01baf2
+    - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
+      blob: dea181ab99ee83592f63cab637d965d0a97f4cf3
+    - path: spec/flows/FLOW-0004-CONFIG-STATE.yaml
+      blob: cc3a6095afa7be04abffbcf660b449de70bac01a
+    - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
+      blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+    - path: spec/strategic/context-map.yaml
+      blob: d68d52b8b5c15eb2fb98d914ccea06c8174ad1b2
+    - path: spec/strategic/glossary.yaml
+      blob: 9eb3276c8c9761c81f11dcee09e848aa8b8879d5
+    - path: spec/strategic/quality.yaml
+      blob: 18bbeaa293148a3fa4c2b5476b4be1fb53502b10
+round: 1
+epoch: 0
