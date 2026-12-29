@@ -1,0 +1,11 @@
+format: sdh/resolutions@1
+bundle: verify
+entries:
+    - key: V4:verify-review
+      rule: V4
+      title: AI レビューの指摘のうち、直さずに残したものが 6 件あります。直さないままでよいですか。
+      how: accepted
+      note: 直さずに残した 6 件は内部の構成・文書・テストの不足と、人が認めた LAN 内の信頼の範囲の話で、ストーリーのしたいことや人の答えを妨げないため、次の変更に回してよい。
+      by: ai-panel
+      at: "2026-12-29T14:42:36Z"
+      via: panel
