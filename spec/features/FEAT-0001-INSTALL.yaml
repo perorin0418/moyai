@@ -92,7 +92,7 @@ requirements:
       contracts: [systemd]
   - id: REQ-0001-12-README
     ears: システムの README は、利用者が整える前提（各 PC の IP の固定、全 PC で同じユーザーの UID を一致させる、全 PC で moyai のバージョンを一致させる、信頼できる LAN で使う）、Web 画面は IP のアドレスで開くこと、NFS だけが停止したときは操作が最大 60 秒待たされること、確認した環境（Fedora 44・45 の x86_64、Fedora 45 の aarch64。Fedora 44 の aarch64 は確認していない）と、実機 2 台で測った待ち時間を書かなければならない
-    rationale: 人から聞いた（STORY-0001-RUST の問い）：UID は画面に出さず README に全 PC でそろえると書く。AI が決めた：sdh で検査できない前提（field.yaml の out_of_field）を、利用者が読める場所に残すため
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：UID は画面に出さず README に全 PC で一致させると書く。AI が決めた：sdh で検査できない前提（field.yaml の out_of_field）を、利用者が読める場所に残すため
     touches:
       context: provisioning
       elements: [POL-0101-MERGERFS-INSTALL]

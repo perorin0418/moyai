@@ -29,7 +29,7 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド, PC の間の通信]
   - id: REQ-0002-04-REJECTED
-    ears: 参加済みにする変更が拒まれたとき（応答しない PC がある・ほかの予約がある・形式番号が違う）、システムは理由を出して終了コード 1 で終わり、この PC には何も置かず、state.toml を join を始めたときのまま残さなければならない（「参加していない」の記録は消さない）
+    ears: 参加済みにする変更が拒まれたとき（応答しない PC がある・ほかの予約がある・形式番号が違う）、システムは理由を出して終了コード 1 で終わり、この PC には何も置かず、state.toml を join を始めたときのまま残さなければならない（「参加していない」の記録は削除しない）
     rationale: AI が決めた（INV-0007-ALL-JOINED-UP・INV-0005-LEFT-APPLIES-NOTHING）：参加できなかった PC に、半端に置いたものや、以前の記録を削除した state.toml を残さないため
     touches:
       context: membership
@@ -93,7 +93,7 @@ requirements:
       contracts: [PC の間の通信]
   - id: REQ-0002-12-REJOIN-NO-REPLY
     ears: 参加中に uninstall した PC の join で、join の相手も取得した設定にある参加済みのほかの PC もどれも応答しないとき、システムは何も確定せず、応答しない PC を出して終了コード 1 で終わらなければならない
-    rationale: AI が決めた（POL-0007-UNINSTALL-WHILE-MEMBER）：最大の番号を確かめられないまま古い設定で戻ると、既に削除されていた PC が参加済みとしてディスクを公開するため
+    rationale: AI が決めた（POL-0007-UNINSTALL-WHILE-MEMBER）：最大の番号を確認できないまま古い設定で戻ると、既に削除されていた PC が参加済みとしてディスクを公開するため
     touches:
       context: membership
       elements: [join_rejected_left, POL-0007-UNINSTALL-WHILE-MEMBER]
@@ -148,7 +148,7 @@ acceptance:
   - id: AC-0002-10-JOINING-REPLY
     requirement: REQ-0002-10-JOINING-REPLY
     given: B が A に参加済みにする変更を頼んでいる途中（joining）
-    when: C から B へ同期の問い合わせと予約の要求が届く
+    when: C から B へ同期の問い合わせと予約の要求が送信される
     then: どちらも理由「応答した PC 自身が参加していない」で拒まれ、B の state.toml は変わらない
   - id: AC-0002-11-OTHER-POOL
     requirement: REQ-0002-11-OTHER-POOL

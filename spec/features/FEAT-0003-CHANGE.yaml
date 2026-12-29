@@ -77,7 +77,7 @@ requirements:
       contracts: [設定ファイル]
   - id: REQ-0003-10-ADD-PENDING
     ears: 利用者が Web 画面で IP と役割（ストレージを提供する・使うだけ）を入れて PC を追加したとき、システムはその PC を参加待ちとして載せる変更を、参加済みの全 PC で確定しなければならない。参加待ちの PC は予約と配布の対象にせず、応答しなくても変更を拒んではならない
-    rationale: 人から聞いた（STORY-0001-RUST の問い）：Web 画面で追加してから join するまでは参加待ちとして出し、全 PC が起動しているかの確認と配布の対象から外す
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：Web 画面で追加してから join するまでは参加待ちとして出し、全 PC が起動しているかの確認と配布の対象に含めない
     touches:
       context: membership
       elements: [ConfigChange, start, Member, Role, INV-0007-ALL-JOINED-UP, INV-0011-MEMBERS-IN-LAN]
@@ -85,7 +85,7 @@ requirements:
       contracts: [Web 画面, PC の間の通信]
   - id: REQ-0003-11-WEB-SCOPE
     ears: システムは Web 画面で、参加する PC の追加と削除・LAN の範囲・空きの下限だけを変えられるようにし、パスと mergerfs のバージョンと参加済みの PC の役割を変えるフォームを出してはならない
-    rationale: 人から聞いた（STORY-0001-RUST の問い）：Web 画面で変えられるのは参加する PC・LAN の範囲・空きの下限だけで、パスは設定ファイルを編集して変える。AI が決めた：役割を変えるには、その PC を削除して参加待ちとして追加し直す（共有に提供するディスクの有無が変わり、束ね方を作り直すため）
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：Web 画面で変えられるのは参加する PC・LAN の範囲・空きの下限だけで、パスは設定ファイルを編集して変える。AI が決めた：役割を変えるには、その PC を削除して参加待ちとして追加し直す（共有に提供するディスクの有無が変わり、束ね方を再作成するため）
     touches:
       context: console
       elements: [PoolConfig, POL-0305-READ-THROUGH-MEMBERSHIP]
@@ -109,7 +109,7 @@ requirements:
       contracts: [Web 画面, HTTP とブラウザー]
   - id: REQ-0003-14-PATH
     ears: 利用者が moyai.toml のパス（共有ストレージのマウント先・共有に提供するディレクトリ・他の PC のディスクのマウント先）を変えて sudo moyai apply を実行したとき、システムは Web 画面の変更と同じ予約・配布・確定で全 PC に配り、マウントし直せない PC があれば適用の失敗としてロールバックし、「/mnt/pool を使っているプログラムを停止して、もう一度実行してください」と出さなければならない
-    rationale: 人から聞いた（STORY-0001-RUST の問い）：パスの書き換えは 1 台で apply すると、Web 画面での変更と同じ手順（全 PC が起動しているときだけ・失敗したら元に戻す）で全 PC に配る。AI が決めた：使用中のマウントを強制的に外すと、開いているファイルを使うプログラムの書き込みが失われるため
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：パスの書き換えは 1 台で apply すると、Web 画面での変更と同じ手順（全 PC が起動しているときだけ・失敗したらロールバックする）で全 PC に配る。AI が決めた：使用中のマウントを強制的に解除すると、開いているファイルを使うプログラムの書き込みが失われるため
     touches:
       context: provisioning
       elements: [apply_storage, apply_client, POL-0102-APPLY-ORDER, INV-0106-NO-REMOUNT-POOL]
@@ -140,8 +140,8 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [Web 画面]
   - id: REQ-0003-18-UNIT-CHANGED
-    ears: パスが変わって既にある他の PC のディスクの mount ユニットの中身が変わったとき、システムはそのユニットを停止して起動し直し、停止に失敗したら適用の失敗にし、起動の失敗は適用の失敗に数えず監視に任せなければならない
-    rationale: AI が決めた（INV-0105-START-NEW-UNITS-ONLY）：ユニット名が同じまま中身だけが変わると、古いディスクを束ねたままになり、全 PC から同じ内容が見えなくなるため
+    ears: パスが変わって既にある他の PC のディスクの mount ユニットの内容が変わったとき、システムはそのユニットを停止して起動し直し、停止に失敗したら適用の失敗にし、起動の失敗は適用の失敗に数えず監視に任せなければならない
+    rationale: AI が決めた（INV-0105-START-NEW-UNITS-ONLY）：ユニット名が同じまま内容だけが変わると、古いディスクを束ねたままになり、全 PC から同じ内容が見えなくなるため
     touches:
       context: provisioning
       elements: [INV-0105-START-NEW-UNITS-ONLY, BranchMount, apply_storage, apply_client]

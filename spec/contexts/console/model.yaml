@@ -39,4 +39,4 @@ policies:
   - id: POL-0304-CONFIRM-REMOVAL
     name: ConfirmRemoval
     statement: 参加する PC の削除は、確認の画面を出してから行う。確認の画面には、ストレージを提供する PC なら、その PC のディスクのファイルが共有ストレージから見えなくなることを出す。応答しない PC なら、その PC の中のマウントと設定は取り除けないことと、後で参加し直すには、その PC で moyai join を実行することを出す
-    rationale: "人から聞いた（STORY-0001-RUST の問い）：削除の前に確認を出す。壊れた PC も削除できる"
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：削除の前に確認を出す。故障した PC も削除できる"
