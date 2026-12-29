@@ -1,0 +1,58 @@
+format: sdh/panel@1
+bundle: strategy
+story: STORY-0001-RUST
+delegation: "2026-12-29T08:08:12Z"
+round: 1
+result: approved
+at: "2026-12-29T13:02:57Z"
+tool_version: 0.12.4
+files:
+    - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
+      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
+    - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
+      blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
+    - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
+      blob: dea181ab99ee83592f63cab637d965d0a97f4cf3
+    - path: spec/flows/FLOW-0004-CONFIG-STATE.yaml
+      blob: cc3a6095afa7be04abffbcf660b449de70bac01a
+    - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
+      blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+    - path: spec/strategic/context-map.yaml
+      blob: 16aa48a15d20c72e94824f1750c3e79dc09a5e9b
+    - path: spec/strategic/glossary.yaml
+      blob: 9eb3276c8c9761c81f11dcee09e848aa8b8879d5
+    - path: spec/strategic/quality.yaml
+      blob: 18bbeaa293148a3fa4c2b5476b4be1fb53502b10
+votes:
+    - panelist: advocate-1
+      stance: advocate
+      vote: approve
+      reason: 前回以降の修正（識別子の違う PC からは受けず何も取り除かない、内容が変わった mount ユニットの起動し直し）は、install --fresh と削除、「パスは 1 台で書き換えて moyai apply で全 PC に配る」という人の答えに沿っている。通しの約束は「全 PC に反映」「10 秒以内」「状態を見られる」に届いていて、次の工程が迷わない。
+      concerns:
+          - SIGNOFF-STALE の 2 件（strategy の審査と model の承認）は修正に伴う失効なので、合議の後に取り直す必要がある。
+    - panelist: advocate-2
+      stance: advocate
+      vote: approve
+      reason: 共有ストレージの識別子、最初の 1 台以外は参加待ち、moyai apply で PC を削除しない、ディスクを出す PC が 1 台以上という人の答えが、流れの通しの約束と公開する約束（context-map）に反映されている。ストーリーの「Web 画面で変えると全 PC に反映」と「後から機能を足しやすく」に向けて、次の工程が迷わず進める。
+      concerns:
+          - join の途中の状態を置く /etc/moyai/join.toml と常駐プロセスの Unix ソケットは詳細と model にはあるが、context-map の「この PC に置くファイル」には無い（内部の受け渡しなので、進めることは妨げない）。
+    - panelist: neutral-1
+      stance: neutral
+      vote: approve
+      reason: 前回の後の修正（識別子、最初の 1 台の install でのほかの PC の参加待ち、参加中に uninstall した PC の join、mount ユニットの起動し直し）は人の答えと一致し、通しの約束と公開の約束にも反映されています。「設定を変えると参加している全 PC に反映される」「1 つの実行ファイルにして後から機能を足しやすく」というストーリーに向かっていて、次の工程が迷う欠けは見当たりません。
+      concerns:
+          - glossary.yaml の「参加待ち」は「Web 画面で追加したが」と定義していますが、今は最初の 1 台の install と moyai apply でも参加待ちができるので、定義が狭くなっています。
+          - 「共有ストレージの識別子」は通しの約束と公開の約束に出てくるのに、用語集に項目がありません。
+    - panelist: skeptic-1
+      stance: skeptic
+      vote: approve
+      reason: 「参加中の全 PC に反映する」「全 PC が起動していなければ変えられない」「停止は 10 秒以内」「join は参加待ちを経る」「install --fresh は仕組みで防ぐ」という人の答えが、流れの約束・公開の約束・品質目標に反映されています。前回からの修正（識別子、接続できるときの mount ユニットの起動し直し）も食い違いはありません。
+      concerns:
+          - glossary.yaml の「ディスク（ブランチ）」は、自分の分を共有ディレクトリ下の pool-data、他の PC の分を「NFS でマウントしたもの」としています。他の PC の分も <マウント先>/pool-data だと直してください（model の反対理由を参照）。
+          - context-map.yaml の「moyai status」の状態の並びに「応答あり・応答なし」がなく、REQ-0007-01 と食い違っています。
+    - panelist: skeptic-2
+      stance: skeptic
+      vote: approve
+      reason: 前回からの修正（識別子の違う PC の扱い、内容が変わった mount ユニットの起動し直し、PoolId の受け渡し）は、「設定が参加している全 PC に反映される」というストーリーと、人の答え（識別子で自分を取り除くのを防ぐ、削除した PC は受け付けない）に沿っています。差し戻すほどの欠けは見つかりませんでした。
+      concerns:
+          - 公開契約の moyai join には --self <IP> がありますが、機能仕様にこれを確かめる要求も受入基準もありません。

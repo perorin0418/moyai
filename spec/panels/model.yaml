@@ -1,0 +1,71 @@
+format: sdh/panel@1
+bundle: model
+story: STORY-0001-RUST
+delegation: "2026-12-29T08:08:12Z"
+round: 1
+result: approved
+at: "2026-12-29T13:03:02Z"
+tool_version: 0.12.4
+files:
+    - path: spec/contexts/console/model.yaml
+      blob: 7d7d2e8b5da56fcd733cddc739dd16a8c4e40851
+    - path: spec/contexts/foundation/model.yaml
+      blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
+    - path: spec/contexts/membership/model.yaml
+      blob: 6f4eb2bf72feef707c51158e4f42395c95032ffd
+    - path: spec/contexts/monitoring/model.yaml
+      blob: 1f9a3754cacddc216b3a4771fca6e623757fb647
+    - path: spec/contexts/provisioning/model.yaml
+      blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
+    - path: spec/field.yaml
+      blob: aa4e7f2b957def9468ebaa8c627e6542d8004424
+    - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
+      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
+    - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
+      blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
+    - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
+      blob: dea181ab99ee83592f63cab637d965d0a97f4cf3
+    - path: spec/flows/FLOW-0004-CONFIG-STATE.yaml
+      blob: cc3a6095afa7be04abffbcf660b449de70bac01a
+    - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
+      blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+    - path: spec/strategic/context-map.yaml
+      blob: 16aa48a15d20c72e94824f1750c3e79dc09a5e9b
+    - path: spec/strategic/glossary.yaml
+      blob: 9eb3276c8c9761c81f11dcee09e848aa8b8879d5
+    - path: spec/strategic/quality.yaml
+      blob: 18bbeaa293148a3fa4c2b5476b4be1fb53502b10
+votes:
+    - panelist: advocate-1
+      stance: advocate
+      vote: approve
+      reason: 識別子、最初の 1 台でのほかの PC の参加待ち、ストレージを提供する PC が 1 台以上必須、apply で削除しないこと、uninstall 後の join は、人の答えと一致している。join の待ち受け（POL-0008）と mount ユニットの起動し直し（INV-0105）も決まり、実装が迷わない。
+      concerns:
+          - INV-0020 の根拠は「AI が決めた」だけだが、apply で削除しないことは人の答えなので、次に触るときに根拠へ書き足すとよい。
+    - panelist: advocate-2
+      stance: advocate
+      vote: approve
+      reason: 前回の後の差分（INV-0016 から 0020、left に戻る遷移、POL-0008 の join の待ち受け）は人の答えを状態と不変条件に落としており、join する PC が 8740 番を開けずに拒まれる欠けも解けている。ストーリーの参加、変更、削除の操作を実装へ進めるだけの決定がそろっている。
+      concerns:
+          - join の始める前の状態、許可した 8740 番、この join が起動した常駐プロセスかどうかの扱いは POL-0008 の 1 文に集中しているので、実装ではテストで分岐を押さえる必要がある。
+    - panelist: neutral-1
+      stance: neutral
+      vote: approve
+      reason: 追加した不変条件（INV-0016 から INV-0020）と POL-0008 は、識別子、参加待ち、ディスクを提供する PC が 1 台以上、apply で削除しない、という人の答えと一致しています。join の失敗時に left か unjoined に戻る状態の移り方もそろっていて、機能仕様と実装が迷わず進めます。
+      concerns:
+          - join の間に 8740 番だけを開閉する操作は membership の POL-0008 にありますが、provisioning のモデルと適用の窓口（POL-0006）には対応する操作が書かれていないので、実装で窓口を足す必要があります。
+    - panelist: skeptic-1
+      stance: skeptic
+      vote: reject
+      reason: 「全 PC から同じ共有ストレージ（/mnt/pool）を使う」に必要な、他の PC のディスクの束ね先が決まっていません。自分の分は pool-data の下なのに、他の PC の分はマウント先そのものと読め、FEAT の受け入れ条件もそう読んでいます（前回の修正そのものに問題は見つかりません）。
+      concerns:
+          - provisioning と monitoring の BranchSet の remote_branch に、束ねるパスは <マウント先>/pool-data だと明記してください。マウント先そのものを束ねると、同じファイルが PC によって /mnt/pool/x と /mnt/pool/pool-data/x に分かれ、切り離し後に残る空のローカルディレクトリへ書き込まれます（ENV-0005 の breaks の状態）。
+          - OS を入れ直すなどで state.toml を失った参加済みの PC が join した場合が未定義です。from unjoined で相手は参加済みとして設定だけを返すため、拒むか戻すかと、出す案内を決めてください。
+          - 参加していない PC（left・unjoined）で moyai apply や Web 画面の変更をした場合に、予約の前に拒む不変条件がありません。
+    - panelist: skeptic-2
+      stance: skeptic
+      vote: approve
+      reason: 修正後の membership と provisioning のモデルは、参加待ち、join だけで戻る、ディスクを出す PC が 1 台必須、apply で削除しない、識別子で防ぐ、という人の答えを不変条件と状態の遷移で表しています。
+      concerns:
+          - POL-0402-PEER-TIMEOUT に「参加済みにする変更の依頼」の上限時間がありません（配布やロールバックの最大 120 秒を待つ通信なので、短い値を使うと join が失敗します）。
+          - 共有ストレージのマウントオプション（category.create=epmfs など）と NFS の公開オプション（no_root_squash など）が、どのモデルの規則にも書かれていません。

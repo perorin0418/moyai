@@ -1,0 +1,86 @@
+format: sdh/panel@1
+bundle: verify
+story: STORY-0001-RUST
+delegation: "2026-12-29T08:08:12Z"
+round: 1
+result: approved
+at: "2026-12-29T14:42:36Z"
+tool_version: 0.12.4
+files:
+    - path: spec/contexts/console/model.yaml
+      blob: 7d7d2e8b5da56fcd733cddc739dd16a8c4e40851
+    - path: spec/contexts/foundation/model.yaml
+      blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
+    - path: spec/contexts/membership/model.yaml
+      blob: 6f4eb2bf72feef707c51158e4f42395c95032ffd
+    - path: spec/contexts/monitoring/model.yaml
+      blob: 1f9a3754cacddc216b3a4771fca6e623757fb647
+    - path: spec/contexts/provisioning/model.yaml
+      blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
+    - path: spec/features/FEAT-0001-INSTALL.yaml
+      blob: de688c194fe33fa1b82c7ba32ef56bab714f172a
+    - path: spec/features/FEAT-0002-JOIN.yaml
+      blob: d685e245799e22ecbc41922220977809301fa69f
+    - path: spec/features/FEAT-0003-CHANGE.yaml
+      blob: 50a796b3db2754dc342d30d7eb04a261cd213a4f
+    - path: spec/features/FEAT-0004-REMOVE.yaml
+      blob: dac1a3a9ac1c98b78ab170f7d95d7f8d1f1176b0
+    - path: spec/features/FEAT-0005-SYNC.yaml
+      blob: 027444a29d3b0127655d9f542697523cdec2d5d3
+    - path: spec/features/FEAT-0006-WATCH.yaml
+      blob: 3078d3e68dc9146e7d1e880c86521b8f9dc8fcaa
+    - path: spec/features/FEAT-0007-STATUS.yaml
+      blob: dd9b6b890d0ce9f727a5deb8700ad00109c819b3
+    - path: spec/features/FEAT-0008-UNINSTALL.yaml
+      blob: d5d92db69a5ec25c410e85170ac7979c2ab605ab
+    - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
+      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
+    - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
+      blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
+    - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
+      blob: dea181ab99ee83592f63cab637d965d0a97f4cf3
+    - path: spec/flows/FLOW-0004-CONFIG-STATE.yaml
+      blob: cc3a6095afa7be04abffbcf660b449de70bac01a
+    - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
+      blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+votes:
+    - panelist: advocate-1
+      stance: advocate
+      vote: approve
+      reason: ストーリーの「Rust の 1 つの実行ファイルに作り直す」と人の答え（CLI と Web 画面、全 PC への反映と失敗時の戻し、join/install/uninstall の扱い、削除の確認、RPM の GitHub Releases 配布）は、受入基準 114 件の合格、画面、Fedora 44・45 の本物の mergerfs と RPM の確認で実現に向かっていると確かめた。残るのは実機での確認と内部構成の整理で、利用者に早く渡して確かめてもらう段階にある。
+      concerns:
+          - 人が求めた「電源・ネットワーク断の待ちは 10 秒以内」は実機 2 台で未測定なので、渡すときに未確認と明示して実機で最初に測る必要がある。
+          - README の「本物の mergerfs を使う環境テストの記録がまだない」は .sdh/env の Fedora 44・45 の合格記録と食い違うので、直しておくのがよい。
+          - 人が挙げた対象のうち Fedora 44 の aarch64 は未確認（README に明記、release.yml はビルドとマウント確認の対象に含む）なので、最初のタグのリリースで結果を確かめる必要がある。
+    - panelist: advocate-2
+      stance: advocate
+      vote: approve
+      reason: ストーリーの「Rust の 1 つの実行ファイルに作り直し、Web 画面などを後から足せるようにする」は、moyai のコマンドと常駐プロセス（Web 画面を含む）、RPM の配布で実現していて、画面も人の答え（状態の表示、全 PC への反映、削除の確認、誤りを理由と直し方つきで上に出す、自動更新しない）に沿っている。受入基準 114 件が pass し、実機が未確認であることは README に書かれているため、人に渡して試してもらう段階に進めてよい。
+      concerns:
+          - README の「本物の mergerfs を使う環境テストでの確認は、まだ記録がありません」は .sdh/env の Fedora 44・45 の合格記録と食い違うので、公開前に直すのがよい。
+          - 人が求めた Fedora 45 の aarch64 は .sdh/env に記録が無いので、最初のタグの release.yml と環境契約の CI が通ることを公開時に確かめる必要がある。
+          - 実機 2 台での動作と「止まっても 10 秒以内」の待ち時間は未測定なので、利用者に渡すときに最初に確かめることとして明示する。
+    - panelist: neutral-1
+      stance: neutral
+      vote: approve
+      reason: ストーリーの「Rust の 1 つの実行ファイルに作り直し、後から機能を足しやすくする」と、人の答え（端末と Web 画面、全 PC への反映と元に戻す動き、参加・削除の扱い、RPM での配布）は、仕様・コード・画面で実現されており、受入基準 114 件も偽物の OS 環境のテストで pass しています。実機 2 台が未確認であることは README に明記され、直さずに残した指摘にも最初の版を止めるものは見当たらないため（指摘の要約とコードの一部による判断）、細部は任せて完成させたいという利用者の望みに照らして次へ進めてよいです。
+      concerns:
+          - 実機 2 台と実際の NFS での動作は未確認で、「停止しても待たされるのは 10 秒以内」という人の答えは実測されていないため、引き渡すときに未確認だと明示して最初に確かめる必要があります。
+          - README の「本物の mergerfs を使う環境テストでの確認は、まだ記録がありません」は、.sdh/env の Fedora 44・45 の pass の記録と食い違うので直すのが望ましいです。
+          - 人の答えは Fedora 44・45 の x86_64 と aarch64 ですが、Fedora 44 の aarch64 は RPM を作るものの未確認の扱いなので、作業の終わりに利用者へ挙げるべきです。
+    - panelist: skeptic-1
+      stance: skeptic
+      vote: approve
+      reason: ストーリーの「Rust の 1 つの実行ファイルに作り直す」と、人の答えの CLI・Web 画面（状態の表示、追加と削除、確認の画面）・RPM 配布・mergerfs の入手順がそろっており、受入基準 114 件も合格しているため、差し戻すほどの欠けは見つかりません。実機 2 台での動作は未確認なので、この賛成は偽物を使ったテストとコンテナでの環境テストの範囲に基づきます。
+      concerns:
+          - README の「対応環境と確認の状況」は本物の mergerfs を使う環境テストの記録が無いと書いていますが、.sdh/env には Fedora 44・45 での合格記録があるため、次の変更で実態（コンテナでは確認済み、実機は未確認）に合わせる必要があります。
+          - 本物の systemd・NFS・firewalld を通した install から join、電源断（10 秒以内という答え）までは一度も確かめていないため、利用者には「完成」ではなく「実機の確認が残っている」と伝えるべきです。
+          - 最初のタグを押して release.yml が通るまで Fedora 45 では mergerfs を自動で入手できないため、リリースの公開と Fedora 45 での install の確認を残作業として利用者に挙げる必要があります。
+    - panelist: skeptic-2
+      stance: skeptic
+      vote: approve
+      reason: ストーリーの「Rust の 1 つの実行ファイルにして、Web 画面での設定変更などを足しやすくする」と人の答え（全 PC 起動時だけ反映・失敗時は元に戻す・削除前の確認・RPM 配布）は、読んだ範囲のコード・画面・README で実現に向かっている。実機の未確認は README に「未測定」と明記されていて、差し戻しが要るほどの欠陥は見つからなかった。
+      concerns:
+          - README の「確認の状況」は本物の mergerfs を使う環境テストの記録が無いとしているが、.sdh/env には Fedora 44・45 の合格の記録があるので、実際の確認範囲に書き直すのがよい。
+          - 本物の systemd・NFS を通した install から join、停止時の切り離しまでは確かめられていないので、完了の報告で実機 2 台の確認が残っていることを利用者にはっきり伝える必要がある。
+          - Fedora 45 では最初のリリースを公開するまで mergerfs が自動で入らないので、タグを押すことと release.yml の結果の確認が残る作業だと利用者に伝える必要がある。

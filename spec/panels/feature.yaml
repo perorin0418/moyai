@@ -1,0 +1,81 @@
+format: sdh/panel@1
+bundle: feature
+story: STORY-0001-RUST
+delegation: "2026-12-29T08:08:12Z"
+round: 1
+result: approved
+at: "2026-12-29T13:06:50Z"
+tool_version: 0.12.4
+files:
+    - path: spec/contexts/console/model.yaml
+      blob: 7d7d2e8b5da56fcd733cddc739dd16a8c4e40851
+    - path: spec/contexts/foundation/model.yaml
+      blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
+    - path: spec/contexts/membership/model.yaml
+      blob: 6f4eb2bf72feef707c51158e4f42395c95032ffd
+    - path: spec/contexts/monitoring/model.yaml
+      blob: 1f9a3754cacddc216b3a4771fca6e623757fb647
+    - path: spec/contexts/provisioning/model.yaml
+      blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
+    - path: spec/features/FEAT-0001-INSTALL.yaml
+      blob: de688c194fe33fa1b82c7ba32ef56bab714f172a
+    - path: spec/features/FEAT-0002-JOIN.yaml
+      blob: d685e245799e22ecbc41922220977809301fa69f
+    - path: spec/features/FEAT-0003-CHANGE.yaml
+      blob: 50a796b3db2754dc342d30d7eb04a261cd213a4f
+    - path: spec/features/FEAT-0004-REMOVE.yaml
+      blob: dac1a3a9ac1c98b78ab170f7d95d7f8d1f1176b0
+    - path: spec/features/FEAT-0005-SYNC.yaml
+      blob: 027444a29d3b0127655d9f542697523cdec2d5d3
+    - path: spec/features/FEAT-0006-WATCH.yaml
+      blob: 3078d3e68dc9146e7d1e880c86521b8f9dc8fcaa
+    - path: spec/features/FEAT-0007-STATUS.yaml
+      blob: dd9b6b890d0ce9f727a5deb8700ad00109c819b3
+    - path: spec/features/FEAT-0008-UNINSTALL.yaml
+      blob: d5d92db69a5ec25c410e85170ac7979c2ab605ab
+    - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
+      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
+    - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
+      blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
+    - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
+      blob: dea181ab99ee83592f63cab637d965d0a97f4cf3
+    - path: spec/flows/FLOW-0004-CONFIG-STATE.yaml
+      blob: cc3a6095afa7be04abffbcf660b449de70bac01a
+    - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
+      blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
+votes:
+    - panelist: advocate-1
+      stance: advocate
+      vote: approve
+      reason: ストーリーの「setup-pool.sh を参考に作り直す」と「複数の PC で /mnt/pool を組んで使う」に対し、前回の反対理由（束ねるパス、mount と公開のオプション・SELinux・再起動後のマウント、state.toml を失った PC と参加していない PC の扱い）は REQ-0001-15〜17、REQ-0002-15、REQ-0003-19 と受入条件で解消し、model とも食い違わない。人の答え（全 PC への反映とロールバック、join、削除と uninstall でデータを残す、10 秒以内の切り離し、RPM での配布）も受入条件まで落ちており、実装へ進める。
+      concerns:
+          - 作成直後の /mnt/pool は root 所有で、setup-pool.sh が最後に案内していた「利用者に書き込み権限を与える（chown）」手順が install の出力にも REQ-0001-12-README にも無いので、実装で README に足すとよい。
+          - RPM の Requires（nfs-utils・firewalld・systemd と mergerfs に要る fuse3）が REQ-0001-09-RPM に書かれていないので、実装と検証のコンテナ確認で、素の Fedora に入れて足りることを確かめる必要がある。
+    - panelist: advocate-2
+      stance: advocate
+      vote: approve
+      reason: 「setup-pool.sh を参考に作り直す」に照らすと、前回の反対理由だった束ねるパス（pool-data）、mount ユニットと NFS 公開のオプション、SELinux、再起動後のマウントは REQ-0001-15〜17 と受け入れ条件に setup-pool.sh と合う形で入り、state.toml を失った PC と参加していない PC の扱いも REQ-0002-15 と REQ-0003-19 で決まった。追加分は人の答え（全 PC が起動しているときだけ変更、削除は Web 画面、データは残す、dnf で入れて更新）と食い違わず、次の工程が迷わず進める。
+      concerns:
+          - setup-pool.sh が install の後に案内していた「使うユーザーに書き込み権限を与える（sudo chown <ユーザー>:<グループ> /mnt/pool、どれか 1 台で 1 回）」は REQ-0001-12 の README の項目にも install の出力にも無いので、実装の工程で README に足すとよい。
+    - panelist: neutral-1
+      stance: neutral
+      vote: approve
+      reason: 前回の反対理由 3 件（pool-data の束ね方、mount・公開のオプションと SELinux・再起動後のマウント、state.toml を失った PC と参加していない PC の扱い）は REQ-0001-15〜17・REQ-0002-15・REQ-0003-19 と受け入れ条件で解けている。「setup-pool.sh を参考に Rust の 1 つの実行ファイルに作り直す」と人の答え（join、全 PC への反映、削除、uninstall、RPM 配布）も要求に落ちていて、次の工程へ進める。
+      concerns:
+          - setup-pool.sh が install の最後に案内していた「/mnt/pool は root 所有なので chown が要る」が、README の必須項目（REQ-0001-12）にも install の出力にも無いので、実装で足さないと一般ユーザーが書き込めずに迷う。
+          - REQ-0006-03 は「未接続」のディスクの再マウントも含むようになったが、受け入れ条件は「切り離し中」だけなので、実装と検証で未接続からのマウントのテストを足す必要がある。
+    - panelist: skeptic-1
+      stance: skeptic
+      vote: approve
+      reason: ストーリーの「setup-pool.sh を参考に作り直す」と人の答え（join・Web 画面と apply での全 PC への反映・削除・自動の一致・状態の表示・uninstall・RPM）に照らし、前回の反対理由（pool-data の束ね方、mount・公開のオプション・SELinux・再起動後のマウント、state.toml の喪失と未参加の PC）は要求と受け入れ条件で直っています。残る気になる点は、model と人の答えから意図が読めるか、README と実装の段で足せるもので、差し戻すほどではありません。
+      concerns:
+          - REQ-0002-07（と 06）は「参加中に uninstall した PC で、参加済みとして無い」なら拒むと読めて参加待ちで追加し直した場合も含むため、実装では「参加待ちなら REQ-0002-01 の通常の join」と分け、削除後に追加し直して join が成功するテストを足してください（文字どおりだと案内に従っても拒まれ続けます）。
+          - setup-pool.sh の install が出していた「/mnt/pool は root 所有なので chown する」案内が要求にも README の必須項目にも無いため、README に足し、PC を追加した後は新しいディスクの pool-data が root 所有で一般ユーザーの書き込みが失敗し得ることも実機で確かめてください。
+    - panelist: skeptic-2
+      stance: skeptic
+      vote: approve
+      reason: 前回の反対理由（束ねるパス、mount と公開のオプション、SELinux、再起動後のマウント、state.toml を失った PC と参加していない PC の扱い）は REQ-0001-15〜17・REQ-0002-15・REQ-0003-19 と受け入れ条件で解消し、setup-pool.sh の束ね方・公開の仕方とも食い違いません。ストーリーの install・join・Web 画面と apply での全 PC への反映と、人の答え（削除、uninstall、10 秒以内の切り離し）にも、差し戻すほどの欠けは見つかりませんでした。
+      concerns:
+          - REQ-0001-16 は適用のたびに setsebool -P を実行し、REQ-0001-08 の 10 秒の上限がかかるので、遅い PC では install や設定の変更が毎回失敗するおそれがあり、実装では getsebool で未設定のときだけ実行するか上限を延ばし、実機で時間を測ってください。
+          - setup-pool.sh が install の後に出していた「/mnt/pool は root 所有なので sudo chown する」という案内が要求にも README の必須項目にも無いので、実装で出力か README に足してください（後から join した PC の pool-data が root 所有のまま残る点も実機で確かめてください）。
+          - nfs-utils と fuse3 を RPM の Requires にするか適用のときに入れるかが REQ-0001-09 などの要求に無いので、実装で Requires に入れてコンテナの確認に含めてください。

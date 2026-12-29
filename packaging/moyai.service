@@ -1,0 +1,14 @@
+# PrivateMounts などのマウントを分ける設定は付けない（付けると、このプロセスの umount が
+# OS のほかのプロセスに反映されない。spec/field.yaml の ENV-0011-HOST-MOUNTNS）
+[Unit]
+Description=moyai shared storage daemon
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/moyai daemon
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,220 @@
+format: sdh/field@1
+contexts: [membership, provisioning, monitoring, console, foundation]
+laws: [builtin/*, project/*]
+flows: [FLOW-*]
+code:
+  include:
+    - src/membership/**
+    - src/provisioning/**
+    - src/monitoring/**
+    - src/console/**
+    - src/foundation/**
+    - src/main.rs
+    - src/lib.rs
+    - tests/**
+  readers:
+    - { lang: rust, by: telescope, encoding: utf-8 }
+  contexts:
+    - { match: "src/membership/domain/**",          context: membership,   layer: domain }
+    - { match: "src/membership/application/**",     context: membership,   layer: application }
+    - { match: "src/membership/infrastructure/**",  context: membership,   layer: infrastructure }
+    - { match: "src/membership/presentation/**",    context: membership,   layer: presentation }
+    - { match: "src/provisioning/domain/**",        context: provisioning, layer: domain }
+    - { match: "src/provisioning/application/**",   context: provisioning, layer: application }
+    - { match: "src/provisioning/infrastructure/**", context: provisioning, layer: infrastructure }
+    - { match: "src/provisioning/presentation/**",  context: provisioning, layer: presentation }
+    - { match: "src/monitoring/domain/**",          context: monitoring,   layer: domain }
+    - { match: "src/monitoring/application/**",     context: monitoring,   layer: application }
+    - { match: "src/monitoring/infrastructure/**",  context: monitoring,   layer: infrastructure }
+    - { match: "src/monitoring/presentation/**",    context: monitoring,   layer: presentation }
+    - { match: "src/console/application/**",        context: console,      layer: application }
+    - { match: "src/console/presentation/**",       context: console,      layer: presentation }
+    - { match: "src/foundation/infrastructure/**",  context: foundation,   layer: infrastructure }
+external_contracts:
+  - name: systemd
+    kind: OS のコマンドとユニットファイルの形式
+    provider: systemd プロジェクト（Fedora 同梱）
+    contexts: [provisioning, monitoring]
+    check: Fedora の実機（または仮想マシン）で install・uninstall を実行する結合テスト
+    items:
+      - { name: systemctl daemon-reload・enable・disable・start・stop・restart・reset-failed・is-active, description: moyai が置いたユニットを読み込ませ、起動・停止する }
+      - { name: mount ユニット（What・Where・Type・Options）, description: 他の PC のディスクと共有ストレージを、起動時に自動でマウントする }
+      - { name: service ユニット, description: RPM に含めた moyai の常駐プロセス（監視・Web 画面・PC の間の通信）のユニットを、install で有効にし、uninstall で無効にする }
+      - { name: drop-in（<ユニット>.d/*.conf）, description: nfs-server と一緒に nfs-mountd を起動させる }
+      - { name: mount ユニットの名前の規則（systemd-escape -p と同じ変換）, description: マウント先のパスから、ユニットのファイル名を決める }
+  - name: NFS（nfs-utils とカーネルの NFSv4 クライアント）
+    kind: OS のコマンドと設定ファイルの形式
+    provider: Linux カーネル・nfs-utils（Fedora 同梱）
+    contexts: [provisioning, monitoring]
+    check: Fedora の実機で、他の PC のディスクをマウントする結合テスト
+    items:
+      - { name: /etc/exports.d/*.exports の書式, description: このディスクを、参加している PC にだけ公開する }
+      - { name: exportfs -ra, description: 公開の設定を読み直させる }
+      - { name: mount -t nfs4 のオプション（vers・soft・timeo・retrans・addr）, description: 応答しない相手を無期限に待たずにエラーにする }
+      - { name: umount -f -l, description: 応答しない PC のマウントを切り離す }
+      - { name: TCP 2049, description: 相手の NFS サーバーが動いているかを、接続できるかで調べる（接続できても NFS が応答しないことはある） }
+  - name: mergerfs
+    kind: FUSE のファイルシステム（マウントのオプション）
+    provider: trapexit/mergerfs
+    contexts: [provisioning]
+    check: Fedora の実機で、共有ストレージに書いたファイルがどのディスクに置かれるかを調べる結合テスト
+    items:
+      - { name: "ブランチの指定（: で区切ったパス）", description: 自分のディスクと他の PC のディスクを 1 つに束ねる }
+      - { name: category.create=epmfs・minfreespace・moveonenospc・inodecalc・allow_other・fsname, description: 新しいファイルの保存先を選ぶ方法と、空きの下限 }
+      - { name: mergerfs --version, description: 導入済みかを調べる }
+      - { name: "<マウント先>/.mergerfs の拡張属性 user.mergerfs.branches", description: 参加する PC が変わったときに、共有ストレージをマウントしたまま束ねるディスクを変える }
+      - { name: "<マウント先>/.mergerfs の拡張属性 user.mergerfs.minfreespace", description: 空きの下限が変わったときに、共有ストレージをマウントしたまま反映する }
+  - name: mergerfs の配布物（GitHub Releases）
+    kind: Web API とダウンロード
+    provider: GitHub・trapexit/mergerfs と perorin0418/moyai
+    contexts: [provisioning]
+    check: 公式と moyai のリリースの一覧の取得と、Fedora 向け RPM の選択を調べる結合テスト（ネットワークに接続できる環境だけ）
+    document: "https://github.com/trapexit/mergerfs/releases と https://github.com/perorin0418/moyai/releases"
+    items:
+      - { name: "GET https://api.github.com/repos/trapexit/mergerfs/releases?per_page=100", description: 設定で mergerfs のバージョンを指定していないとき、公式のリリースの一覧から、この Fedora とアーキテクチャーに合う正式リリースのうち、最低のバージョン以上でいちばん新しい RPM を探す }
+      - { name: "https://github.com/<trapexit/mergerfs か perorin0418/moyai>/releases/download/<タグ>/<RPM の名前>", description: 設定でバージョンを指定したとき、一覧を取らずに、公式のタグ <バージョン>、次に moyai のタグ v<この moyai のバージョン> の URL を作って取得する }
+      - { name: mergerfs-<バージョン>-1.fc<番号>.<アーキテクチャ>.rpm, description: Fedora 向けの RPM をダウンロードして入れる }
+      - { name: "GET https://api.github.com/repos/perorin0418/moyai/releases?per_page=100", description: バージョンを指定していないときで、公式に合う RPM が無いときだけ、moyai のリリースの一覧から、同じ規則・同じ名前の形で RPM（公式のソースを変えずに作ったもの）を探す。どちらにも無ければ、理由を出して処理を停止する。どちらから入れたかを出力に出す（kuramori と同じ選び方） }
+      - { name: 認証無しの API の回数の上限（1 時間に 60 回）, description: どちらの一覧の取得でも、上限に当たったら、設定でバージョンを指定する（一覧を取らない）よう案内して処理を停止する }
+  - name: firewalld
+    kind: OS のコマンド
+    provider: firewalld プロジェクト（Fedora 同梱）
+    contexts: [provisioning]
+    check: Fedora の実機で、規則の追加と削除を調べる結合テスト
+    items:
+      - { name: firewall-cmd --permanent --add-rich-rule・--remove-rich-rule・--query-rich-rule・--reload, description: LAN からの NFS（ストレージを提供する PC だけ）と、moyai の HTTP のポート（全 PC。使うだけの PC も含む）への接続を許可し、uninstall で削除する }
+      - { name: systemctl is-active firewalld, description: firewalld が動いているかを調べる }
+  - name: dnf と rpm
+    kind: OS のコマンド
+    provider: Fedora プロジェクト
+    contexts: [provisioning]
+    check: Fedora の実機で install を実行する結合テスト
+    items:
+      - { name: dnf install -y, description: nfs-utils・fuse3 と mergerfs の RPM を入れる }
+      - { name: rpm -E %fedora, description: Fedora のバージョンを調べ、mergerfs の RPM の名前を決める }
+      - { name: uname -m, description: アーキテクチャ（x86_64・aarch64）を調べ、mergerfs の RPM の名前を決める }
+  - name: SELinux のコマンド
+    kind: OS のコマンド
+    provider: Fedora プロジェクト
+    contexts: [provisioning]
+    check: SELinux が有効な Fedora の実機で、他の PC から書き込める結合テスト
+    items:
+      - { name: getenforce, description: SELinux が有効かを調べる }
+      - { name: setsebool -P nfs_export_all_rw on, description: NFS で公開したディレクトリに書き込めるようにする }
+  - name: Linux のマウント情報とファイルシステムの容量
+    kind: OS の機能（/proc と statvfs）
+    provider: Linux カーネル
+    contexts: [monitoring, membership]
+    check: 単体テスト（一時ディレクトリ）と、実機の結合テスト
+    items:
+      - { name: ネットワークのインターフェースの IPv4 アドレスの一覧（getifaddrs）, description: この PC が、設定のどの IP の PC かを判定する（名前解決はしない） }
+      - { name: /proc/self/mountinfo, description: マウント済みかを、マウント先に触らずに調べる（応答しない NFS があっても待たされない） }
+      - { name: statvfs, description: 自分のディスクの容量と空きを調べる（他の PC のディスクは、その PC の moyai に HTTP で聞く。応答しない NFS に statvfs を向けると待たされるため） }
+  - name: HTTP とブラウザー
+    kind: 通信の方式と HTML
+    provider: IETF・WHATWG（Firefox・Chrome などのブラウザー）
+    contexts: [console, membership, monitoring]
+    check: HTTP のクライアントで Web 画面と PC の間の通信を呼ぶテストと、Fedora 標準の Firefox で開く手作業の確認
+    items:
+      - { name: HTTP/1.1（暗号化なし）, description: ブラウザーから Web 画面を開き、PC の間で設定と状態をやり取りする }
+      - { name: HTML のフォーム（JavaScript を使わない）, description: Web 画面で設定を変える }
+environment_max_age_days: 30
+environment_contracts:
+  - id: ENV-0001-MOUNTD
+    statement: nfs-server.service に Wants=・After=nfs-mountd.service の drop-in を置くと、nfs-server を起動したときに nfs-mountd も起動する
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45]
+    breaks: 他の PC からのマウントが応答しないまま停止する
+    verify: { by: manual, procedure: "moyai install の後に systemctl is-active nfs-mountd が active を返すことを確認する" }
+  - id: ENV-0002-NFS-ADDR
+    statement: nfs4 の mount ユニットの Options に addr=<相手の IP> を書くと、mount.nfs4 を通さずにカーネルがマウントするときもマウントできる
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45]
+    breaks: 「mount program didn't pass remote address」で他の PC のディスクをマウントできない
+    verify: { by: manual, procedure: "2 台の PC で install し、systemctl start で他の PC のディスクの mount ユニットが active になることを確認する" }
+  - id: ENV-0003-NFS-SOFT
+    statement: soft・timeo・retrans を付けた NFSv4 のマウントは、相手が応答しないとき、無期限に待たずに入出力のエラーを返す
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45]
+    breaks: 1 台の PC が停止すると、監視が切り離すまでの間を超えて、共有ストレージ全体の操作が停止する
+    verify: { by: manual, procedure: "マウント中の相手の PC の nfs-server を停止し、ls が 60 秒以内にエラーで返ることを確認する" }
+  - id: ENV-0004-MOUNTINFO
+    statement: /proc/self/mountinfo は、マウント先の NFS が応答しないときも、待たずに読める
+    used_in: [runtime]
+    contexts: [monitoring]
+    environments: [fedora-44, fedora-45]
+    breaks: 監視が停止し、応答しない PC を切り離せない
+    verify: { by: manual, procedure: "マウント中の相手の PC を停止した状態で moyai status を実行し、2 秒以内に「応答なし」と表示されることを確認する" }
+  - id: ENV-0005-MERGERFS-SKIP
+    statement: mergerfs は、ブランチに指定したパスが存在しないとき、そのブランチを飛ばして残りのブランチで動く
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45, fedora-45-aarch64]
+    breaks: 切り離した PC のマウント先（ローカルの空ディレクトリ）に誤って書き込む、または共有ストレージ全体が使えなくなる
+    verify: { by: test }
+  - id: ENV-0006-MERGERFS-EPMFS
+    statement: mergerfs の category.create=epmfs は、新しいファイルを、親ディレクトリがあるブランチのうち空きが最も多いブランチに作る
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45, fedora-45-aarch64]
+    breaks: 1 つのプロジェクトのファイルが複数の PC に分かれ、1 台が停止すると多くのプロジェクトが破損する
+    verify: { by: test }
+  - id: ENV-0007-RPMBUILD
+    statement: rpmbuild で、Rust の実行ファイルと systemd のユニットを含む RPM を作れ、dnf install・dnf upgrade で入れ・更新できる
+    used_in: [build, release]
+    environments: [fedora-44, fedora-45]
+    breaks: 利用者が dnf で moyai を入れたり更新したりできない
+    verify: { by: manual, procedure: "rpmbuild で作った RPM を dnf install し、新しいバージョンの RPM を dnf upgrade できることを確認する" }
+  - id: ENV-0008-MERGERFS-BRANCHES
+    statement: mergerfs は、マウント先の .mergerfs に拡張属性 user.mergerfs.branches を書くと、マウントしたまま束ねるディスクを置き換え、使用中のファイルはそのまま使える
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45, fedora-45-aarch64]
+    breaks: 参加する PC を変えるたびに共有ストレージを付け直すことになり、使用中だと設定を反映できない
+    verify: { by: test }
+  - id: ENV-0012-MERGERFS-MINFREE
+    statement: mergerfs は、マウント先の .mergerfs に拡張属性 user.mergerfs.minfreespace を書くと、マウントしたまま空きの下限を変え、新しいファイルを置く先を決めるのに使う
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45, fedora-45-aarch64]
+    breaks: 空きの下限を変えるたびに共有ストレージを付け直すことになり、使用中だと設定を反映できない
+    verify: { by: test }
+  - id: ENV-0009-LAZY-UMOUNT
+    statement: 他の PC のディスクを umount -f -l で切り離すと、mergerfs の新しい操作はそのディスクを飛ばし、待たされない
+    used_in: [runtime]
+    contexts: [monitoring]
+    environments: [fedora-44, fedora-45]
+    breaks: 1 台の PC が停止したとき、切り離した後も共有ストレージの操作が待たされる
+    verify: { by: manual, procedure: "2 台の PC で install し、片方の電源を切り、もう片方の moyai status でそのディスクが切り離されたと出た後に、ls /mnt/pool が 2 秒以内に返ることを確認する" }
+  - id: ENV-0010-BOOT-ORDER
+    statement: mergerfs の mount ユニットを、他の PC のディスクの mount ユニットに Wants=・After= で結ぶと、他の PC のディスクのマウントが失敗しても、mergerfs のマウントは起動する
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45]
+    breaks: 他の PC が停止しているときに起動すると、共有ストレージが使えない
+    verify: { by: manual, procedure: "他の PC の電源を切った状態で、もう片方の PC を再起動し、/mnt/pool がマウントされていることを確認する" }
+  - id: ENV-0011-HOST-MOUNTNS
+    statement: RPM に含めた moyai の service ユニット（PrivateMounts などのマウントを分ける設定を付けない）で動くプロセスが umount・systemctl start で変えたマウントは、OS のほかのプロセスからも同じに見える
+    used_in: [runtime]
+    contexts: [monitoring, provisioning]
+    environments: [fedora-44, fedora-45]
+    breaks: 監視が切り離したつもりでも、OS の側では切り離されず、共有ストレージの操作が待たされる
+    verify: { by: manual, procedure: "常駐プロセスが他の PC のディスクを切り離した後、端末で findmnt に、そのマウントが出ないことを確認する" }
+out_of_field:
+  - item: 外部のソフト（systemd・NFS・mergerfs・firewalld・dnf・SELinux）の内部の振る舞い
+    reason: ソースを読まず、sdh コマンドでは観測できない。前提にしている挙動は environment_contracts に書き、Fedora の実機での確認（手順か、root で動かす結合テスト）で検証する
+  - item: 複数の PC での実際の動作（ネットワークの遅れ・PC の停止と復帰）
+    reason: sdh コマンドはコードと仕様だけを見る。Fedora の実機か仮想マシンを 2 台以上使った手作業の確認で検証し、確認した範囲を README に書く
+  - item: RPM の spec ファイルと、RPM に含める systemd のユニットファイル（packaging/ の下）
+    reason: Rust のコードではなく、sdh コマンドで読めない。RPM を作って入れる手作業の確認（ENV-0007-RPMBUILD）で検証する
+  - item: moyai の Releases に置く mergerfs の RPM（公式のソースの決まったコミットから、ソースを変えずに作る。packaging/build-mergerfs.sh と GitHub Actions）
+    reason: Rust のコードではなく、sdh コマンドで読めない。リリースの GitHub Actions が、作った RPM を Fedora のコンテナで dnf install し、2 つのディレクトリを束ねてマウントできることを確認してから Releases に置く（kuramori と同じ）
+  - item: 利用者が用意する前提（各 PC の IP の固定・全 PC で同じユーザーの UID を一致させる・信頼できる LAN であること）
+    reason: moyai の外で利用者が整えるもので、sdh コマンドでは観測できない。README に書く（UID の食い違いは画面に出さない。STORY-0001-RUST の問い）
+  - item: aarch64 の Fedora 44 での動作
+    reason: 環境契約の CI は aarch64 では Fedora 45 だけで動かす。Fedora 44 の aarch64 は確認しない環境として README に書く
+  - item: Web 画面の見た目
+    reason: sdh コマンドは見た目を判定しない。画面のスクリーンショットを AI レビュアー（ui-reviewer）が見て確認する

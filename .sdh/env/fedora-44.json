@@ -1,0 +1,79 @@
+{
+  "format": "sdh/environment@1",
+  "environment": "fedora-44",
+  "contracts": [
+    {
+      "id": "ENV-0005-MERGERFS-SKIP",
+      "statement": "mergerfs は、ブランチに指定したパスが存在しないとき、そのブランチを飛ばして残りのブランチで動く",
+      "version": "",
+      "results": [
+        {
+          "method": "test",
+          "test": "env_0005_mergerfs_skip",
+          "file": "tests/environment.rs",
+          "outcome": "pass",
+          "at": "2026-12-29T13:59:41Z",
+          "commit": "3b6f06b6efab87a7050a802080db55b53bdd6fd9"
+        }
+      ]
+    },
+    {
+      "id": "ENV-0006-MERGERFS-EPMFS",
+      "statement": "mergerfs の category.create=epmfs は、新しいファイルを、親ディレクトリがあるブランチのうち空きが最も多いブランチに作る",
+      "version": "",
+      "results": [
+        {
+          "method": "test",
+          "test": "env_0006_mergerfs_epmfs",
+          "file": "tests/environment.rs",
+          "outcome": "pass",
+          "at": "2026-12-29T13:59:41Z",
+          "commit": "3b6f06b6efab87a7050a802080db55b53bdd6fd9"
+        }
+      ]
+    },
+    {
+      "id": "ENV-0007-RPMBUILD",
+      "statement": "rpmbuild で、Rust の実行ファイルと systemd のユニットを含む RPM を作れ、dnf install・dnf upgrade で入れ・更新できる",
+      "version": "",
+      "results": [
+        {
+          "method": "manual",
+          "outcome": "pass",
+          "at": "2026-12-29T13:59:41Z",
+          "commit": "3b6f06b6efab87a7050a802080db55b53bdd6fd9"
+        }
+      ]
+    },
+    {
+      "id": "ENV-0008-MERGERFS-BRANCHES",
+      "statement": "mergerfs は、マウント先の .mergerfs に拡張属性 user.mergerfs.branches を書くと、マウントしたまま束ねるディスクを置き換え、使用中のファイルはそのまま使える",
+      "version": "",
+      "results": [
+        {
+          "method": "test",
+          "test": "env_0008_mergerfs_branches",
+          "file": "tests/environment.rs",
+          "outcome": "pass",
+          "at": "2026-12-29T13:59:41Z",
+          "commit": "3b6f06b6efab87a7050a802080db55b53bdd6fd9"
+        }
+      ]
+    },
+    {
+      "id": "ENV-0012-MERGERFS-MINFREE",
+      "statement": "mergerfs は、マウント先の .mergerfs に拡張属性 user.mergerfs.minfreespace を書くと、マウントしたまま空きの下限を変え、新しいファイルを置く先を決めるのに使う",
+      "version": "",
+      "results": [
+        {
+          "method": "test",
+          "test": "env_0012_mergerfs_minfree",
+          "file": "tests/environment.rs",
+          "outcome": "pass",
+          "at": "2026-12-29T13:59:41Z",
+          "commit": "3b6f06b6efab87a7050a802080db55b53bdd6fd9"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+format: sdh/resolutions@1
+bundle: strategy
+entries:
+    - key: S4:sec-e2e-FLOW-0001-CONFIG-APPLY
+      rule: S4
+      title: 流れ FLOW-0001-CONFIG-APPLY（設定の変更から、全 PC への適用まで）の通しの約束 4 件は、この内容でよいですか。
+      how: accepted
+      note: 4 件で、全 PC の一致、拒否とロールバック（戻すのに失敗した PC の自動での一致を含む）、参加待ちと join、削除した PC の扱いをまとめている。field 段と strategy 段の人の答えをそのまま約束にしているので、このままでよい。
+      by: ai-panel
+      at: "2026-12-29T08:44:53Z"
+      via: panel
+    - key: S4:sec-e2e-FLOW-0002-BRANCH-SET
+      rule: S4
+      title: 流れ FLOW-0002-BRANCH-SET（他の PC のディスクのマウントから、監視まで）の通しの約束 1 件は、この内容でよいですか。
+      how: accepted
+      note: 監視の対象を mount ユニットと 1 対 1 で一致させ、再マウントは monitoring だけが行うという約束で、10 秒以内（QLT-0001）を守る前提になる。AI が決めたことだが根拠が明確なので、このままでよい。
+      by: ai-panel
+      at: "2026-12-29T08:44:53Z"
+      via: panel
+    - key: S4:sec-e2e-FLOW-0003-NODE-STATUS
+      rule: S4
+      title: 流れ FLOW-0003-NODE-STATUS（各 PC の状態の取得から、Web 画面の表示まで）の通しの約束 1 件は、この内容でよいですか。
+      how: accepted
+      note: 「開いた時点から 10 秒以内、自動では更新しない」という人の答えと一致している。PC の間の時計のずれの影響を受けないように、時刻は問い合わせた PC の時計で比べる工夫もあるので、このままでよい。
+      by: ai-panel
+      at: "2026-12-29T08:44:53Z"
+      via: panel
+    - key: S4:sec-e2e-FLOW-0004-CONFIG-STATE
+      rule: S4
+      title: 流れ FLOW-0004-CONFIG-STATE（設定の状態から、Web 画面と moyai status の表示まで）の通しの約束 1 件は、この内容でよいですか。
+      how: accepted
+      note: 拒んだ理由、ロールバックした PC、自動で一致させた PC を画面に出すことと、古い画面のまま上書きしないことの約束で、人の答え「そろえたことを Web 画面に出す」と一致しているので、このままでよい。
+      by: ai-panel
+      at: "2026-12-29T08:44:53Z"
+      via: panel
+    - key: S4:sec-e2e-FLOW-0005-MEMBER-LIST
+      rule: S4
+      title: 流れ FLOW-0005-MEMBER-LIST（確定した設定から、状態を集める相手まで）の通しの約束 1 件は、この内容でよいですか。
+      how: accepted
+      note: 状態を集める相手を、確定した設定（参加待ちを含む）と一致させる約束で、「各 PC の状態を見られる」を満たし、削除した PC が一覧に残らないので、このままでよい。
+      by: ai-panel
+      at: "2026-12-29T08:44:53Z"
+      via: panel
+    - key: S6:term-ディスクの組
+      rule: S6
+      title: 2 語は、コンテキストによって意味が違います。この区別でよいですか。
+      how: accepted
+      note: provisioning では「置いたもの」、monitoring では「監視する対象」と見方を分けていて、REL-0002 の受け渡しと一致し、業務上も自然なので、このままでよい。
+      by: ai-panel
+      at: "2026-12-29T08:44:53Z"
+      via: panel
+    - key: S7:sheet-summary
+      rule: S7
+      title: 業務を 5 つのコンテキストに分け、コンテキストどうしの関係を 9 件にしています。このコンテキストの分け方と関係の向きは、業務の実態どおりですか。
+      how: accepted
+      note: 5 つのコンテキストと関係 9 件（4 件は foundation への依存）で、設定から適用、監視、表示へと向きが一方向になっていて、循環が無い。ストーリーの「後から機能を足しやすく」にも合っているので、このままでよい。
+      by: ai-panel
+      at: "2026-12-29T08:44:53Z"
+      via: panel

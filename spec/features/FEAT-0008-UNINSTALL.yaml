@@ -1,0 +1,64 @@
+format: sdh/feature@1
+id: FEAT-0008-UNINSTALL
+title: PC から moyai を取り除く（moyai uninstall）
+purpose: 共有ストレージを使う人が、PC から moyai を取り除くときに、moyai が置いたマウント・公開・ファイアウォールの規則を手で探して削除せずに済むようにし、設定とデータは残して後で戻れるようにするため（STORY-0001-RUST）
+stories: [STORY-0001-RUST]
+requirements:
+  - id: REQ-0008-01-UNINSTALL
+    ears: 利用者が sudo moyai uninstall を実行したとき、システムは moyai が置いたマウント・公開・ファイアウォールの規則を逆の順に取り除き、常駐プロセスを停止して無効にし、/etc/moyai の下とデータを残さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：uninstall しても設定とデータは残す
+    touches:
+      context: provisioning
+      elements: [remove_all, INV-0104-MANAGED-ONLY, POL-0102-APPLY-ORDER]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド, この PC に置くファイル, systemd, firewalld, "NFS（nfs-utils とカーネルの NFSv4 クライアント）"]
+  - id: REQ-0008-02-WHILE-MEMBER
+    ears: 参加済みの PC で sudo moyai uninstall を実行したとき、システムは拒まずに取り除き、state.toml に「参加していない」と残し、終わったら「ほかの PC の Web 画面で、この PC を削除してください。削除するまで、ほかの PC で設定を変えられません。元の仲間に戻るなら、削除せずに sudo moyai join <ほかの PC の IP> を実行してください」と出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：参加中の PC の uninstall は、そのまま実行して案内する。元の仲間に戻るときは join だけで戻れる
+    touches:
+      context: membership
+      elements: [uninstall, clean_up, POL-0007-UNINSTALL-WHILE-MEMBER, NodeConfig]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド]
+  - id: REQ-0008-03-IN-CHANGE
+    ears: 予約・確定していない設定・join の途中のどれかを持つとき、システムは moyai uninstall を拒み、変更が終わってから実行するよう出して終了コード 1 で終わらなければならない
+    rationale: AI が決めた（POL-0007-UNINSTALL-WHILE-MEMBER）：変更の途中で常駐プロセスが停止すると、始めた PC のロールバックとほかの PC の変更が、予約の期限まで待たされるため
+    touches:
+      context: membership
+      elements: [POL-0007-UNINSTALL-WHILE-MEMBER, INV-0001-ONE-RESERVATION]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド]
+  - id: REQ-0008-04-AGAIN
+    ears: 「参加していない」か確定した設定を持たない PC で sudo moyai uninstall を実行したとき、システムは残っている moyai の目印の付いたものだけを取り除き、state.toml の記録を変えずに（確定した設定を持たない PC には「参加していない」の記録を作らずに）終了コード 0 で終わらなければならない
+    rationale: AI が決めた：削除された PC や、途中で失敗した PC から、何度実行しても同じ結果で後片付けできるようにするため
+    touches:
+      context: provisioning
+      elements: [remove_all, INV-0104-MANAGED-ONLY]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド]
+acceptance:
+  - id: AC-0008-01-UNINSTALL
+    requirement: REQ-0008-01-UNINSTALL
+    given: ストレージを提供する PC で共有ストレージを適用済みで、/srv/pool にデータがある（OS のコマンドを偽物に差し替える）
+    when: moyai uninstall を実行する
+    then: 共有ストレージの mount ユニット、他の PC のディスクの mount ユニット、NFS の公開、ファイアウォールの規則の順に取り除かれ、moyai.service は停止して無効になり、moyai.toml と /srv/pool のデータは残る
+  - id: AC-0008-02-WHILE-MEMBER
+    requirement: REQ-0008-02-WHILE-MEMBER
+    given: 参加済みの PC（idle）
+    when: moyai uninstall を実行する
+    then: 終了コードは 0 で、state.toml は「参加していない」になり、出力に、ほかの PC の Web 画面でこの PC を削除する案内と、元の仲間に戻るなら sudo moyai join を実行する案内が出る
+  - id: AC-0008-03-IN-CHANGE
+    requirement: REQ-0008-03-IN-CHANGE
+    given: この PC が予約を持っている
+    when: moyai uninstall を実行する
+    then: 終了コードは 1 で、出力に変更が終わってから実行する案内が出て、取り除くコマンドは実行されない
+  - id: AC-0008-04-AGAIN
+    requirement: REQ-0008-04-AGAIN
+    given: state.toml が「参加していない」で、moyai の目印の付いた mount ユニットが 1 つ残っている
+    when: moyai uninstall を 2 回実行する
+    then: どちらも終了コードは 0 で、1 回目で残っていた mount ユニットが取り除かれ、2 回目は取り除くものが無い
+  - id: AC-0008-05-UNJOINED
+    requirement: REQ-0008-04-AGAIN
+    given: install が mergerfs の用意で失敗し、state.toml が無く、moyai の目印の付いたファイアウォールの規則が 1 つ残っている
+    when: moyai uninstall を実行し、続けて moyai install を実行する
+    then: uninstall の終了コードは 0 で規則が取り除かれ、state.toml は作られず、続く install は以前参加していた記録を理由に拒まれない

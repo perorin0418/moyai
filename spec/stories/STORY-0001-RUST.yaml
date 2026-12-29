@@ -1,0 +1,42 @@
+format: sdh/story@1
+id: STORY-0001-RUST
+title: moyai を Rust の 1 つの実行ファイルに作り直す
+as: "複数の Fedora PC で共有ストレージ（/mnt/pool）を組んで使う人"
+want: "setup-pool.sh を参考に、moyai を Rust で一から作り直したい"
+so_that: "1 つの実行ファイルにして、Web 画面での設定変更やネットワークの構築などの機能を、後から足しやすくするため"
+questions:
+  - { stage: story, q: 今の setup-pool.sh の動作を先に仕様に書き起こしてから作り直すか、新しい案件として一から作るか, a: 新しい案件として一から作る。setup-pool.sh は参考にする }
+  - { stage: story, q: 技術的な前提を確かめますか, a: 確かめる }
+  - { stage: story, q: 作る言語は何にしますか, a: Rust }
+  - { stage: story, q: 今の setup-pool.sh との互換はどこまで要りますか, a: 互換は要らない。setup-pool.sh で入れた PC は、一度 uninstall してから入れ直す前提でよい }
+  - { stage: story, q: どう使うものにしますか, a: 端末で実行するコマンドに加えて、Web 画面も今回作る }
+  - { stage: story, q: どこで動けばよいですか, a: Fedora 44・45 の x86_64 と aarch64 }
+  - { stage: story, q: ライブラリの使い方に希望はありますか, a: crates.io の広く使われているライブラリは使ってよい。systemd・firewalld・NFS・dnf の操作は OS のコマンド（systemctl・firewall-cmd・exportfs・dnf）を呼ぶ }
+  - { stage: story, q: Web 画面で何ができればよいですか, a: 共有ストレージの状態（各 PC のディスクの容量・空き、つながっているか）を見られ、設定（参加する PC の追加・削除、空き容量の下限など）を変えると参加している全 PC に反映される。ネットワークの構築は次の作業で足す }
+  - { stage: story, q: Web 画面は誰がどこから開けるようにしますか, a: LAN から開けて、パスワードは無しで設定を変えられる }
+  - { stage: story, q: どうやって配り、更新してもらいますか, a: RPM にする。dnf で入れ、dnf で更新できるようにする }
+  - { stage: story, q: 前提にしてよい外部のソフトと、設定の保存先はどうしますか, a: mergerfs（GitHub 配布の RPM を自動で入れる）・nfs-utils・firewalld・systemd を前提にする。設定は各 PC の /etc/moyai/moyai.toml に置き、uninstall しても残す。データも残す }
+  - { stage: field, q: Web 画面で参加 PC を追加すると、その機器は全 PC のディスクを root の権限で読み書きできる。それでも LAN の誰でも設定を変えられるようにするか, a: LAN の誰でも変えられるようにする }
+  - { stage: field, q: 設定を変えたときに電源が切れていた PC が、後で復帰したときはどうするか, a: 参加している全 PC が起動していなければ、設定を変更できないようにする }
+  - { stage: field, q: まだ moyai を入れていない新しい PC を参加させるときはどうするか, a: 先に参加中の PC の Web 画面で新しい PC を追加し、新しい PC で sudo moyai join <参加中の PC の IP> を実行して設定を取ってくる。最初の 1 台だけは設定を書いて sudo moyai install する }
+  - { stage: field, q: ストレージを提供している PC を Web 画面で削除するときと、Web 画面で変えられる設定の範囲, a: 削除の前に、ファイルが /mnt/pool から見えなくなることを示して確認する。削除された PC では、マウントと公開を自動で取り除き、データと設定ファイルは残す。Web 画面で変えられるのは参加する PC・LAN の範囲・空きの下限だけで、パスは設定ファイルを編集して変える }
+  - { stage: field, q: 壊れて起動できない PC を Web 画面で削除するには, a: 削除する PC だけは起動していなくても削除できる。その PC の中の設定は自動では取り除けないことを確認の画面で示す。後でその PC を直して起動しても他の PC は受け入れず、参加し直すには moyai join を使う }
+  - { stage: strategy, q: 設定の変更の途中で通信が切れ、一部の PC にだけ新しい設定が届いたときはどうするか, a: 届いた PC を元の設定に戻す }
+  - { stage: strategy, q: 1 台の PC が急に停止したとき、共有ストレージの操作が待たされるのは何秒までなら許せるか, a: 10 秒以内 }
+  - { stage: strategy, q: Web 画面に出す各 PC の状態は、実際と比べて何秒までなら古くてもよいか, a: 画面を開いたり読み込み直したりした時点から 10 秒以内の状態を出す。画面を開いたままでは自動で更新しない }
+  - { stage: strategy, q: 設定ファイルでパスを書き換えたとき、他の PC にどう反映するか, a: 1 台で書き換えて sudo moyai apply を実行すると、Web 画面での変更と同じ手順（全 PC が起動しているときだけ・失敗したら元に戻す）で全 PC に配る }
+  - { stage: strategy, q: Web 画面で追加してから moyai join するまでの PC はどう扱うか, a: join が済むまでは「参加待ち」として画面に出し、全 PC が起動しているかの確認と設定の配布の対象から外す（ほかの変更はできる） }
+  - { stage: strategy, q: 元の設定に戻すことにも失敗した PC が後で起動したときはどうするか, a: 起動したのを見つけたら、自動でほかの PC と同じ（変更前の）設定にそろえ、そろえたことを Web 画面に出す }
+  - { stage: strategy, q: 1 台が急に停止しても待たされるのは 10 秒以内、はどの場合に守るか, a: 電源が切れたときとネットワークが切れたときに守る。PC は動いていて NFS だけが止まったときは最大 60 秒になることを README に書く }
+  - { stage: feature, q: 参加中の PC で sudo moyai uninstall を実行したときはどうするか（ほかの PC からは止まった PC に見え、Web 画面で削除するまで設定を変えられない）, a: そのまま uninstall し、終わったら「ほかの PC の Web 画面で、この PC を削除してください」と案内する }
+  - { stage: feature, q: uninstall した PC で、前に参加していた記録が残ったまま sudo moyai install を実行したときはどうするか, a: install を拒み、元の仲間に戻るなら moyai join、新しく作るならほかの PC で削除してから sudo moyai install --fresh を使うよう案内する }
+  - { stage: feature, q: Web 画面を開いている PC 自身を、その画面から削除しようとしたときはどうするか, a: 拒んで、ほかの PC の Web 画面から削除するよう案内する }
+  - { stage: feature, q: この Fedora 向けの mergerfs の RPM が GitHub に無いときはどうするか, a: kuramori と同じにする。mergerfs は公式の Releases から入れ、公式にこの Fedora 向けの RPM が無いときだけ、moyai の Releases に置いた RPM（公式のソースを変えずに作ったもの）を入れる。どちらから入れるかを出す }
+  - { stage: feature, q: moyai の RPM はどこに置いて配るか, a: kuramori と同じ GitHub Releases。タグを押すと GitHub Actions が x86_64 と aarch64 の RPM を Releases に置く。入れるのも更新も sudo dnf install <RPM の URL> }
+  - { stage: feature, q: Web 画面に期待していること（見た目の水準、容量の書き方、誤りの伝え方、何も無いときの見せ方、確認してから行う操作）, a: kuramori と同じ水準にする。誤りは画面の上に理由と直し方を出し、削除は確認の画面を挟む }
+  - { stage: feature, q: PC ごとに利用者の UID がそろっていないことを、Web 画面と moyai status で知らせるか, a: 知らせない。README に全 PC で UID をそろえると書くだけにする }
+  - { stage: model, q: 参加中に uninstall した PC を元の仲間に戻すとき、ほかの PC の Web 画面で削除と追加をしなくても、その PC で sudo moyai join を実行するだけで戻れるようにするか, a: join だけで戻れる。ほかの PC でまだ参加済みのままなら moyai join だけで戻り、既に削除されていれば、参加待ちとして追加してから join するよう案内する }
+  - { stage: feature, q: 元の仲間の PC でこの PC を削除しないまま、この PC で sudo moyai install --fresh を実行して、新しい共有ストレージの変更の番号が元の番号を超えたとき、元の仲間の PC が自分を取り除いてしまうのを仕組みで防ぐか, a: 仕組みで防ぐ。install のたびに共有ストレージの識別子を新しく作り、識別子の違う PC からの応答では、元の仲間の PC が自分を取り除かない }
+  - { stage: feature, q: 最初の 1 台の moyai.toml に、ほかの PC も「ストレージを提供する PC」として書いて sudo moyai install したとき、どうするか, a: 自分以外の PC はすべて参加待ちとして扱い、そのことを出力に出して install を続ける。各 PC で sudo moyai join を実行すれば参加できる }
+  - { stage: feature, q: ディスクを出さない PC を最初の 1 台にして install しようとしたときや、ディスクを出す最後の PC を Web 画面から削除しようとしたときは、どうするか, a: どちらも拒む。「ディスクを提供する PC が 1 台は必要です」と出して何も変えない }
+  - { stage: feature, q: moyai.toml から、ある PC の行を消して sudo moyai apply を実行したときは、どうするか, a: 拒んで案内する。何も変えず「PC の削除は Web 画面で行ってください」と出す }

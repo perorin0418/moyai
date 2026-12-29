@@ -1,0 +1,85 @@
+format: sdh/demo@1
+kind: product
+title: "moyai の紹介"
+summary: "何台もの PC のディスクをまとめて使うには、PC を追加するたびに全部の PC の設定ファイルを手で直す必要がありました。作り直した moyai では、1 台の Web 画面で追加して、全部の PC に反映できます。"
+about: "moyai は、複数の Fedora の PC のディスクをまとめて、どの PC からも同じ場所で使える共有ストレージにするツールです。PC を追加するたびに全部の PC の設定を手で直していた手間を、1 台の Web 画面での操作にします。"
+readings:
+  - { word: "moyai", say: "もやい" }
+  - { word: "mergerfs", say: "マージャーエフエス" }
+  - { word: "setup-pool.sh", say: "セットアップ プール エスエイチ" }
+  - { word: "Fedora", say: "フェドラ" }
+  - { word: "Rust", say: "ラスト" }
+  - { word: "RPM", say: "アールピーエム" }
+  - { word: "dnf", say: "ディーエヌエフ" }
+  - { word: "NFS", say: "エヌエフエス" }
+  - { word: "LAN", say: "ラン" }
+  - { word: "IP", say: "アイピー" }
+  - { word: "GitHub", say: "ギットハブ" }
+  - { word: "x86_64", say: "エックスはちろく ろくよん" }
+  - { word: "aarch64", say: "エーアーチ ろくよん" }
+  - { word: "join", say: "ジョイン" }
+  - { word: "fresh", say: "フレッシュ" }
+  - { word: "Web", say: "ウェブ" }
+  - { word: "OS", say: "オーエス" }
+  - { word: "PC", say: "ピーシー" }
+chapters:
+  - story: STORY-0001-RUST
+    title: "共有ストレージを組んで使う"
+    narration: "これまでは、シェルスクリプトで共有ストレージを組んでいました。PC を追加するたびに、全部の PC の設定ファイルを手で直して、実行し直す必要がありました。"
+scenes:
+  - title: "moyai とは"
+    lines:
+      - { text: "moyai は、複数の Fedora の PC のディスクをまとめて、1 つの共有ストレージにするツールです。" }
+      - { text: "自宅などで、何台もの PC を使う人が使います。" }
+      - { text: "たとえば 3 台の PC が、それぞれ自分のディスクを持っています。", focus: "pcs" }
+      - { text: "moyai は、そのディスクをまとめて、どの PC からも同じ場所で使えるようにします。", focus: "pool" }
+      - { text: "ファイルを置く PC と読む PC が違っても、同じ場所を開くだけです。", focus: "pool" }
+    points: ["複数の PC のディスクを、1 つの共有ストレージにします", "どの PC からも、同じ場所で使えます"]
+    screen:
+      kind: html
+      body: "<style>body{color:#1d2a44}.w{display:flex;gap:12px;align-items:stretch;justify-content:center;padding:10px}.c{display:flex;flex-direction:column;gap:10px;padding:10px}.b{border:2px solid #7a8fb8;border-radius:10px;padding:10px 12px;flex:1;background:#f4f7fd;line-height:1.6}.b b{display:block;margin-bottom:4px}.a{align-self:center;font-size:22px}.bad{border-color:#c05050;background:#fdf3f3}.good{border-color:#3d8b5f;background:#f1faf5}code{font-family:monospace;background:#e6eaf3;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}@media (max-width:560px){.w{flex-direction:column}.a{transform:rotate(90deg)}}</style><div data-k='pcs'><div class=\"w\"><div class=\"b \" data-k='p1'><b>PC 1</b>ディスク</div><div class=\"b \" data-k='p2'><b>PC 2</b>ディスク</div><div class=\"b \" data-k='p3'><b>PC 3</b>ディスク</div></div></div><div class=\"c\"><div class=\"b good\" data-k='pool'><b>共有ストレージ <code>/mnt/pool</code></b>どの PC からも、同じファイルが見える</div></div>"
+      caption: "3 台のディスクをまとめた共有ストレージ"
+  - from: { story: STORY-0001-RUST, scene: 3 }
+  - from: { story: STORY-0001-RUST, scene: 4 }
+  - from: { story: STORY-0001-RUST, scene: 5 }
+  - from: { story: STORY-0001-RUST, scene: 6 }
+  - from: { story: STORY-0001-RUST, scene: 7 }
+  - from: { story: STORY-0001-RUST, scene: 8 }
+  - from: { story: STORY-0001-RUST, scene: 9 }
+  - from: { story: STORY-0001-RUST, scene: 10 }
+  - from: { story: STORY-0001-RUST, scene: 11 }
+  - from: { story: STORY-0001-RUST, scene: 12 }
+  - from: { story: STORY-0001-RUST, scene: 13 }
+  - from: { story: STORY-0001-RUST, scene: 14 }
+  - from: { story: STORY-0001-RUST, scene: 15 }
+  - from: { story: STORY-0001-RUST, scene: 16 }
+  - from: { story: STORY-0001-RUST, scene: 17 }
+  - from: { story: STORY-0001-RUST, scene: 18 }
+  - from: { story: STORY-0001-RUST, scene: 19 }
+  - title: "まとめ"
+    lines:
+      - { text: "最後に、前と後を並べます。" }
+      - { text: "前は、PC を追加するたびに、全部の PC の設定ファイルを手で直していました。", focus: "a" }
+      - { text: "今は、どれか 1 台の画面で追加して、追加する PC でコマンドを 1 つ実行します。", focus: "b" }
+      - { text: "状態も、1 つの画面で確認できます。", focus: "b" }
+      - { text: "ネットワークの構築のような機能は、この 1 つの実行ファイルに、これから追加していきます。", focus: "c" }
+    points: ["設定の変更は、1 台の画面で済みます", "今後の機能は moyai に追加していきます"]
+    screen:
+      kind: html
+      body: "<style>body{color:#1d2a44}.w{display:flex;gap:12px;align-items:stretch;justify-content:center;padding:10px}.c{display:flex;flex-direction:column;gap:10px;padding:10px}.b{border:2px solid #7a8fb8;border-radius:10px;padding:10px 12px;flex:1;background:#f4f7fd;line-height:1.6}.b b{display:block;margin-bottom:4px}.a{align-self:center;font-size:22px}.bad{border-color:#c05050;background:#fdf3f3}.good{border-color:#3d8b5f;background:#f1faf5}code{font-family:monospace;background:#e6eaf3;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}@media (max-width:560px){.w{flex-direction:column}.a{transform:rotate(90deg)}}</style><div class=\"w\"><div class=\"b bad\" data-k='a'><b>前</b>全 PC の <code>pool.conf</code> を手で直す</div><div class=\"a\">→</div><div class=\"b good\" data-k='b'><b>今</b>1 台の画面で追加して、追加する PC で join</div><div class=\"a\">→</div><div class=\"b \" data-k='c'><b>これから</b>ネットワークの構築などを追加</div></div>"
+      caption: "前と今と、これから"
+  - title: "まだ出来ていないことと、確認の範囲"
+    lines:
+      - { text: "最後に、まだ出来ていないことをお伝えします。" }
+      - { text: "実機の PC 2 台では、まだ確認していません。停止から再開までの時間も未測定です。", focus: "a" }
+      - { text: "自動テストは、OS の操作やネットワークを偽物に置き換えて実行しています。", focus: "b" }
+      - { text: "本物の mergerfs と RPM は、Fedora 44 と 45 の x86_64 のコンテナで確認し、aarch64 は未確認です。", focus: "b" }
+      - { text: "Fedora 45 では、moyai の最初のリリースを公開するまで、mergerfs が自動では入りません。", focus: "c" }
+      - { text: "リリースはまだ公開していないので、RPM の配布もこれからです。", focus: "c" }
+      - { text: "見せた Web の画面は、見本のデータで出力したものです。" }
+      - { text: "ほかの PC のディスクを使う仕組みの NFS だけが停止した場合は、操作が最大 60 秒待たされることがあります。", focus: "d" }
+    points: ["実機 2 台では未確認です", "Fedora 45 の mergerfs の自動の導入は、最初のリリースの後です"]
+    screen:
+      kind: html
+      body: "<style>body{color:#1d2a44}.w{display:flex;gap:12px;align-items:stretch;justify-content:center;padding:10px}.c{display:flex;flex-direction:column;gap:10px;padding:10px}.b{border:2px solid #7a8fb8;border-radius:10px;padding:10px 12px;flex:1;background:#f4f7fd;line-height:1.6}.b b{display:block;margin-bottom:4px}.a{align-self:center;font-size:22px}.bad{border-color:#c05050;background:#fdf3f3}.good{border-color:#3d8b5f;background:#f1faf5}code{font-family:monospace;background:#e6eaf3;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}@media (max-width:560px){.w{flex-direction:column}.a{transform:rotate(90deg)}}</style><div class=\"c\"><div class=\"b bad\" data-k='a'><b>実機</b>2 台での確認と、待ち時間の測定はこれから</div><div class=\"b \" data-k='b'><b>確認した範囲</b>偽物を使う自動テストと、x86_64 のコンテナ</div><div class=\"b bad\" data-k='c'><b>Fedora 45 と配布</b>最初のリリースの公開まで、mergerfs は自動で入らない</div><div class=\"b \" data-k='d'><b>待ち時間</b>NFS だけが停止すると、最大 60 秒</div></div>"
+      caption: "まだ出来ていないことと、確認した範囲"

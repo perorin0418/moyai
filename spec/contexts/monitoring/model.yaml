@@ -1,0 +1,70 @@
+format: sdh/model@1
+context: monitoring
+value_objects:
+  - name: PoolConfig
+    convention:
+      format: toml
+      address: ipv4
+      lan_range: cidr-ipv4
+      min_free: "1024 進の数と単位（K・M・G・T）の文字列"
+      revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
+  - name: PoolId
+    convention: { format: "最初の 1 台の moyai install（--fresh を含む）のたびに作る UUID（バージョン 4）。確定した設定と一緒に state.toml に残し、join で受け取る" }
+  - name: BranchSet
+    convention:
+      local_branch: "共有に提供するディレクトリの下の pool-data の絶対パス"
+      remote_branch: "IPv4 アドレス・マウント先の絶対パス・systemd-escape -p で作った mount ユニットの名前"
+  - name: NodeStatus
+    convention:
+      unit: byte
+      time_basis: "問い合わせた PC の時計"
+      connection: "接続・切り離し中・未接続・応答あり・応答なし"
+      capacity: "容量と空きはバイト数。問い合わせを拒んだ PC と応答なしの PC は「不明」とし、0 として表示しない"
+      pool_mount: "この PC の共有ストレージ：マウントしている・していない"
+  - name: ConnectionState
+aggregates:
+  - name: WatchSet
+    root: WatchSet
+    invariants:
+      - id: INV-0201-WATCH-EQUALS-BRANCHSET
+        statement: 監視する他の PC のディスクは、ディスクの組（BranchSet）の他の PC のディスクと 1 対 1 で一致する。BranchSet が変わったら、増えたディスクの監視を始め、減ったディスクの監視を終える
+        rationale: "AI が決めた：監視の対象の出どころを 1 つにし、置いたのに監視しないディスクを無くすため（E2E-0005-WATCH-TARGET）"
+      - id: INV-0204-STATUS-TARGETS-FROM-CONFIG
+        statement: 状態を集める相手は、membership から受け取った確定した設定の参加する PC（参加待ちを含み、自分を除く）と一致する
+        rationale: "AI が決めた：状態の一覧に、削除した PC が残らず、使うだけの PC も出るようにするため（E2E-0008-STATUS-TARGET）。配布の途中（確定していない設定を適用している間）は、BranchSet が新しい設定、状態を集める相手が確定した設定から作られて一時的に違う。確定かロールバックで一致するので、E2E-0008 は確定した後の状態で検証する"
+    commands:
+      - name: replace_targets
+  - name: BranchWatch
+    root: BranchWatch
+    states: [unmounted, connected, detached, removed]
+    terminal: [removed]
+    invariants:
+      - id: INV-0202-REMOUNT-ONLY-WHEN-REACHABLE
+        statement: NFS のポートに接続できない PC のディスクは、マウントし直さない
+        rationale: "人から聞いた（STORY-0001-RUST の問い）：停止で待たされるのは 10 秒以内。応答しない PC をマウントし直すと、また待たされるため"
+      - id: INV-0203-NEVER-DELETE-DATA
+        statement: 切り離しはマウントの解除だけで、データを削除しない
+        rationale: "人から聞いた（STORY-0001-RUST の問い）：データは残す"
+    commands:
+      - name: detach
+        from: [connected, unmounted]
+        to: detached
+      - name: remount
+        from: [unmounted, detached]
+        to: connected
+      - name: stop_watch
+        from: [unmounted, connected, detached]
+        to: removed
+policies:
+  - id: POL-0203-FOLLOW-BRANCHSET
+    name: FollowBranchSet
+    statement: provisioning の BranchSetChanged を受けたら、監視の対象を新しい BranchSet に置き換える（replace_targets）。新しいディスクは unmounted から監視を始め、無くなったディスクは stop_watch で監視を終える
+    rationale: "AI が決めた：INV-0201-WATCH-EQUALS-BRANCHSET を、BranchSet が変わるたびに守るため（REL-0002-BRANCH-SET）"
+  - id: POL-0201-WATCH-INTERVAL
+    name: WatchInterval
+    statement: 5 秒ごと（前回を始めた時刻から数える）に、監視する全てのディスクの NFS のポートへ、並べて同時に、2 秒を上限として接続を試す。接続できなければ 1 秒以内に切り離す（マウントの解除を強制し、既に待っている操作も返す）。接続できるようになったら、mount ユニットを起動してマウントし直す。マウントし直す処理は、接続の判定の周期と並べて別に行い、判定を待たせない
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：電源断とネットワーク断で待たされるのは 10 秒以内（QLT-0001）。AI が決めた：内訳を監視の間隔 5 秒・判定 2 秒・切り離し 1 秒にした"
+  - id: POL-0202-STATUS-FRESH
+    name: StatusFresh
+    statement: 状態を出すたびに、状態を集める全ての相手へ並べて問い合わせ、2 秒を上限として待つ。取得した時刻は、問い合わせを始めた時刻を、問い合わせた PC の時計で表したもの。応答が無い相手は「応答なし」とする
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：画面を開いた時点から 10 秒以内の状態を出す（QLT-0002）。AI が決めた：上限 2 秒で並べて問い合わせ、PC の間の時計のずれの影響を受けないよう、時計は 1 台だけを使う"

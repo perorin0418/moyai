@@ -1,0 +1,110 @@
+format: sdh/feature@1
+id: FEAT-0005-SYNC
+title: 食い違った PC を自動で一致させる
+purpose: 共有ストレージを使う人が、設定の変更のときに停止していた PC や、ロールバックに失敗した PC を、手で直さなくても全 PC で同じ設定に一致させられるようにするため（STORY-0001-RUST）
+stories: [STORY-0001-RUST]
+requirements:
+  - id: REQ-0005-01-SYNC
+    ears: 参加済みの PC が予約も確定していない設定も持たない間、システムは 5 秒ごとに参加済みのほかの PC の確定した変更の番号を問い合わせ、自分より大きい番号を持つ PC があれば、最大の番号の PC から確定した設定を取得して適用し、変更の結果に「自動で一致させた」と残して全 PC に送らなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：ロールバックに失敗した PC や停止していた PC は、起動したら自動で一致させ、そのことを Web 画面に出す
+    touches:
+      context: membership
+      elements: [sync, POL-0002-AUTO-SYNC, ConfigSyncState]
+      flows: [FLOW-0001-CONFIG-APPLY, FLOW-0004-CONFIG-STATE]
+      contracts: [PC の間の通信]
+  - id: REQ-0005-02-RETRY
+    ears: 自動の同期の適用に失敗したとき、システムは確定した変更の番号を変えず、5 秒後にやり直さなければならない
+    rationale: AI が決めた（POL-0002-AUTO-SYNC）：一時的な失敗（ダウンロードの失敗など）から、人が操作しなくても回復するため
+    touches:
+      context: membership
+      elements: [POL-0002-AUTO-SYNC, INV-0002-REVISION-INCREASES]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [PC の間の通信]
+  - id: REQ-0005-03-REMOVED-WHILE-DOWN
+    ears: 自分の確定した変更の番号より大きい番号を持つ PC から「問い合わせた PC が確定した設定で参加済みでない」と拒まれたとき、システムは leave して moyai が置いたものを取り除き、moyai status と、その PC の上で開いた Web 画面に、ほかの PC の Web 画面でこの PC を参加待ちとして追加し、moyai join を実行するよう出さなければならない。自分の番号以下の PC からの拒みと、「応答した PC 自身が参加していない」は数えてはならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：停止している間に削除された PC は、起動しても受け付けず、取り除く。AI が決めた（POL-0002-AUTO-SYNC）：番号で比較するのは、まだ参加している PC を誤って取り除かないため
+    touches:
+      context: membership
+      elements: [POL-0002-AUTO-SYNC, leave, MemberLeft, INV-0008-CONFIRM-AFTER-ALL]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [PC の間の通信, moyai コマンド, Web 画面]
+  - id: REQ-0005-04-FORMAT
+    ears: ほかの PC から「形式番号が違う」と拒まれたとき、システムは取り除かずに、moyai のバージョンを全 PC で一致させるよう moyai status と Web 画面に出さなければならない
+    rationale: AI が決めた（INV-0003-SAME-FORMAT）：dnf upgrade の途中の PC を、削除されたと誤って取り除かないため
+    touches:
+      context: membership
+      elements: [INV-0003-SAME-FORMAT, FormatNumber, POL-0002-AUTO-SYNC]
+      flows: [FLOW-0004-CONFIG-STATE]
+      contracts: [PC の間の通信]
+  - id: REQ-0005-05-RECOVER
+    ears: 確定もロールバックも受けないまま予約が切れたとき、システムは自分の適用が終わるのを待ち、参加済みのほかの PC の確定した変更の番号のうち最大のものの設定を確定した設定にし、自分より大きい番号が無ければ変更前の確定した設定を復元しなければならない
+    rationale: AI が決めた（POL-0004-RECOVER-UNCONFIRMED）：始めた PC が途中で停止しても、確定していない設定のまま残らないため
+    touches:
+      context: membership
+      elements: [recover_unconfirmed, POL-0004-RECOVER-UNCONFIRMED, POL-0003-RESERVATION-EXPIRY, INV-0006-UNCONFIRMED-NOT-STARTUP]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [PC の間の通信]
+  - id: REQ-0005-06-STARTUP
+    ears: 常駐プロセスが起動したとき、システムは確定した設定だけを適用し、確定していない設定と手で書いた moyai.toml を適用してはならず、「参加していない」か確定した設定を持たない PC では何も適用してはならない
+    rationale: AI が決めた（INV-0006-UNCONFIRMED-NOT-STARTUP・INV-0005-LEFT-APPLIES-NOTHING）：再起動のたびに、ほかの PC と違う設定や、取り除いたはずの設定を置かないため
+    touches:
+      context: membership
+      elements: [INV-0006-UNCONFIRMED-NOT-STARTUP, INV-0005-LEFT-APPLIES-NOTHING, NodeConfig]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [systemd, ENV-0010-BOOT-ORDER]
+acceptance:
+  - id: AC-0005-01-SYNC
+    requirement: REQ-0005-01-SYNC
+    given: C の確定した変更の番号が 3、A と B が 5（PC の間の通信をテスト用のサーバーに接続し、時計を進められる）
+    when: C の常駐プロセスを 5 秒進める
+    then: C の確定した変更の番号は 5、内容は A と同じで、A・B・C の変更の結果に「自動で一致させた」と C が残る
+  - id: AC-0005-02-RETRY
+    requirement: REQ-0005-02-RETRY
+    given: C（番号 3）の 1 回目の適用が失敗し、2 回目は成功する
+    when: C の常駐プロセスを 10 秒進める
+    then: 1 回目の後の番号は 3 のままで、2 回目の後に 5 になる
+  - id: AC-0005-03-RESERVED-NO-SYNC
+    requirement: REQ-0005-01-SYNC
+    given: C（番号 3）が予約を持っている
+    when: C の常駐プロセスを 5 秒進める
+    then: C はほかの PC に番号を問い合わせず、番号は 3 のまま
+  - id: AC-0005-04-REMOVED-WHILE-DOWN
+    requirement: REQ-0005-03-REMOVED-WHILE-DOWN
+    given: 停止している間に X と Y を続けて削除した設定（番号 6）を A が持ち、X と Y は番号 4 のまま起動して互いを参加済みと見ている
+    when: X と Y の常駐プロセスを 5 秒進める
+    then: X と Y は A の拒み（番号 6）で leave し、moyai が置いたものを取り除き、moyai status に参加待ちとして追加して moyai join を実行する案内が出る
+  - id: AC-0005-05-NOT-COUNTED
+    requirement: REQ-0005-03-REMOVED-WHILE-DOWN
+    given: B（番号 5、参加済み）に、番号 4 の W が「参加済みでない」と返し、leave した L が「応答した PC 自身が参加していない」と返し、ほかの PC は応答しない
+    when: B の常駐プロセスを 5 秒進める
+    then: B は leave せず、番号 5 の設定のまま、何も取り除かない
+  - id: AC-0005-06-REJOINED-PENDING
+    requirement: REQ-0005-03-REMOVED-WHILE-DOWN
+    given: 停止している X を削除し（番号 5）、続けて参加待ちとして追加した（番号 6）設定を A が持ち、X は番号 4 のまま起動する
+    when: X の常駐プロセスを 5 秒進める
+    then: X は leave して取り除き、moyai join を実行する案内が出る
+  - id: AC-0005-07-FORMAT
+    requirement: REQ-0005-04-FORMAT
+    given: A の形式番号が 2、C の形式番号が 1
+    when: C の常駐プロセスを 5 秒進める
+    then: C は何も取り除かず、moyai status に moyai のバージョンを一致させる案内が出る
+  - id: AC-0005-08-RECOVER-HIGHER
+    requirement: REQ-0005-05-RECOVER
+    given: B が番号 5 の確定していない設定を持ち、A は番号 5 を確定済みで、始めた PC は停止している
+    when: B の予約が切れる（60 秒進める）
+    then: B の確定した変更の番号は 5 になり、確定していない設定は無くなる
+  - id: AC-0005-09-RECOVER-RESTORE
+    requirement: REQ-0005-05-RECOVER
+    given: B が番号 5 の確定していない設定を持ち、ほかの参加済みの PC はどれも番号 4 で、始めた PC は停止している
+    when: B の予約が切れる（60 秒進める）
+    then: B は番号 4 の設定を復元して適用し、確定していない設定は無くなる
+  - id: AC-0005-10-STARTUP
+    requirement: REQ-0005-06-STARTUP
+    given: state.toml に番号 4 の確定した設定と番号 5 の確定していない設定があり、moyai.toml は手で書き換えてある
+    when: 常駐プロセスを起動する
+    then: 適用されるのは番号 4 の設定だけである
+  - id: AC-0005-11-STARTUP-LEFT
+    requirement: REQ-0005-06-STARTUP
+    given: state.toml が「参加していない」
+    when: 常駐プロセスを起動する
+    then: mount ユニット・公開・ファイアウォールの規則を置くコマンドは 1 つも実行されない

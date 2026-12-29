@@ -1,0 +1,52 @@
+format: sdh/panel@1
+bundle: field
+story: STORY-0001-RUST
+delegation: "2026-12-29T08:08:12Z"
+round: 1
+result: approved
+at: "2026-12-29T09:42:57Z"
+tool_version: 0.12.4
+files:
+    - path: spec/field.yaml
+      blob: aa4e7f2b957def9468ebaa8c627e6542d8004424
+votes:
+    - panelist: advocate-2
+      stance: advocate
+      vote: approve
+      reason: '人の答え（stage: feature「mergerfs は公式の Releases から入れ、無いときだけ moyai の Releases の RPM を入れ、どちらから入れたかを出す。kuramori と同じ」）と、ストーリーの前提（mergerfs は GitHub 配布の RPM を自動で入れる）に照らして確認した。field.yaml の mergerfs の配布物は、バージョンの指定が無いときは一覧から選び、指定があるときは一覧を取らずに URL を作る、という 2 つの取得方法に分かれた。そのため、回数の上限に当たったときの案内（バージョンを指定すれば一覧を取らない）と食い違わなくなり、前回の合議の懸念は解けている。check の文も一覧の取得と RPM の選択に直っており、検査範囲として次の工程へ進めてよい。'
+      concerns:
+          - spec/detail/field.md の48行目は「設定でバージョンを指定したときは、そのバージョンだけを探す」のままで、一覧を取らずに URL を作る（公式のタグ、次に moyai のタグ v<moyai のバージョン>）ことが書かれていない。field.yaml と同じ言い方にそろえるとよい（理由の記録の書き方の違いなので、反対の理由にはしない）。
+          - 指定したバージョンが、この moyai のタグ v<moyai のバージョン> の Releases に無いとき（公式にも無いとき）は取得に失敗する。そのときも「理由を出して停止し、どちらから入れたかを出す」が当てはまるかは、戦術設計・機能仕様で明記するとよい。
+          - 'stage: model の答え（join だけで戻れる）は検査範囲に影響しない。derives_from の blob の更新だけで足りていることを確かめた。'
+    - panelist: advocate-1
+      stance: advocate
+      vote: approve
+      reason: 'ストーリーの問い（stage: feature「mergerfs は公式の Releases から入れ、無いときだけ moyai の Releases。どちらから入れたかを出す」）と、問い（stage: story「mergerfs は GitHub 配布の RPM を自動で入れる」）に、field.yaml の「mergerfs の配布物」は合っている。前回の食い違いも解けている。バージョンを指定しないときは一覧から選び、指定したときは一覧を取らずに URL を作る。API の回数の上限に当たったときの案内（バージョンを指定する）も、これで実際に上限を避けられる形になった。check の文も「一覧の取得と RPM の選択」に合わせてある。新しく増えた人の答え（stage: model、join だけで戻れる）は、検査範囲の書き方に関わらないので、食い違いは無い。'
+      concerns:
+          - spec/detail/field.md の 48 行目は「設定でバージョンを指定したときは、そのバージョンだけを探す」のままで、一覧を取らずに URL を作る（公式のタグ、次に moyai のタグ v<moyai のバージョン>）という今回の変更を書いていない。戦術設計で迷わないよう、理由の記録も合わせるとよい（止める理由にはしない）。
+          - バージョンを指定したときに、公式のタグにも moyai のタグにも RPM が無い場合の振る舞い（理由を出して停止する、どちらから入れたかを出す）を、field.yaml の 75 行目の項目は明示していない。77 行目の「どちらにも無ければ停止」は指定しないときの文なので、戦術設計で、指定したときも同じにすると決めておくこと。
+          - 指定したバージョンが、この moyai のタグ v<moyai のバージョン> に置いた RPM のバージョンと違うと、moyai 側では見つからない。案内の文でそのことが分かるようにするとよい。
+    - panelist: neutral-1
+      stance: neutral
+      vote: approve
+      reason: 'ストーリーの問い（stage: feature「mergerfs は公式の Releases から入れ、無いときだけ moyai の Releases。どちらから入れたかを出す（kuramori と同じ）」）と、人の答え（stage: story「mergerfs は GitHub 配布の RPM を自動で入れる」）に照らしました。バージョンを指定しないときは一覧から選び、指定したときは一覧を取らずに URL を作って取得します。これで、API の上限に当たったときの「バージョンを指定せよ」という案内が実際に上限を避けられる形になり、食い違いが解けています。新しく増えた人の答え（stage: model、join だけで戻れる）は検査範囲に関わらず、この成果物と食い違っていません。'
+      concerns:
+          - spec/detail/field.md の 48 行目「設定でバージョンを指定したときは、そのバージョンだけを探す」は、一覧を取らずに URL を作る、という field.yaml の新しい項目の書き方に合わせておくと、後の工程が誤読しません。
+          - バージョンを指定して公式に RPM が無いとき、moyai のタグ v<この moyai のバージョン> に、指定したバージョンの RPM があるとは限りません。どちらにも無ければ理由を出して停止する、という扱いをバージョン指定のときにも当てはめることを、戦術設計で明記してください。
+          - sdh check は SIGNOFF-STALE（承認や審査の記録が、その後の変更で古くなったという警告）を 3 件出しています。model・field・strategy です。field はこの合議で審査し直し、model と strategy も戦術設計の前に確認し直す必要があります。
+    - panelist: skeptic-1
+      stance: skeptic
+      vote: approve
+      reason: 'ストーリーの人の答え「mergerfs は kuramori と同じく公式の Releases から入れ、無いときだけ moyai の Releases から入れる」と、「バージョンを設定で指定できる」に照らしました。spec/field.yaml の 74〜78 行目は、指定が無ければ一覧から選び、指定があれば一覧を取らずに公式のタグ、次に moyai のタグの URL を作るように分かれています。回数の上限の案内（バージョンを指定すれば一覧を取らない）とも、もう食い違いません。増えた人の答え（stage: model、uninstall した PC を join だけで戻す）は検査範囲に関わらず、field.yaml との食い違いもありません。'
+      concerns:
+          - spec/detail/field.md の 48 行目「設定でバージョンを指定したときは、そのバージョンだけを探す」は、一覧を取らずに URL を作るという新しい取り方に合わせて直されていません。食い違いではありませんが、戦術設計で読み違えないよう、field.yaml の 75 行目と同じ書き方にそろえるのが望ましいです。
+          - 指定したバージョンの取得で、公式の URL が 404（そのバージョンの、この Fedora 向けの RPM が無い）のときだけ moyai のタグを試すのか、通信の失敗でも試すのかが書かれていません。どちらにも無いときに理由を出して止まることも、指定ありの場合については書かれていません。機能仕様の工程で決めれば足ります。
+          - spec/detail/field.md の「まだ決まっていないこと」に「RPM をどこに置くか」が残っていますが、ストーリーの feature の段の答え（kuramori と同じ GitHub Releases）で既に決まっています。古い記述なので、消すか、答え済みと書くのがよいです。
+    - panelist: skeptic-2
+      stance: skeptic
+      vote: approve
+      reason: '見る順は仕様からストーリーへ。field.yaml の mergerfs の配布物の項目は、バージョンの指定が無ければ一覧から選び、公式に無いときだけ moyai から入れる（kuramori と同じ。stage: feature の人の答え）。指定があれば一覧を取らずに URL を作る、と分けて書いてあり、API の回数の上限の案内（バージョンを指定すれば一覧を取らない）とも食い違わなくなった。ストーリーに増えた答え（stage: model、uninstall した PC が join だけで仲間に戻る）は、外部とのやり取りや検査の対象を変えないので、検査範囲には影響しない。'
+      concerns:
+          - バージョンを指定したとき、公式のタグにも moyai のタグにも RPM が無ければ理由を出して止まること、どちらから入れたかを出力に出すことは、指定が無いときの項目（moyai の一覧の行）にしか書かれていない。指定したときも同じにすることを、戦術設計か機能仕様で明記してほしい。
+          - バージョンを指定したときにも最低のバージョン（2.41.0。拡張属性での置き換えに要る）を当てるかが、field.yaml にも spec/detail/field.md の 48・50 行目にも書かれていない。2.41.0 より古いバージョンを指定すると ENV-0008 と ENV-0012 が成り立たないので、次の工程で決めてほしい。
+          - spec/detail/field.md の 48 行目「設定でバージョンを指定したときは、そのバージョンだけを探す」は、「一覧を取らずに、公式、次に moyai のタグの URL を作る」に合わせると誤読が無い（食い違いではない）。

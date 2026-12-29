@@ -1,0 +1,19 @@
+format: sdh/resolutions@1
+bundle: field
+entries:
+    - key: F1:field-scope
+      rule: F1
+      title: 検査の対象に含めたフォルダー `tests/**` は、どのコンテキストにも割り当てていないので、未観測になります。
+      how: accepted
+      note: tests/** は受入基準の ID をテストから読むために検査範囲に入れたもので、層の境界を持つコードではないので、どのコンテキストにも割り当てず未観測のまま進めてよいです。
+      by: ai-panel
+      at: "2026-12-29T08:18:28Z"
+      via: panel
+    - key: F6:field-out
+      rule: F6
+      title: 次の 6 件は、sdh コマンドが検査しません。検査しないまま進めてよいですか。
+      how: accepted
+      note: 6 件それぞれに sdh 以外で確かめる方法が書いてあるので、sdh で検査しないまま進めてよいです（外部ソフトは環境契約と実機、複数 PC と RPM は手作業の確認、利用者の前提は README、見た目は ui-reviewer）。
+      by: ai-panel
+      at: "2026-12-29T08:18:28Z"
+      via: panel

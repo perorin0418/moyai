@@ -1,0 +1,13 @@
+format: sdh/flow@1
+id: FLOW-0005-MEMBER-LIST
+title: 確定した設定から、状態を集める相手まで
+carries: PoolConfig
+steps:
+  - context: membership
+  - context: monitoring
+    via: REL-0005-MEMBER-LIST
+end_to_end:
+  - id: E2E-0008-STATUS-TARGET
+    statement: "monitoring が状態を集める相手は、この PC の確定した設定の参加する PC（参加待ちを含み、自分を除く）と 1 対 1 で一致する。削除された PC には問い合わせない。ディスクの組（FLOW-0002-BRANCH-SET）の他の PC は、同じ確定した設定のストレージを提供する PC（自分を除く）と一致する"
+    tolerance: 0
+    rationale: "AI が決めた：状態の一覧に削除した PC が残る、使うだけの PC が出ない、などが起きると、ストーリー STORY-0001-RUST の「Web 画面で各 PC の状態を見られる」を満たせない。切り離しの対象（ディスクの組）と状態の一覧（設定）は出どころが違うので、同じ確定した設定から作られることを約束にする"

@@ -1,0 +1,75 @@
+format: sdh/glossary@1
+terms:
+  - term: 共有ストレージ
+    meanings:
+      - { context: provisioning, definition: 全 PC で同じパス（既定は /mnt/pool）に見える 1 つのディレクトリ。各 PC のディスクを mergerfs で束ねたもの }
+  - term: 設定
+    code_name: PoolConfig
+    meanings:
+      - { context: membership, definition: 参加する PC（参加待ちを含む）・LAN の範囲・共有に提供するディレクトリ・マウント先・空きの下限・mergerfs のバージョン・形式番号・変更の番号をまとめたもの。確定した設定は、参加済みの全 PC で同じ内容を持つ。パスも全 PC で同じ }
+  - term: 参加する PC
+    code_name: Member
+    meanings:
+      - { context: membership, definition: "設定に IPv4 アドレスで書いた PC。ストレージを提供する PC か、使うだけの PC のどちらかで、参加済みか参加待ちのどちらか" }
+  - term: 参加待ち
+    meanings:
+      - { context: membership, definition: Web 画面で追加したが、まだその PC で moyai join をしていない状態。全 PC が起動しているかの確認と、設定の配布の対象にしない（その PC を参加済みにする変更だけは対象にする）。join が済むと参加済みになる }
+  - term: 参加済み
+    meanings:
+      - { context: membership, definition: 設定に書かれていて、moyai install（最初の 1 台）か moyai join を済ませた状態。設定を変えるときは、参加済みの全 PC が起動している必要がある }
+  - term: 始めた PC
+    meanings:
+      - { context: membership, definition: 設定の変更を受けて、予約・配布・確定を進める PC。Web 画面を開いた PC か、moyai apply を実行した PC }
+  - term: 予約
+    meanings:
+      - { context: membership, definition: 設定を変える前に、始めた PC が参加済みの全 PC から取る、その変更だけを受け付けるという約束。1 台の PC は同時に 1 つしか持てず、始めた PC からの連絡が 60 秒無ければ切れる }
+  - term: 同期
+    meanings:
+      - { context: membership, definition: 確定した変更の番号がほかより小さい PC が、最大の番号を持つ PC から確定した設定を取得して適用すること。予約を取らない }
+  - term: 役割
+    code_name: Role
+    meanings:
+      - { context: membership, definition: "この PC が、ストレージを提供する PC（自分のディスクを共有ストレージに加える）か、使うだけの PC（ディスクを提供せず、共有ストレージを使うだけ）か、参加していない（設定に無い、または設定から削除された）か。参加待ちの PC は、参加済みにする変更が確定するまで、この PC では「参加していない」として扱い、何も置かない" }
+  - term: LAN の範囲
+    code_name: LanRange
+    meanings:
+      - { context: membership, definition: ファイアウォールで NFS と moyai のポート（8740）への接続を許可する IPv4 の範囲（CIDR） }
+  - term: 空きの下限
+    code_name: MinFree
+    meanings:
+      - { context: membership, definition: 空きがこれ未満のディスクには、新しいファイルを置かない。「20G」のように書き、1024 進で数える。mergerfs の minfreespace に渡す }
+  - term: 形式番号
+    code_name: FormatNumber
+    meanings:
+      - { context: membership, definition: 設定ファイルと PC の間の通信の形を表す整数。moyai のバージョンとは別で、形を変えたときだけ上げる。違う PC があれば設定を変えられない }
+  - term: 変更の番号
+    code_name: ConfigRevision
+    meanings:
+      - { context: membership, definition: 設定を変えるたびに 1 つ上げる整数。ロールバックも 1 つの変更として番号を上げるので、同じ番号が違う内容を指すことは無い。最初の 1 台で手で書いた設定は 1 }
+  - term: 確定した設定
+    meanings:
+      - { context: membership, definition: 全 PC への適用が成功し、確定を受け取った設定。各 PC は、確定した設定と、適用したがまだ確定していない設定を区別して持つ }
+  - term: 設定の状態
+    code_name: ConfigSyncState
+    meanings:
+      - { context: membership, definition: "確定した変更の番号と、PC ごとの、設定が一致しているか（一致している・食い違っている・参加待ち）、直前の変更の結果（成功・拒んだ理由・ロールバックした PC・自動で一致させた PC）" }
+  - term: ディスク（ブランチ）
+    code_name: BranchMount
+    meanings:
+      - { context: provisioning, definition: 共有ストレージに束ねる 1 つのディスク。自分のディスク（共有に提供するディレクトリの下の pool-data）か、他の PC のディスクを NFS でマウントしたもの }
+  - term: ディスクの組
+    code_name: BranchSet
+    meanings:
+      - { context: provisioning, definition: この PC に置いたディスクの一覧。自分のディスクの場所と、他の PC のディスクごとの IP・マウント先・mount ユニットの名前 }
+      - { context: monitoring, definition: 監視する他の PC のディスクと、容量を調べる自分のディスクの場所 }
+  - term: 切り離し
+    meanings:
+      - { context: monitoring, definition: 応答しない PC のディスクのマウントを解除し、共有ストレージがそのディスクを飛ばして動くようにすること。データは削除しない }
+  - term: 再マウント
+    meanings:
+      - { context: monitoring, definition: 切り離した PC が応答するようになったときに、そのディスクをもう一度マウントすること }
+  - term: PC の状態
+    code_name: NodeStatus
+    meanings:
+      - { context: monitoring, definition: "PC ごとの、接続の状態、ディスクの容量と空き、取得した時刻（問い合わせを始めた時刻を、問い合わせた PC の時計で表したもの）。ストレージを提供する他の PC の接続の状態は、接続（マウントしていて NFS のポートに接続できる）・切り離し中（NFS のポートに接続できず、切り離した）・未接続（NFS のポートに接続できるが、まだマウントしていない）。使うだけの PC と参加待ちの PC は、応答あり・応答なし（moyai のポート 8740 に応答するか）と、参加待ちかどうか" }
+      - { context: console, definition: Web 画面と moyai status に 1 行ずつ出す、PC ごとの状態 }
