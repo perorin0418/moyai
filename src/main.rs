@@ -1,6 +1,6 @@
 //! 端末のコマンドの振り分け
 use moyai::app::App;
-use moyai::foundation::infrastructure::platform::{Console, Output, Platform};
+use moyai::foundation::infrastructure::platform::{catch_termination, Console, Output, Platform};
 use moyai::membership::infrastructure::daemon_socket::UnixDaemonLink;
 use std::sync::Arc;
 
@@ -9,7 +9,7 @@ fn main() {
     let out = Arc::new(Console);
     let needs_root = matches!(
         args.first().map(String::as_str),
-        Some("install" | "join" | "apply" | "uninstall" | "daemon")
+        Some("install" | "join" | "apply" | "uninstall" | "move" | "daemon")
     );
     if needs_root && !nix::unistd::geteuid().is_root() {
         out.error("root で実行してください（sudo moyai …）");
@@ -25,6 +25,9 @@ fn main() {
             std::process::exit(1);
         }
         return;
+    }
+    if args.first().map(String::as_str) == Some("move") {
+        catch_termination();
     }
     std::process::exit(app.command(&args, &link));
 }

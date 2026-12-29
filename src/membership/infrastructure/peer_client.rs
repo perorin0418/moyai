@@ -13,6 +13,8 @@ pub const CONTROL_TIMEOUT: Duration = Duration::from_secs(5);
 pub const FETCH_TIMEOUT: Duration = Duration::from_secs(10);
 pub const DISTRIBUTE_TIMEOUT: Duration = Duration::from_secs(120);
 pub const JOIN_TIMEOUT: Duration = Duration::from_secs(300);
+/// 使用中の確認は、プロジェクトの全ファイルを調べるので長くかかる
+pub const IN_USE_TIMEOUT: Duration = Duration::from_secs(600);
 
 pub struct HttpPeerClient {
     pub transport: Arc<dyn Transport>,
@@ -59,4 +61,5 @@ impl PeerClient for HttpPeerClient {
     peer!(config, "/peer/config", ConfigQuery, ConfigReply, FETCH_TIMEOUT);
     peer!(join, "/peer/join", JoinRequest, JoinReply, JOIN_TIMEOUT);
     peer!(removed, "/peer/removed", Removed, Ack, FETCH_TIMEOUT);
+    peer!(in_use, "/peer/in-use", InUseQuery, InUseReply, IN_USE_TIMEOUT);
 }

@@ -3,6 +3,7 @@ mod change;
 mod commands;
 mod join;
 mod maintenance;
+mod move_reservation;
 mod participant;
 pub mod ports;
 pub mod protocol;
@@ -10,10 +11,11 @@ pub mod protocol;
 pub use change::{ChangeOutcome, Problem};
 pub use commands::{CommandError, InstallOptions};
 pub use join::JoinReport;
+pub use move_reservation::MoveLease;
 
 use crate::foundation::infrastructure::platform::{Clock, Host, Output};
 use crate::membership::domain::{ConfigSyncState, FormatNumber, MemberState, NodeConfig, PoolConfig, PoolId, FORMAT_NUMBER};
-use ports::{ApplyPort, DiskReport, PeerClient, StateRepository};
+use ports::{ApplyPort, DiskReport, InUsePort, PeerClient, StateRepository};
 use std::net::Ipv4Addr;
 use std::sync::Arc;
 
@@ -24,6 +26,7 @@ pub struct Membership {
     pub apply: Arc<dyn ApplyPort>,
     pub peers: Arc<dyn PeerClient>,
     pub disks: Arc<dyn DiskReport>,
+    pub in_use: Arc<dyn InUsePort>,
     pub out: Arc<dyn Output>,
     /// この PC の形式番号（テストで変えられる）
     pub format: FormatNumber,

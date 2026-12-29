@@ -382,7 +382,12 @@ fn apply_two_with_10g() -> (World, Node) {
 
 #[test]
 fn ac_0001_24_pool_mount_unit() {
-    let (_w, a) = apply_two_with_10g();
+    // 自分の IP のほうが大きくても、自分のディスクが先頭になる
+    let w = World::new();
+    let a = w.node(C);
+    let c = config(1, &[(B, true, true), (C, true, true)]);
+    a.set_member(&c);
+    a.apply(&c).unwrap();
     let pool = a.unit(POOL_UNIT).unwrap();
     let branch = a.unit(B_UNIT).unwrap();
     println!("実際: 共有ストレージのユニット={pool:?}");
@@ -390,7 +395,7 @@ fn ac_0001_24_pool_mount_unit() {
     for line in [
         "Type=mergerfs",
         "What=/srv/pool/pool-data:/mnt/branches/192.168.1.11/pool-data",
-        "Options=allow_other,category.create=epmfs,minfreespace=10G,moveonenospc=true,inodecalc=path-hash,fsname=pool",
+        "Options=allow_other,category.create=epff,minfreespace=10G,passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool",
         "Wants=network-online.target mnt-branches-192.168.1.11.mount",
         "After=network-online.target remote-fs-pre.target mnt-branches-192.168.1.11.mount",
         "DefaultDependencies=no",
@@ -404,6 +409,22 @@ fn ac_0001_24_pool_mount_unit() {
         assert!(branch.lines().any(|l| l == line), "{line}");
     }
     assert!(a.fs.real("/srv/pool/pool-data").is_dir());
+}
+
+#[test]
+fn ac_0001_32_client_options() {
+    let w = World::new();
+    let a = w.node(C);
+    let c = config(1, &[(B, true, true), (C, false, true)]);
+    a.set_member(&c);
+    a.apply(&c).unwrap();
+    let pool = a.unit(POOL_UNIT).unwrap();
+    let options = pool.lines().find_map(|l| l.strip_prefix("Options=")).unwrap().to_string();
+    println!("実際: Options={options}");
+    assert_eq!(
+        options,
+        "allow_other,category.create=epmfs,minfreespace=10G,passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool"
+    );
 }
 
 #[test]

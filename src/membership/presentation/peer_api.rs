@@ -38,6 +38,7 @@ pub fn handle(membership: &Membership, req: &Request) -> Response {
         "/peer/config" => reply(req, |from, q| m.handle_config(from, q)),
         "/peer/join" => reply(req, |from, q| m.handle_join(from, q)),
         "/peer/removed" => reply(req, |from, q| m.handle_removed(from, q)),
+        "/peer/in-use" => reply(req, |from, q| m.handle_in_use(from, q)),
         _ => Response::text(404, "not found"),
     }
 }

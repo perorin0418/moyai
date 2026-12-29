@@ -62,6 +62,20 @@ pub trait PeerClient: Send + Sync {
     fn config(&self, from: Option<Ipv4Addr>, to: Ipv4Addr, req: &ConfigQuery) -> Result<ConfigReply, String>;
     fn join(&self, from: Option<Ipv4Addr>, to: Ipv4Addr, req: &JoinRequest) -> Result<JoinReply, String>;
     fn removed(&self, from: Option<Ipv4Addr>, to: Ipv4Addr, req: &Removed) -> Result<Ack, String>;
+    fn in_use(&self, from: Option<Ipv4Addr>, to: Ipv4Addr, req: &InUseQuery) -> Result<InUseReply, String>;
+}
+
+/// POL-0009-IN-USE-PORT：使用中の確認の窓口。provisioning が実装する
+pub trait InUsePort: Send + Sync {
+    /// この PC のプロセスがプロジェクトのファイルを使っていれば true。調べられなければ Err
+    fn check(
+        &self,
+        config: &PoolConfig,
+        self_ip: Ipv4Addr,
+        project: &str,
+        move_id: &str,
+        renamed: bool,
+    ) -> Result<bool, String>;
 }
 
 /// この PC の共有に提供するディスクの容量と空き（monitoring が実装する）

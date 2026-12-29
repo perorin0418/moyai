@@ -222,7 +222,7 @@ impl Membership {
             if let Some(j) = &mut n.join {
                 j.enabled_service |= enabled;
                 if j.reservation.as_ref().is_none_or(|r| r.expired(now)) {
-                    j.reservation = Some(Reservation { id: String::new(), from: j.peer, touched_ms: 0 });
+                    j.reservation = Some(Reservation { id: String::new(), from: j.peer, touched_ms: 0, moving: false });
                 }
             }
         });

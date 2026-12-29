@@ -148,6 +148,7 @@ impl Membership {
             format: self.format,
             revision: current.revision,
             reservation_id: id.clone(),
+            moving: false,
         };
         let targets = change.targets.clone();
         let replies = parallel(&targets, |ip| self.reserve(self_ip, ip, &reserve));
@@ -274,6 +275,10 @@ fn reservation_problem(replies: &[(Ipv4Addr, Result<Ack, String>)]) -> Problem {
                 Some(Refusal::RevisionMismatch) => (
                     format!("{ip} の確定した変更の番号が違います"),
                     "自動で一致するのを待ってから、画面を開き直して、もう一度実行してください".into(),
+                ),
+                Some(Refusal::Moving) => (
+                    format!("{ip}：プロジェクトの移動中です"),
+                    "移動が終わってから、もう一度実行してください".into(),
                 ),
                 Some(Refusal::Busy) => (
                     format!("{ip} はほかの変更の途中です"),

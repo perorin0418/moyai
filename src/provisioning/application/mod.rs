@@ -1,8 +1,14 @@
 //! provisioning の application 層：設定をこの PC に適用し、取り除く
 mod apply;
 mod firewall;
+mod in_use;
+mod move_project;
+mod project_tree;
 mod mergerfs;
 mod remove;
+
+pub use in_use::InUseChecker;
+pub use move_project::{ProjectMover, StepHook};
 
 use crate::foundation::infrastructure::command::{CommandOutput, COMMAND_TIMEOUT};
 use crate::foundation::infrastructure::platform::Platform;

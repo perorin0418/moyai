@@ -52,7 +52,7 @@ fn ac_0008_02_while_member() {
 #[test]
 fn ac_0008_03_in_change() {
     let (w, a) = applied();
-    a.update(|n| n.reservation = Some(Reservation { id: "r".into(), from: ip(B), touched_ms: w.clock.start_ms }));
+    a.update(|n| n.reservation = Some(Reservation { id: "r".into(), from: ip(B), touched_ms: w.clock.start_ms, moving: false }));
     let code = a.command(&["uninstall"]);
     println!("実際: コマンド={:?}", a.runner.lines());
     assert_eq!(code, 1);

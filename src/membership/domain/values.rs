@@ -128,6 +128,18 @@ impl MinFree {
         }
         Ok(MinFree(s.to_string()))
     }
+
+    /// バイト数。parse で確認した形なので、読めなければ 0 にはならない
+    pub fn bytes(&self) -> u64 {
+        let digits: String = self.0.chars().take_while(char::is_ascii_digit).collect();
+        let shift = match &self.0[digits.len()..] {
+            "K" => 10u32,
+            "M" => 20,
+            "G" => 30,
+            _ => 40,
+        };
+        digits.parse::<u64>().unwrap_or(0) << shift
+    }
 }
 
 impl std::fmt::Display for MinFree {

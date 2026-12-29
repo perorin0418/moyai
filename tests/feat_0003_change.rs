@@ -73,6 +73,7 @@ fn hold_reservation(s: &Cluster, on: &Node) {
             format: FORMAT_NUMBER,
             revision: ConfigRevision(3),
             reservation_id: "other".into(),
+            moving: false,
         },
     );
     assert!(ack.ok);
@@ -310,7 +311,7 @@ fn ac_0003_17_release() {
     let s = cluster();
     let ack = s.c.app.membership.handle_reserve(
         ip(B),
-        &Reserve { pool_id: PoolId(POOL.into()), format: FORMAT_NUMBER, revision: ConfigRevision(3), reservation_id: "other".into() },
+        &Reserve { pool_id: PoolId(POOL.into()), format: FORMAT_NUMBER, revision: ConfigRevision(3), reservation_id: "other".into(), moving: false },
     );
     assert!(ack.ok);
     let html = s.a.set_min_free_20g();
@@ -320,7 +321,7 @@ fn ac_0003_17_release() {
     assert_eq!(held, (None, None));
     let again = s.b.app.membership.handle_reserve(
         ip(B),
-        &Reserve { pool_id: PoolId(POOL.into()), format: FORMAT_NUMBER, revision: ConfigRevision(3), reservation_id: "next".into() },
+        &Reserve { pool_id: PoolId(POOL.into()), format: FORMAT_NUMBER, revision: ConfigRevision(3), reservation_id: "next".into(), moving: false },
     );
     println!("実際: B が始めた変更の予約={}", again.ok);
     assert!(again.ok);

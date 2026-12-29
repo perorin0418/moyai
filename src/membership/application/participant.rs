@@ -14,7 +14,8 @@ impl Membership {
     /// INV-0001・0003・0004・0007・0016
     pub fn handle_reserve(&self, from: Ipv4Addr, req: &Reserve) -> Ack {
         let now = self.clock.now();
-        let reservation = Reservation { id: req.reservation_id.clone(), from, touched_ms: self.now_ms() };
+        let reservation =
+            Reservation { id: req.reservation_id.clone(), from, touched_ms: self.now_ms(), moving: req.moving };
         let format = self.format;
         self.update(|n| {
             let revision = n.confirmed.as_ref().map(|c| c.revision);
@@ -42,7 +43,9 @@ impl Membership {
                 let _ = n.release_reservation();
             }
             if n.state() != NodeConfigState::Idle {
-                return Some(Ack::refuse(Refusal::Busy, revision));
+                let moving = n.reservation.as_ref().is_some_and(|r| r.moving);
+                let refusal = if moving { Refusal::Moving } else { Refusal::Busy };
+                return Some(Ack::refuse(refusal, revision));
             }
             if revision != Some(req.revision) {
                 return Some(Ack::refuse(Refusal::RevisionMismatch, revision));
@@ -239,6 +242,30 @@ impl Membership {
                 }
             }
         }
+        reply
+    }
+
+    /// POL-0009-IN-USE-PORT
+    pub fn handle_in_use(&self, from: Ipv4Addr, req: &InUseQuery) -> InUseReply {
+        let node = self.load();
+        let mut reply = InUseReply {
+            revision: node.confirmed.as_ref().map(|c| c.revision),
+            ..Default::default()
+        };
+        reply.refusal = gate(&node, from, req.format, self.format, &req.pool_id, false);
+        let (None, Some(config), Some(self_ip)) = (reply.refusal, &node.confirmed, node.self_ip) else {
+            return reply;
+        };
+        reply.ok = true;
+        match self.in_use.check(config, self_ip, &req.project, &req.move_id, req.renamed) {
+            Ok(used) => reply.in_use = used,
+            Err(e) => reply.error = Some(e),
+        }
+        // 調べるのに時間がかかるので、予約は調べた後の状態を返す
+        let now = self.clock.now();
+        reply.reserved = self.load().reservation.as_ref().is_some_and(|r| {
+            r.id == req.reservation_id && r.from == from && !r.expired(now)
+        });
         reply
     }
 

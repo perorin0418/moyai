@@ -175,6 +175,14 @@ impl FakeRunner {
             ("uname", _) => ok(&format!("{}\n", self.state.lock().unwrap().arch)),
             ("getenforce", _) => ok(&format!("{}\n", self.state.lock().unwrap().selinux)),
             ("getsebool", _) => ok("nfs_export_all_rw --> off\n"),
+            ("cp", _) => {
+                let out = std::process::Command::new("cp").args(args).output().unwrap();
+                CommandOutput {
+                    code: out.status.code().unwrap_or(-1),
+                    stdout: String::new(),
+                    stderr: String::from_utf8_lossy(&out.stderr).into_owned(),
+                }
+            }
             ("firewall-cmd", ["--permanent", rule]) => {
                 let mut s = self.state.lock().unwrap();
                 if let Some(r) = rule.strip_prefix("--query-rich-rule=") {

@@ -16,6 +16,9 @@ pub struct Reservation {
     pub from: Ipv4Addr,
     /// 最後に連絡を受けた時刻（UNIX 時刻のミリ秒）
     pub touched_ms: u64,
+    /// プロジェクトの移動の予約（POL-0010-MOVE-RESERVATION）
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub moving: bool,
 }
 
 impl Reservation {

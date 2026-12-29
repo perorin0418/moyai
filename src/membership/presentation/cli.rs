@@ -8,6 +8,7 @@ pub const USAGE: &str = "使い方：
   sudo moyai install [--config <パス>] [--self <IP>] [--fresh]   最初の 1 台で共有ストレージを始める
   sudo moyai join <参加中の PC の IP> [--self <IP>]              この PC を参加させる
   sudo moyai apply [--config <パス>]                             書き換えた設定ファイルを全 PC に配る
+  sudo moyai move <プロジェクト> <移し先の PC の IP>             プロジェクトの実体を別の PC へ移す
   moyai status                                                   各 PC と設定の状態を表示する
   sudo moyai uninstall                                           moyai が置いたものを取り除く";
 

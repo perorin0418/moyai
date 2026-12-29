@@ -263,6 +263,7 @@ fn ac_0002_10_joining_reply() {
             format: FORMAT_NUMBER,
             revision: ConfigRevision(3),
             reservation_id: "x".into(),
+            moving: false,
         },
     );
     println!("実際: 同期={:?}、予約={:?}", status.refusal.map(Refusal::label), reserve.refusal.map(Refusal::label));
@@ -307,7 +308,7 @@ fn ac_0002_12_rejoin_without_revision_replies() {
 }
 
 fn reservation(w: &World) -> Reservation {
-    Reservation { id: "r".into(), from: ip(A), touched_ms: w.clock.start_ms }
+    Reservation { id: "r".into(), from: ip(A), touched_ms: w.clock.start_ms, moving: false }
 }
 
 #[test]

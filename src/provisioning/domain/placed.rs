@@ -81,7 +81,7 @@ pub struct BranchSet {
 }
 
 impl BranchSet {
-    /// mergerfs のブランチの指定。自分のディスクは NFS を通さない（INV-0102）
+    /// mergerfs のブランチの指定。自分のディスクは NFS を通さず（INV-0102）、先頭にする（INV-0108）
     pub fn branches(&self) -> String {
         self.local_branch
             .iter()
@@ -107,8 +107,10 @@ impl PoolUnit {
 
     pub fn content(&self) -> String {
         let units: String = self.branches.remotes.iter().map(|b| format!(" {}", b.unit)).collect();
+        // INV-0107-POOL-OPTIONS：使うだけの PC は、epff だと新規作成が先頭の PC に集中するので epmfs にする
+        let create = if self.branches.local_branch.is_some() { "epff" } else { "epmfs" };
         format!(
-            "{MARKER}\n[Unit]\nDescription=moyai pool\nDefaultDependencies=no\nWants=network-online.target{units}\nAfter=network-online.target remote-fs-pre.target{units}\nBefore=remote-fs.target umount.target\nConflicts=umount.target\n\n[Mount]\nWhat={what}\nWhere={pool}\nType=mergerfs\nOptions=allow_other,category.create=epmfs,minfreespace={min},moveonenospc=true,inodecalc=path-hash,fsname=pool\n\n[Install]\nWantedBy=remote-fs.target\n",
+            "{MARKER}\n[Unit]\nDescription=moyai pool\nDefaultDependencies=no\nWants=network-online.target{units}\nAfter=network-online.target remote-fs-pre.target{units}\nBefore=remote-fs.target umount.target\nConflicts=umount.target\n\n[Mount]\nWhat={what}\nWhere={pool}\nType=mergerfs\nOptions=allow_other,category.create={create},minfreespace={min},passthrough.io=rw,cache.files=auto-full,cache.attr=10,cache.entry=10,inodecalc=path-hash,fsname=pool\n\n[Install]\nWantedBy=remote-fs.target\n",
             what = self.branches.branches(),
             pool = self.pool_dir,
             min = self.min_free,

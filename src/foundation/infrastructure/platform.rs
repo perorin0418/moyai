@@ -103,6 +103,26 @@ impl Platform {
     }
 }
 
+static TERMINATION: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+extern "C" fn on_termination(_: nix::libc::c_int) {
+    TERMINATION.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Ctrl-C・kill・端末の切断で終了せず、termination_requested で分かるようにする
+pub fn catch_termination() {
+    use nix::sys::signal::{sigaction, SaFlags, SigAction, SigHandler, SigSet, Signal};
+    let action = SigAction::new(SigHandler::Handler(on_termination), SaFlags::SA_RESTART, SigSet::empty());
+    for signal in [Signal::SIGINT, Signal::SIGTERM, Signal::SIGHUP] {
+        // SAFETY: ハンドラは atomic の書き込みだけを行う
+        let _ = unsafe { sigaction(signal, &action) };
+    }
+}
+
+pub fn termination_requested() -> bool {
+    TERMINATION.load(std::sync::atomic::Ordering::SeqCst)
+}
+
 /// 利用者に見せる出力先（標準出力と標準エラー）
 pub trait Output: Send + Sync {
     fn info(&self, line: &str);

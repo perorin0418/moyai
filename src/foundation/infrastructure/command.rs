@@ -40,6 +40,17 @@ impl std::fmt::Display for CommandError {
 
 pub trait CommandRunner: Send + Sync {
     fn run(&self, program: &str, args: &[&str], timeout: Duration) -> Result<CommandOutput, CommandError>;
+
+    /// `cancel` が true になったら、コマンドを停止して終了を待つ
+    fn run_cancellable(
+        &self,
+        program: &str,
+        args: &[&str],
+        timeout: Duration,
+        _cancel: &dyn Fn() -> bool,
+    ) -> Result<CommandOutput, CommandError> {
+        self.run(program, args, timeout)
+    }
 }
 
 /// 本物のプロセスを起動する実装
@@ -47,6 +58,16 @@ pub struct ProcessRunner;
 
 impl CommandRunner for ProcessRunner {
     fn run(&self, program: &str, args: &[&str], timeout: Duration) -> Result<CommandOutput, CommandError> {
+        self.run_cancellable(program, args, timeout, &|| false)
+    }
+
+    fn run_cancellable(
+        &self,
+        program: &str,
+        args: &[&str],
+        timeout: Duration,
+        cancel: &dyn Fn() -> bool,
+    ) -> Result<CommandOutput, CommandError> {
         let mut child = Command::new(program)
             .args(args)
             .env("LC_ALL", "C")
@@ -73,6 +94,12 @@ impl CommandRunner for ProcessRunner {
         let deadline = Instant::now() + timeout;
         let group = Pid::from_raw(child.id() as i32);
         let status = loop {
+            if cancel() {
+                let _ = killpg(group, Signal::SIGKILL);
+                // 後始末で削除する場所に書き続けないように、終了を待つ
+                let _ = child.wait();
+                return Err(CommandError::NotStarted(program.to_string()));
+            }
             match child.try_wait() {
                 Ok(Some(status)) => break status,
                 Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(10)),

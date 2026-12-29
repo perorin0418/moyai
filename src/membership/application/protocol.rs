@@ -15,6 +15,8 @@ pub enum Refusal {
     PoolMismatch,
     RevisionMismatch,
     Busy,
+    /// プロジェクトの移動の予約を持っている
+    Moving,
 }
 
 impl Refusal {
@@ -26,6 +28,7 @@ impl Refusal {
             Refusal::PoolMismatch => "共有ストレージが違う",
             Refusal::RevisionMismatch => "確定した変更の番号が違う",
             Refusal::Busy => "ほかの変更の途中",
+            Refusal::Moving => "プロジェクトの移動中です",
         }
     }
 }
@@ -61,6 +64,9 @@ pub struct Reserve {
     /// 始めた PC の確定した変更の番号
     pub revision: ConfigRevision,
     pub reservation_id: String,
+    /// プロジェクトの移動の予約
+    #[serde(default)]
+    pub moving: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -145,4 +151,33 @@ pub struct JoinReply {
 pub struct Removed {
     pub pool_id: PoolId,
     pub config: PoolConfig,
+}
+
+/// 使用中の問い合わせ（POL-0009-IN-USE-PORT）
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InUseQuery {
+    pub pool_id: PoolId,
+    pub format: FormatNumber,
+    pub reservation_id: String,
+    pub project: String,
+    pub move_id: String,
+    /// プロジェクトの名前を変えた後の確認
+    pub renamed: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InUseReply {
+    pub ok: bool,
+    #[serde(default)]
+    pub refusal: Option<Refusal>,
+    #[serde(default)]
+    pub in_use: bool,
+    /// 調べられなかった理由
+    #[serde(default)]
+    pub error: Option<String>,
+    #[serde(default)]
+    pub revision: Option<ConfigRevision>,
+    /// この移動の予約を持っているか
+    #[serde(default)]
+    pub reserved: bool,
 }

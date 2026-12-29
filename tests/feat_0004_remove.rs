@@ -95,7 +95,7 @@ fn ac_0004_05_refuse_removed() {
     );
     let reserve = a.app.membership.handle_reserve(
         ip(C),
-        &Reserve { pool_id: PoolId(POOL.into()), format: FORMAT_NUMBER, revision: ConfigRevision(4), reservation_id: "r".into() },
+        &Reserve { pool_id: PoolId(POOL.into()), format: FORMAT_NUMBER, revision: ConfigRevision(4), reservation_id: "r".into(), moving: false },
     );
     println!("実際: 状態の問い合わせ={status:?}、予約={reserve:?}");
     for (ok, refusal, revision) in [

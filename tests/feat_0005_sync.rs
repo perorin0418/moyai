@@ -60,7 +60,7 @@ fn ac_0005_02_retry() {
 fn ac_0005_03_reserved_no_sync() {
     let (w, _a, _b, c) = behind_c();
     c.update(|n| {
-        n.reservation = Some(Reservation { id: "r".into(), from: ip(A), touched_ms: w.clock.start_ms + 5_000 })
+        n.reservation = Some(Reservation { id: "r".into(), from: ip(A), touched_ms: w.clock.start_ms + 5_000, moving: false })
     });
     advance(&w, &c);
     println!("実際: 問い合わせ={}、番号={}", w.net.count("/peer/status"), c.revision());
@@ -157,7 +157,7 @@ fn pending_b(a_revision: u64) -> (World, Node, Node) {
     b.set_member(&two(4));
     let started = w.clock.start_ms;
     b.update(|n| {
-        n.reservation = Some(Reservation { id: "r".into(), from: ip(C), touched_ms: started });
+        n.reservation = Some(Reservation { id: "r".into(), from: ip(C), touched_ms: started, moving: false });
         n.pending = Some(new.clone());
     });
     (w, a, b)

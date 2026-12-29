@@ -37,7 +37,7 @@ pub mod app {
     use crate::membership::presentation::{cli, peer_api};
     use crate::monitoring::application::{DiskCapacity, Monitor, StatusCollector};
     use crate::monitoring::infrastructure::HttpStatusSource;
-    use crate::provisioning::application::Provisioner;
+    use crate::provisioning::application::{InUseChecker, ProjectMover, Provisioner};
     use std::net::SocketAddr;
     use std::sync::atomic::AtomicBool;
     use std::sync::Arc;
@@ -51,6 +51,7 @@ pub mod app {
         pub provisioner: Arc<Provisioner>,
         pub monitor: Arc<Monitor>,
         pub board: StatusBoard,
+        pub mover: Arc<ProjectMover>,
         pub out: Arc<dyn Output>,
     }
 
@@ -69,6 +70,7 @@ pub mod app {
                 apply: provisioner.clone(),
                 peers: Arc::new(HttpPeerClient { transport: platform.transport.clone() }),
                 disks: Arc::new(DiskCapacity { platform: platform.clone() }),
+                in_use: Arc::new(InUseChecker::new(platform.clone())),
                 out: out.clone(),
                 format,
             });
@@ -80,7 +82,8 @@ pub mod app {
                     source: Box::new(HttpStatusSource { transport: platform.transport.clone(), format }),
                 },
             };
-            App { platform, membership, provisioner, monitor, board, out }
+            let mover = Arc::new(ProjectMover::new(platform.clone(), membership.clone(), out.clone()));
+            App { platform, membership, provisioner, monitor, board, mover, out }
         }
 
         /// 8740 番で受けたリクエスト
@@ -103,6 +106,7 @@ pub mod app {
                 "install" | "join" | "apply" | "uninstall" => {
                     cli::run(&self.membership, link, command, rest, self.out.as_ref())
                 }
+                "move" => self.mover.command(rest),
                 "help" | "--help" | "-h" => {
                     self.out.info(cli::USAGE);
                     0
@@ -127,6 +131,9 @@ pub mod app {
             let monitor = self.monitor.clone();
             std::thread::spawn(move || monitor.run(&AtomicBool::new(false)));
             self.membership.startup();
+            // 中断した移動の後始末は長くかかることがあるので、定期の処理と別に行う
+            let mover = self.mover.clone();
+            std::thread::spawn(move || mover.recover_interrupted());
             loop {
                 self.platform.clock.sleep(Duration::from_secs(5));
                 self.membership.tick();
