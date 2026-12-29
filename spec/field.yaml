@@ -68,13 +68,14 @@ external_contracts:
     kind: Web API とダウンロード
     provider: GitHub・trapexit/mergerfs と perorin0418/moyai
     contexts: [provisioning]
-    check: 最新リリースの取得と、Fedora 向け RPM の有無を調べる結合テスト（ネットワークに接続できる環境だけ）
+    check: 公式と moyai のリリースの一覧の取得と、Fedora 向け RPM の選択を調べる結合テスト（ネットワークに接続できる環境だけ）
     document: "https://github.com/trapexit/mergerfs/releases と https://github.com/perorin0418/moyai/releases"
     items:
-      - { name: "GET https://api.github.com/repos/trapexit/mergerfs/releases?per_page=100", description: 公式のリリースの一覧から、この Fedora とアーキテクチャーに合う RPM を探す。設定でバージョンを指定していればそのバージョン、指定が無ければ、正式リリースのうち最低のバージョン以上でいちばん新しいもの }
+      - { name: "GET https://api.github.com/repos/trapexit/mergerfs/releases?per_page=100", description: 設定で mergerfs のバージョンを指定していないとき、公式のリリースの一覧から、この Fedora とアーキテクチャーに合う正式リリースのうち、最低のバージョン以上でいちばん新しい RPM を探す }
+      - { name: "https://github.com/<trapexit/mergerfs か perorin0418/moyai>/releases/download/<タグ>/<RPM の名前>", description: 設定でバージョンを指定したとき、一覧を取らずに、公式のタグ <バージョン>、次に moyai のタグ v<この moyai のバージョン> の URL を作って取得する }
       - { name: mergerfs-<バージョン>-1.fc<番号>.<アーキテクチャ>.rpm, description: Fedora 向けの RPM をダウンロードして入れる }
-      - { name: "GET https://api.github.com/repos/perorin0418/moyai/releases?per_page=100", description: 公式に合う RPM が無いときだけ、moyai のリリースの一覧から、同じ規則・同じ名前の形で RPM（公式のソースを変えずに作ったもの）を探す。どちらにも無ければ、理由を出して処理を停止する。どちらから入れたかを出力に出す（kuramori と同じ選び方） }
-      - { name: 認証無しの API の回数の上限（1 時間に 60 回）, description: どちらの問い合わせでも、上限に当たったら、設定でバージョンを指定するよう案内して処理を停止する }
+      - { name: "GET https://api.github.com/repos/perorin0418/moyai/releases?per_page=100", description: バージョンを指定していないときで、公式に合う RPM が無いときだけ、moyai のリリースの一覧から、同じ規則・同じ名前の形で RPM（公式のソースを変えずに作ったもの）を探す。どちらにも無ければ、理由を出して処理を停止する。どちらから入れたかを出力に出す（kuramori と同じ選び方） }
+      - { name: 認証無しの API の回数の上限（1 時間に 60 回）, description: どちらの一覧の取得でも、上限に当たったら、設定でバージョンを指定する（一覧を取らない）よう案内して処理を停止する }
   - name: firewalld
     kind: OS のコマンド
     provider: firewalld プロジェクト（Fedora 同梱）

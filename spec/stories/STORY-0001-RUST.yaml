@@ -35,3 +35,4 @@ questions:
   - { stage: feature, q: moyai の RPM はどこに置いて配るか, a: kuramori と同じ GitHub Releases。タグを押すと GitHub Actions が x86_64 と aarch64 の RPM を Releases に置く。入れるのも更新も sudo dnf install <RPM の URL> }
   - { stage: feature, q: Web 画面に期待していること（見た目の水準、容量の書き方、誤りの伝え方、何も無いときの見せ方、確認してから行う操作）, a: kuramori と同じ水準にする。誤りは画面の上に理由と直し方を出し、削除は確認の画面を挟む }
   - { stage: feature, q: PC ごとに利用者の UID がそろっていないことを、Web 画面と moyai status で知らせるか, a: 知らせない。README に全 PC で UID をそろえると書くだけにする }
+  - { stage: model, q: 参加中に uninstall した PC を元の仲間に戻すとき、ほかの PC の Web 画面で削除と追加をしなくても、その PC で sudo moyai join を実行するだけで戻れるようにするか, a: join だけで戻れる。ほかの PC でまだ参加済みのままなら moyai join だけで戻り、既に削除されていれば、参加待ちとして追加してから join するよう案内する }

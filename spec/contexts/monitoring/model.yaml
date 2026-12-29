@@ -17,6 +17,7 @@ value_objects:
       unit: byte
       time_basis: "問い合わせた PC の時計"
       connection: "接続・切り離し中・未接続・応答あり・応答なし"
+      capacity: "容量と空きはバイト数。問い合わせを拒んだ PC と応答なしの PC は「不明」とし、0 として表示しない"
       pool_mount: "この PC の共有ストレージ：マウントしている・していない"
   - name: ConnectionState
 aggregates:
