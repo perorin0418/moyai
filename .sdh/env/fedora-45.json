@@ -12,14 +12,14 @@
           "test": "env_0005_mergerfs_skip",
           "file": "tests/environment.rs",
           "outcome": "pass",
-          "at": "2026-12-29T14:04:03Z",
-          "commit": "3b6f06b6efab87a7050a802080db55b53bdd6fd9"
+          "at": "2026-12-29T18:26:49Z",
+          "commit": "c72555eb3b495fdd2e9d49b39de2479504a33bf2"
         }
       ]
     },
     {
       "id": "ENV-0006-MERGERFS-EPMFS",
-      "statement": "mergerfs の category.create=epmfs は、新しいファイルを、親ディレクトリがあるブランチのうち空きが最も多いブランチに作る",
+      "statement": "mergerfs の category.create=epmfs は、新しいファイルを、親ディレクトリがあるブランチのうち空きが最も多いブランチに作る（使うだけの PC で使う）",
       "version": "",
       "results": [
         {
@@ -27,8 +27,8 @@
           "test": "env_0006_mergerfs_epmfs",
           "file": "tests/environment.rs",
           "outcome": "pass",
-          "at": "2026-12-29T14:04:03Z",
-          "commit": "3b6f06b6efab87a7050a802080db55b53bdd6fd9"
+          "at": "2026-12-29T18:26:49Z",
+          "commit": "c72555eb3b495fdd2e9d49b39de2479504a33bf2"
         }
       ]
     },
@@ -55,8 +55,8 @@
           "test": "env_0008_mergerfs_branches",
           "file": "tests/environment.rs",
           "outcome": "pass",
-          "at": "2026-12-29T14:04:03Z",
-          "commit": "3b6f06b6efab87a7050a802080db55b53bdd6fd9"
+          "at": "2026-12-29T18:26:49Z",
+          "commit": "c72555eb3b495fdd2e9d49b39de2479504a33bf2"
         }
       ]
     },
@@ -70,8 +70,38 @@
           "test": "env_0012_mergerfs_minfree",
           "file": "tests/environment.rs",
           "outcome": "pass",
-          "at": "2026-12-29T14:04:03Z",
-          "commit": "3b6f06b6efab87a7050a802080db55b53bdd6fd9"
+          "at": "2026-12-29T18:26:49Z",
+          "commit": "c72555eb3b495fdd2e9d49b39de2479504a33bf2"
+        }
+      ]
+    },
+    {
+      "id": "ENV-0013-MERGERFS-EPFF",
+      "statement": "mergerfs の category.create=epff は、新しいファイルを、親ディレクトリがあり、空きが minfreespace 以上のブランチのうち、ブランチの指定で先にあるものに作る",
+      "version": "",
+      "results": [
+        {
+          "method": "test",
+          "test": "env_0013_mergerfs_epff",
+          "file": "tests/environment.rs",
+          "outcome": "pass",
+          "at": "2026-12-29T18:26:49Z",
+          "commit": "c72555eb3b495fdd2e9d49b39de2479504a33bf2"
+        }
+      ]
+    },
+    {
+      "id": "ENV-0015-CP-PRESERVES",
+      "statement": "cp -a は、ディレクトリを、所有者・権限・更新日時・シンボリックリンク・ハードリンクを保ってコピーする",
+      "version": "",
+      "results": [
+        {
+          "method": "test",
+          "test": "env_0015_cp_preserves",
+          "file": "tests/environment.rs",
+          "outcome": "pass",
+          "at": "2026-12-29T18:26:49Z",
+          "commit": "c72555eb3b495fdd2e9d49b39de2479504a33bf2"
         }
       ]
     }
