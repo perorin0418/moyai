@@ -1,7 +1,7 @@
 format: sdh/review@1
 bundle: feature
-round: 1
-at: "2026-12-29T12:53:24Z"
+round: 2
+at: "2026-12-29T13:00:21Z"
 tool_version: 0.12.4
 files:
     - path: spec/contexts/console/model.yaml
@@ -9,21 +9,21 @@ files:
     - path: spec/contexts/foundation/model.yaml
       blob: 35d60f0177dcc6353e5df06c89fe96922accc06e
     - path: spec/contexts/membership/model.yaml
-      blob: d6209823e69261ff5497550b86c7dd611aad3ad1
+      blob: 6f4eb2bf72feef707c51158e4f42395c95032ffd
     - path: spec/contexts/monitoring/model.yaml
-      blob: 9aa1b1b2c9e6854a8bfd61f02aeecc3cc77d2304
+      blob: 1f9a3754cacddc216b3a4771fca6e623757fb647
     - path: spec/contexts/provisioning/model.yaml
-      blob: 5c61a8185f640328efe58ed10d62310ee9219c3f
+      blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
     - path: spec/features/FEAT-0001-INSTALL.yaml
-      blob: a90e4b2e6e92b049fdcc7e2662f536a56863f863
+      blob: 342918ff9d10161723790f8966ce78426722d061
     - path: spec/features/FEAT-0002-JOIN.yaml
-      blob: e9c8c75918ebcd1715188de623217b870e0e84ec
+      blob: 4e918435bbd9e9ca6bd6dab29ea04aca8ab3a2d5
     - path: spec/features/FEAT-0003-CHANGE.yaml
-      blob: d2c1fefec1a774f490e5aaaa077faa2ff3ce0978
+      blob: b860e5511ae1b20be7b35731b893722f270b521d
     - path: spec/features/FEAT-0004-REMOVE.yaml
       blob: 1254a31cdb8e28628ef837be3b6600ab150b13a8
     - path: spec/features/FEAT-0005-SYNC.yaml
-      blob: fac4e52c38da32a1278673a9e76593765826bb5a
+      blob: 027444a29d3b0127655d9f542697523cdec2d5d3
     - path: spec/features/FEAT-0006-WATCH.yaml
       blob: 8ce61721cb6bf154fd44db75ce2fa6efbb81e1ac
     - path: spec/features/FEAT-0007-STATUS.yaml
@@ -31,9 +31,9 @@ files:
     - path: spec/features/FEAT-0008-UNINSTALL.yaml
       blob: d5d92db69a5ec25c410e85170ac7979c2ab605ab
     - path: spec/flows/FLOW-0001-CONFIG-APPLY.yaml
-      blob: 4f3a1669f7624c03cf21e9c9d247c91f58048f51
+      blob: 29f5c6b0b7ee978ba48faeae21ca782224696d7a
     - path: spec/flows/FLOW-0002-BRANCH-SET.yaml
-      blob: 94adc500ae6d7a6956e8b2d42a4226d05d01baf2
+      blob: 406194336bd6da6fc9e4492a6f0e8f4e534a256c
     - path: spec/flows/FLOW-0003-NODE-STATUS.yaml
       blob: dea181ab99ee83592f63cab637d965d0a97f4cf3
     - path: spec/flows/FLOW-0004-CONFIG-STATE.yaml
@@ -42,10 +42,15 @@ files:
       blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
 reviews:
     - reviewer: spec-reviewer
-      findings:
-          - summary: join する PC が取得した識別子を使う期間が「確定・ロールバック・予約切れまで」のため、ロールバックや予約切れの後に確定した変更の番号を問い合わせるときに識別子の違いで拒まれ、確定していた設定を見つけられない
-            at: spec/contexts/membership/model.yaml
-            resolution: declined
-            reason: 4 回で収束しないため、直さずに AI の合議の判断に回す。正しい指摘と見る。INV-0016 の期間を「確定するか、置いたものを取り除いて参加待ちに戻るまで（番号の問い合わせを含む）」とする 1 行の直しで、実装ではこのとおりに作る。AC-0002-13 がこの振る舞いを検査する
+      findings: []
     - reviewer: domain-reviewer
       findings: []
+    - reviewer: flow-reviewer
+      findings:
+          - summary: Web 画面のフォームの値が console から membership へ渡る向きの流れが宣言されていない
+            at: spec/strategic/context-map.yaml
+            resolution: declined
+            reason: console は membership の application 層を呼ぶだけ（REL-0004 は conformist）。業務の値として運ぶのではなく依頼として渡すので、流れとしては宣言しない
+          - summary: 流れの端数処理（rounding）が未観測になっている
+            resolution: declined
+            reason: お金を扱わず容量はバイトの整数で丸めない。表示の切り捨ては console の POL-0303-SIZE-DISPLAY に書いた
