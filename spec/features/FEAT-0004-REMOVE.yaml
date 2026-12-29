@@ -1,0 +1,72 @@
+format: sdh/feature@1
+id: FEAT-0004-REMOVE
+title: PC の登録を解除する（Web 画面での削除）
+purpose: 共有ストレージを使う人が、使わなくなった PC や破損した PC を、1 台の Web 画面から登録を解除できるようにするため。setup-pool.sh では pool.conf を全 PC で書き換え、登録を解除する PC で手で後片付けしていた（STORY-0001-RUST）
+stories: [STORY-0001-RUST]
+requirements:
+  - id: REQ-0004-01-CONFIRM
+    ears: 利用者が Web 画面で参加する PC の削除を選んだとき、システムは確認の画面を出し、確認されたときだけ削除の変更を始めなければならない。確認の画面には、ストレージを提供する PC ならその PC のディスクのファイルが共有ストレージから見えなくなることを、応答しない PC ならその PC の中のマウントと設定は取り除けないことと、参加し直すにはその PC で moyai join を実行することを出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：削除は確認の画面を挟む（kuramori と同じ水準）
+    touches:
+      context: console
+      elements: [POL-0304-CONFIRM-REMOVAL, POL-0305-READ-THROUGH-MEMBERSHIP]
+      flows: [FLOW-0004-CONFIG-STATE]
+      contracts: [Web 画面]
+  - id: REQ-0004-02-EXCLUDE
+    ears: 削除の変更では、システムは削除する PC を予約と配布の対象から除き、残る参加済みの全 PC で確定しなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：破損して応答しない PC も削除できるようにする
+    touches:
+      context: membership
+      elements: [ConfigChange, INV-0007-ALL-JOINED-UP]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [PC の間の通信]
+  - id: REQ-0004-03-NOTIFY
+    ears: 削除の変更が確定したとき、削除した PC が応答すれば、システムはその PC に新しい確定した設定を送り、受けた PC は「参加していない」と state.toml に残し、moyai が置いたマウント・公開・ファイアウォールの規則を取り除かなければならない。データと moyai.toml は残さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：削除した PC からは、moyai が置いたものを取り除き、データは残す
+    touches:
+      context: membership
+      elements: [POL-0005-NOTIFY-REMOVED, leave, MemberLeft, INV-0005-LEFT-APPLIES-NOTHING]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [PC の間の通信]
+  - id: REQ-0004-04-MANAGED-ONLY
+    ears: 取り除くとき、システムは目印（managed-by moyai）の付いたものだけを取り除き、データのディレクトリを削除してはならない
+    rationale: AI が決めた（INV-0104-MANAGED-ONLY）：利用者が自分で置いたマウントや公開、ファイルを削除しないため
+    touches:
+      context: provisioning
+      elements: [remove_all, INV-0104-MANAGED-ONLY, POL-0102-APPLY-ORDER]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [systemd, "NFS（nfs-utils とカーネルの NFSv4 クライアント）", firewalld]
+  - id: REQ-0004-05-REFUSE-REMOVED
+    ears: 確定した設定に参加済みとして無い IP から予約・配布・同期・状態の問い合わせを受けたとき、システムは理由（問い合わせた PC が確定した設定で参加済みでない）と自分の確定した変更の番号を返して拒まなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：削除した PC が後で起動しても、ほかの PC は受け付けない
+    touches:
+      context: membership
+      elements: [INV-0004-MEMBER-ONLY]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [PC の間の通信]
+acceptance:
+  - id: AC-0004-01-CONFIRM
+    requirement: REQ-0004-01-CONFIRM
+    given: ストレージを提供する PC C（192.168.1.12）が応答しない
+    when: A の Web 画面で C の削除を選ぶ
+    then: 確認の画面が返り、C のディスクのファイルが見えなくなること、C の中のマウントと設定は取り除けないこと、参加し直すには C で moyai join を実行することが出て、まだ予約は送られていない
+  - id: AC-0004-02-EXCLUDE
+    requirement: REQ-0004-02-EXCLUDE
+    given: A・B（番号 3）が応答し、C は応答しない
+    when: 確認の画面で C の削除を確定する
+    then: A・B の確定した変更の番号は 4 で、設定に C は無く、C には予約も配布も送られない
+  - id: AC-0004-03-NOTIFY
+    requirement: REQ-0004-03-NOTIFY
+    given: C が応答し、C に /srv/pool のデータがある
+    when: A で C の削除が確定する
+    then: C の state.toml は「参加していない」になり、C の managed-by moyai の mount ユニット・公開・ファイアウォールの規則が取り除かれ、/srv/pool のデータと moyai.toml は残る
+  - id: AC-0004-04-MANAGED-ONLY
+    requirement: REQ-0004-04-MANAGED-ONLY
+    given: 利用者が自分で置いた mount ユニット（目印なし）と、moyai が置いた mount ユニットがある
+    when: 取り除く
+    then: moyai が置いた mount ユニットだけが削除され、利用者の mount ユニットとデータのディレクトリは残る
+  - id: AC-0004-05-REFUSE-REMOVED
+    requirement: REQ-0004-05-REFUSE-REMOVED
+    given: A の確定した設定（番号 4）に C が無い
+    when: C から A に状態の問い合わせと予約を送る
+    then: どちらも拒まれ、応答に理由「問い合わせた PC が確定した設定で参加済みでない」と番号 4 がある

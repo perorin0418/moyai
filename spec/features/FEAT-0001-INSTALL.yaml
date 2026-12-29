@@ -1,0 +1,147 @@
+format: sdh/feature@1
+id: FEAT-0001-INSTALL
+title: 最初の 1 台で共有ストレージを始める（moyai install）
+purpose: 複数の Fedora PC で共有ストレージ（/mnt/pool）を組んで使う人が、最初の 1 台で、手で書いた設定ファイルから共有ストレージを始められるようにするため。setup-pool.sh では PC ごとに同じ手順を手で繰り返していた（STORY-0001-RUST）
+stories: [STORY-0001-RUST]
+requirements:
+  - id: REQ-0001-01-FIRST
+    ears: 利用者が最初の 1 台で sudo moyai install を実行したとき、システムは /etc/moyai/moyai.toml を読み、変更の番号 1 の確定した設定として state.toml に残し、役割に合わせて適用し、常駐プロセスを有効にしなければならない
+    rationale: ストーリー STORY-0001-RUST から：1 つの実行ファイルで、最初の 1 台を設定ファイルから始められるようにする
+    touches:
+      context: membership
+      elements: [NodeConfig, PoolConfig, ConfigRevision, INV-0002-REVISION-INCREASES, INV-0012-ROLE-FROM-CONFIG, POL-0006-APPLY-PORT]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド, 設定ファイル, この PC に置くファイル, systemd]
+  - id: REQ-0001-02-APPLY-ORDER
+    ears: 役割が「ストレージを提供する」のとき、システムは mergerfs の用意、ファイアウォールの規則、NFS の公開、他の PC のディスクの mount ユニット、共有ストレージの mount ユニットの順に置かなければならない
+    rationale: AI が決めた（provisioning の POL-0102-APPLY-ORDER）：先に置いたものが後のものの前提になるため
+    touches:
+      context: provisioning
+      elements: [NodeProvision, POL-0102-APPLY-ORDER, INV-0101-ONE-UNIT-PER-BRANCH, INV-0102-OWN-DISK-LOCAL, INV-0103-EXPORT-MEMBERS-ONLY, ExportRule, FirewallRule, BranchMount]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [systemd, "NFS（nfs-utils とカーネルの NFSv4 クライアント）", firewalld, SELinux のコマンド, mergerfs, ENV-0001-MOUNTD, ENV-0002-NFS-ADDR, ENV-0003-NFS-SOFT, ENV-0010-BOOT-ORDER, ENV-0011-HOST-MOUNTNS]
+  - id: REQ-0001-03-MERGERFS
+    ears: mergerfs の RPM が入っていないか、設定で指定したバージョンと違うか、指定が無くて 2.41.0 より古いとき、システムは公式の GitHub Releases の、この Fedora とアーキテクチャーに合う RPM を入れ、公式に無いときだけ moyai の Releases の RPM を入れ、どちらから入れたかを出力しなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：mergerfs は kuramori と同じく、公式の Releases から入れ、公式にこの Fedora 向けの RPM が無いときだけ moyai の Releases の RPM を入れ、どちらから入れるかを出す
+    touches:
+      context: provisioning
+      elements: [MergerfsVersion, POL-0101-MERGERFS-INSTALL]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: ["mergerfs の配布物（GitHub Releases）", dnf と rpm]
+  - id: REQ-0001-04-MERGERFS-NONE
+    ears: 公式にも moyai の Releases にも合う RPM が無いか、GitHub の API の回数の上限に当たったとき、システムは理由（上限なら、設定で mergerfs のバージョンを指定する案内）を出し、終了コード 1 で終わり、state.toml に確定した設定を残してはならない
+    rationale: AI が決めた：入れられないまま共有ストレージを組みかけた状態を残さず、利用者が直し方を知れるようにするため
+    touches:
+      context: provisioning
+      elements: [POL-0101-MERGERFS-INSTALL]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: ["mergerfs の配布物（GitHub Releases）"]
+  - id: REQ-0001-05-VALIDATE
+    ears: moyai.toml の内容が規約に合わないとき（IPv4 でない IP、LAN の範囲の外の IP、2.41.0 より古いか x.y.z の形でない mergerfs のバージョン、空きの下限の書き方の誤り、この PC の IP が設定に無い）、システムは何も置かずに理由を出し、終了コード 1 で終わらなければならない
+    rationale: AI が決めた（INV-0011-MEMBERS-IN-LAN・INV-0015-MERGERFS-VERSION-CHECKED）：誤った設定を置いてから失敗すると、取り除く手間が増えるため
+    touches:
+      context: membership
+      elements: [PoolConfig, LanRange, MinFree, INV-0011-MEMBERS-IN-LAN, INV-0015-MERGERFS-VERSION-CHECKED]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [設定ファイル]
+  - id: REQ-0001-06-PRIOR-RECORD
+    ears: state.toml に以前参加していた記録（確定した設定か「参加していない」の記録）があるとき、システムは moyai install を拒み、元の仲間に戻るなら moyai join、新しく作るなら、ほかの PC の Web 画面でこの PC を削除し、sudo moyai install --fresh を実行するよう案内しなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：前に参加していた記録が残っていたら install を拒んで案内する
+    touches:
+      context: membership
+      elements: [NodeConfig, INV-0014-INSTALL-NOT-MEMBER]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド]
+  - id: REQ-0001-07-FRESH
+    ears: 利用者が sudo moyai install --fresh を実行したとき、システムは state.toml の前の記録を捨て、moyai.toml から変更の番号 1 として始めなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：新しく作るときは install --fresh で前の記録を捨てて始める
+    touches:
+      context: membership
+      elements: [NodeConfig, INV-0014-INSTALL-NOT-MEMBER, initialize_first]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド]
+  - id: REQ-0001-08-NO-SHELL
+    ears: OS のコマンドを実行するとき、システムはシェルを通さずに引数を 1 つずつ渡し、上限の時間（mergerfs のダウンロードと dnf install は合わせて 90 秒、それ以外は 1 つ 10 秒、1 回の適用の合計 110 秒）を超えたら停止して失敗にしなければならない
+    rationale: AI が決めた（foundation の POL-0401-COMMAND-NO-SHELL）：設定の値がコマンドとして解釈されないようにし、停止したままのコマンドで適用が終わらなくならないようにするため
+    touches:
+      context: foundation
+      elements: [POL-0401-COMMAND-NO-SHELL]
+      contracts: [systemd]
+  - id: REQ-0001-09-RPM
+    ears: タグを押したとき、リリースの GitHub Actions は、x86_64 と aarch64 の moyai の RPM と、Fedora 44・45 向けの mergerfs の RPM（公式のソースを変えずに作ったもの）を作り、Fedora のコンテナで入れて確認が済んだものだけを GitHub Releases に置かなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：moyai の RPM は kuramori と同じ GitHub Releases に置き、sudo dnf install <RPM の URL> で入れる・更新する
+    touches:
+      context: foundation
+      elements: [POL-0401-COMMAND-NO-SHELL]
+      contracts: [dnf と rpm, ENV-0007-RPMBUILD]
+acceptance:
+  - id: AC-0001-01-FIRST
+    requirement: REQ-0001-01-FIRST
+    given: state.toml が無く、moyai.toml に、この PC（192.168.1.10、共有に提供するディレクトリ /srv/pool）と 192.168.1.11 が書かれ、OS のコマンドを記録する偽物に差し替えてある
+    when: moyai install を実行する
+    then: 終了コードは 0 で、state.toml の確定した変更の番号は 1、内容は moyai.toml と同じで、moyai.service を有効にするコマンドが実行されている
+  - id: AC-0001-02-APPLY-ORDER
+    requirement: REQ-0001-02-APPLY-ORDER
+    given: AC-0001-01-FIRST と同じ前提
+    when: moyai install を実行する
+    then: 記録したコマンドの順は、mergerfs の用意、firewall-cmd、exportfs、192.168.1.11 の mount ユニットの起動、/mnt/pool の mount ユニットの起動で、公開先は 192.168.1.11 だけ、mount ユニットのオプションに nfsvers=4.2,soft,timeo=100,retrans=5,addr=192.168.1.11 があり、自分のディスクは /srv/pool のまま束ねている
+  - id: AC-0001-03-MERGERFS-OFFICIAL
+    requirement: REQ-0001-03-MERGERFS
+    given: mergerfs が入っておらず、設定でバージョンを指定せず、公式のリリースの一覧（偽物）に 2.41.1 の fc45.x86_64 の RPM がある Fedora 45 の x86_64
+    when: moyai install を実行する
+    then: 公式の 2.41.1 の RPM を dnf install し、出力に「公式の GitHub Releases から mergerfs 2.41.1 を入れました」が出る
+  - id: AC-0001-04-MERGERFS-OWN
+    requirement: REQ-0001-03-MERGERFS
+    given: 公式のリリースの一覧に fc45.aarch64 の RPM が無く、moyai のリリースの一覧に 2.42.0 の fc45.aarch64 の RPM がある Fedora 45 の aarch64
+    when: moyai install を実行する
+    then: moyai の Releases の RPM を入れ、出力に「moyai の GitHub Releases から mergerfs 2.42.0 を入れました」が出る
+  - id: AC-0001-05-MERGERFS-PINNED
+    requirement: REQ-0001-03-MERGERFS
+    given: 設定で mergerfs のバージョン 2.41.1 を指定している
+    when: moyai install を実行する
+    then: リリースの一覧の API は呼ばれず、https://github.com/trapexit/mergerfs/releases/download/2.41.1/mergerfs-2.41.1-1.fc45.x86_64.rpm を取得する
+  - id: AC-0001-06-MERGERFS-KEEP
+    requirement: REQ-0001-03-MERGERFS
+    given: mergerfs 2.41.0 の RPM が入っていて、設定でバージョンを指定していない
+    when: moyai install を実行する
+    then: リリースの一覧の API は呼ばれず、dnf install も実行されない
+  - id: AC-0001-07-MERGERFS-NONE
+    requirement: REQ-0001-04-MERGERFS-NONE
+    given: 公式にも moyai のリリースの一覧にもこの Fedora 向けの RPM が無い
+    when: moyai install を実行する
+    then: 終了コードは 1 で、出力に「この Fedora 向けの mergerfs の RPM がありません」が出て、state.toml は作られない
+  - id: AC-0001-08-RATE-LIMIT
+    requirement: REQ-0001-04-MERGERFS-NONE
+    given: GitHub の API が回数の上限（403 と x-ratelimit-remaining 0）を返す
+    when: moyai install を実行する
+    then: 終了コードは 1 で、出力に、設定で mergerfs のバージョンを指定する案内が出る
+  - id: AC-0001-09-VALIDATE
+    requirement: REQ-0001-05-VALIDATE
+    given: moyai.toml の LAN の範囲が 192.168.1.0/24 で、参加する PC に 10.0.0.5 がある
+    when: moyai install を実行する
+    then: 終了コードは 1 で、出力に「10.0.0.5 は LAN の範囲 192.168.1.0/24 に入っていません」が出て、OS のコマンドは 1 つも実行されない
+  - id: AC-0001-10-MERGERFS-VERSION
+    requirement: REQ-0001-05-VALIDATE
+    given: moyai.toml の mergerfs のバージョンが 2.40.2
+    when: moyai install を実行する
+    then: 終了コードは 1 で、出力に「mergerfs のバージョンは 2.41.0 以上を指定してください」が出て、OS のコマンドは 1 つも実行されない
+  - id: AC-0001-11-PRIOR-RECORD
+    requirement: REQ-0001-06-PRIOR-RECORD
+    given: state.toml に「参加していない」の記録があり、ほかの PC はどれも応答しない
+    when: moyai install を実行する
+    then: 終了コードは 1 で、出力に「sudo moyai join」と「sudo moyai install --fresh」の案内が出て、state.toml は変わらない
+  - id: AC-0001-12-FRESH
+    requirement: REQ-0001-07-FRESH
+    given: state.toml に確定した変更の番号 7 の設定が残っている
+    when: moyai install --fresh を実行する
+    then: 終了コードは 0 で、state.toml の確定した変更の番号は 1、内容は moyai.toml と同じである
+  - id: AC-0001-13-NO-SHELL
+    requirement: REQ-0001-08-NO-SHELL
+    given: 共有に提供するディレクトリが "/srv/pool; touch /tmp/x" と書かれた設定と、10 秒を超えて終わらない exportfs の偽物
+    when: 設定を適用する
+    then: コマンドには "/srv/pool; touch /tmp/x" が 1 つの引数として渡り、/tmp/x は作られず、exportfs は 10 秒で停止されて適用は失敗になる
+  - id: AC-0001-14-RPM
+    requirement: REQ-0001-09-RPM
+    given: リリースの GitHub Actions の定義（.github/workflows/release.yml）
+    when: 定義を読む
+    then: v で始まるタグで動き、x86_64 と aarch64 の moyai の RPM と、Fedora 44・45 向けの mergerfs の RPM を作り、Fedora のコンテナで dnf install して mergerfs で 2 つのディレクトリを束ねてマウントする手順の後に、Releases に置く手順がある

@@ -1,0 +1,138 @@
+format: sdh/feature@1
+id: FEAT-0003-CHANGE
+title: 設定を変えて全 PC に反映する（Web 画面と moyai apply）
+purpose: 共有ストレージを使う人が、参加する PC・LAN の範囲・空きの下限を 1 台の Web 画面か moyai apply で変えるだけで、全 PC に同じ設定が反映されるようにするため。setup-pool.sh では pool.conf を全 PC で書き換えて実行し直していた（STORY-0001-RUST）
+stories: [STORY-0001-RUST]
+requirements:
+  - id: REQ-0003-01-DISTRIBUTE
+    ears: 利用者が Web 画面のフォームか moyai apply で設定を変えたとき、システムは参加済みの全 PC の予約を取り、全 PC に新しい内容を変更の番号 N+1 として配って適用させ、全 PC が成功したときだけ確定を送らなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：Web 画面で設定を変えると、参加している全 PC に反映される。一部の PC だけに反映された状態を残さない
+    touches:
+      context: membership
+      elements: [ConfigChange, start, distribute, confirm_all, INV-0001-ONE-RESERVATION, INV-0007-ALL-JOINED-UP, INV-0008-CONFIRM-AFTER-ALL, POL-0003-RESERVATION-EXPIRY, POL-0006-APPLY-PORT]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [Web 画面, moyai コマンド, PC の間の通信, 設定ファイル]
+  - id: REQ-0003-02-REJECT
+    ears: 参加済みの PC が 1 台でも応答しない・形式番号が違う・確定した変更の番号が違う・ほかの予約を持っているとき、システムは変更を拒み、どの PC の設定も変えず、理由と応答しなかった PC を Web 画面の上か moyai apply の出力に出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：応答しない PC があれば変更を拒む。誤りは画面の上に理由と直し方を出す（kuramori と同じ水準）
+    touches:
+      context: membership
+      elements: [reject, ChangeRejected, INV-0007-ALL-JOINED-UP, INV-0003-SAME-FORMAT, ConfigSyncState]
+      flows: [FLOW-0001-CONFIG-APPLY, FLOW-0004-CONFIG-STATE]
+      contracts: [Web 画面, moyai コマンド]
+  - id: REQ-0003-03-ROLLBACK
+    ears: 予約した PC の 1 台でも適用に失敗するか応答しないとき、システムは予約した全 PC に変更前の内容を変更の番号 N+2 として送って適用と確定をさせ、N+2 の適用にも失敗した PC は確定した変更の番号を N のまま残し、変更の結果（ロールバックした PC・食い違っている PC）を全 PC に残さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：一部の PC で失敗したら、全 PC をロールバックする。ロールバックに失敗した PC は自動で一致させ、そのことを Web 画面に出す
+    touches:
+      context: membership
+      elements: [roll_back_all, POL-0001-ROLLBACK-ON-PARTIAL-FAILURE, INV-0013-FAILED-KEEPS-REVISION, INV-0002-REVISION-INCREASES, ConfigRolledBack]
+      flows: [FLOW-0001-CONFIG-APPLY, FLOW-0004-CONFIG-STATE]
+      contracts: [PC の間の通信]
+  - id: REQ-0003-04-STALE
+    ears: Web 画面のフォームか moyai.toml に書かれた変更の番号が確定した変更の番号と違うとき、システムは変更を拒み、ほかの人が設定を変えたので開き直すよう出さなければならない
+    rationale: AI が決めた（INV-0009-STALE-REVISION-REJECTED）：古い画面やファイルの内容で、ほかの人の変更を見ないまま上書きしないため
+    touches:
+      context: membership
+      elements: [INV-0009-STALE-REVISION-REJECTED, ConfigRevision]
+      flows: [FLOW-0004-CONFIG-STATE]
+      contracts: [Web 画面, 設定ファイル]
+  - id: REQ-0003-05-VALIDATE
+    ears: 変える内容が規約に合わないとき（LAN の範囲の外の IP、IPv4 でない IP、空きの下限の書き方の誤り、2.41.0 より古い mergerfs のバージョン、始めた PC 自身の削除）、システムは予約を取らずに変更を拒み、理由を出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：画面を開いている PC 自身の削除は拒み、ほかの PC の画面で削除するよう案内する。AI が決めた（INV-0011・INV-0015）：配ってから全 PC で失敗するより、配る前に拒むほうが、どの PC の設定も変わらないため
+    touches:
+      context: membership
+      elements: [INV-0010-NO-SELF-REMOVAL, INV-0011-MEMBERS-IN-LAN, INV-0015-MERGERFS-VERSION-CHECKED, PoolConfig, LanRange, MinFree]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [Web 画面, moyai コマンド]
+  - id: REQ-0003-06-MINFREE
+    ears: 空きの下限が変わったとき、システムは共有ストレージをマウントし直さずに、/mnt/pool/.mergerfs の拡張属性 user.mergerfs.minfreespace を書き、mount ユニットのオプションも同じ値に書き直さなければならない
+    rationale: ストーリー STORY-0001-RUST から：Web 画面で空きの下限を変えると全 PC に反映される。AI が決めた（INV-0106-NO-REMOUNT-POOL）：使っているプログラムを停止させないため
+    touches:
+      context: provisioning
+      elements: [INV-0106-NO-REMOUNT-POOL, MinFree]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [mergerfs, ENV-0012-MERGERFS-MINFREE]
+  - id: REQ-0003-07-LAN-RANGE
+    ears: LAN の範囲が変わったとき、システムは NFS と moyai のポートを許可するファイアウォールの規則を新しい範囲だけに向け直さなければならない
+    rationale: AI が決めた（INV-0103-EXPORT-MEMBERS-ONLY）：LAN の外から共有ストレージと Web 画面に接続させないため
+    touches:
+      context: provisioning
+      elements: [FirewallRule, INV-0103-EXPORT-MEMBERS-ONLY]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [firewalld]
+  - id: REQ-0003-08-ORIGIN
+    ears: 設定を変える POST を受けたとき、システムは Host が IP アドレスで、Origin が http://<Host> と一致するときだけ受け、それ以外（Origin が null か無いときを含む）は 403 を返して何も変えてはならない
+    rationale: AI が決めた（console の POL-0301-REQUEST-ORIGIN）：ほかのサイトを開いたブラウザーから、利用者の知らないうちに設定を変えられないようにするため
+    touches:
+      context: console
+      elements: [POL-0301-REQUEST-ORIGIN]
+      contracts: [Web 画面, HTTP とブラウザー]
+  - id: REQ-0003-09-UNAPPLIED
+    ears: 変更を確定して moyai.toml を書き直すとき、moyai.toml が前の確定した設定と違えば、システムはその内容を /etc/moyai/moyai.toml.unapplied-<日時> にコピーして残さなければならない
+    rationale: AI が決めた：手で書き換えたまま適用していない内容を、ほかの PC からの変更で黙って削除しないため
+    touches:
+      context: membership
+      elements: [PoolConfig, ConfigRevision]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [設定ファイル]
+acceptance:
+  - id: AC-0003-01-DISTRIBUTE
+    requirement: REQ-0003-01-DISTRIBUTE
+    given: 参加済みの PC A・B・C（確定した変更の番号 3）が応答し、どれも予約を持たない（PC の間の通信をテスト用のサーバーに接続する）
+    when: A の Web 画面で空きの下限を 20G に変える
+    then: A・B・C の確定した変更の番号は 4、空きの下限は 20G で、画面に変更が確定したことが出る
+  - id: AC-0003-02-REJECT
+    requirement: REQ-0003-02-REJECT
+    given: 参加済みの PC C が応答しない
+    when: A の Web 画面で空きの下限を 20G に変える
+    then: A・B の確定した変更の番号は 3 のままで、画面の上に「192.168.1.12 が応答しないため、変更しませんでした」と直し方が出て、どの PC にも配布は送られない
+  - id: AC-0003-03-RESERVED
+    requirement: REQ-0003-02-REJECT
+    given: B がほかの PC の予約を持っている
+    when: A で moyai apply を実行する
+    then: 終了コードは 1 で、出力にほかの変更の途中である理由が出て、どの PC の設定も変わらない
+  - id: AC-0003-04-ROLLBACK
+    requirement: REQ-0003-03-ROLLBACK
+    given: A・B・C（番号 3）のうち、C の適用が失敗する
+    when: A の Web 画面で空きの下限を 20G に変える
+    then: A・B・C の確定した変更の番号は 5、内容は変更前と同じで、変更の結果に「ロールバックした」と C が残り、画面に出る
+  - id: AC-0003-05-ROLLBACK-FAIL
+    requirement: REQ-0003-03-ROLLBACK
+    given: C は N+1 の適用にも N+2 の適用にも失敗する
+    when: A の Web 画面で空きの下限を 20G に変える
+    then: A・B の確定した変更の番号は 5、C は 3 のままで、変更の結果に C が「食い違っている」と残る
+  - id: AC-0003-06-STALE
+    requirement: REQ-0003-04-STALE
+    given: 確定した変更の番号が 4 で、フォームに含めた変更の番号が 3
+    when: フォームを POST する
+    then: 変更は拒まれ、画面に、ほかの人が設定を変えたので開き直すよう出て、どの PC にも予約は送られない
+  - id: AC-0003-07-SELF-REMOVAL
+    requirement: REQ-0003-05-VALIDATE
+    given: A の Web 画面
+    when: 参加する PC から A 自身を削除するフォームを POST する
+    then: 変更は拒まれ、画面に、ほかの PC の Web 画面で削除するよう出て、予約は送られない
+  - id: AC-0003-08-LAN
+    requirement: REQ-0003-05-VALIDATE
+    given: LAN の範囲が 192.168.1.0/24
+    when: 参加待ちとして 10.0.0.5 を追加するフォームを POST する
+    then: 変更は拒まれ、画面に「10.0.0.5 は LAN の範囲 192.168.1.0/24 に入っていません」が出て、予約は送られない
+  - id: AC-0003-09-MINFREE
+    requirement: REQ-0003-06-MINFREE
+    given: B が /mnt/pool をマウントしている
+    when: 空きの下限を 20G にする設定を B に適用する
+    then: /mnt/pool の umount は実行されず、/mnt/pool/.mergerfs の user.mergerfs.minfreespace に 20G が書かれ、/mnt/pool の mount ユニットのオプションが minfreespace=20G になる
+  - id: AC-0003-10-LAN-RANGE
+    requirement: REQ-0003-07-LAN-RANGE
+    given: LAN の範囲が 192.168.1.0/24 で適用済み
+    when: LAN の範囲を 192.168.0.0/16 にする設定を適用する
+    then: NFS と 8740 番のポートを許可するファイアウォールの規則の送り元が 192.168.0.0/16 だけになる
+  - id: AC-0003-11-ORIGIN
+    requirement: REQ-0003-08-ORIGIN
+    given: Host が 192.168.1.10:8740 のリクエスト
+    when: Origin が http://evil.example、null、無しのそれぞれで設定を変える POST を送る
+    then: どれも 403 が返り、予約は送られない。Origin が http://192.168.1.10:8740 のときだけ受ける
+  - id: AC-0003-12-UNAPPLIED
+    requirement: REQ-0003-09-UNAPPLIED
+    given: A の moyai.toml に、適用していない手での書き換えがある
+    when: B から配られた変更が A で確定する
+    then: /etc/moyai/moyai.toml.unapplied-<日時> に書き換えた内容が残り、moyai.toml は確定した設定の内容になる

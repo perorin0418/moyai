@@ -1,0 +1,81 @@
+format: sdh/feature@1
+id: FEAT-0007-STATUS
+title: 各 PC と設定の状態を見る（Web 画面と moyai status）
+purpose: 共有ストレージを使う人が、どの PC が接続していて、どれだけ空きがあり、設定が全 PC で一致しているかを、1 台から確認できるようにするため。setup-pool.sh では PC ごとに df や mount を見ていた（STORY-0001-RUST）
+stories: [STORY-0001-RUST]
+requirements:
+  - id: REQ-0007-01-NODES
+    ears: 利用者が Web 画面か moyai status を開いたとき、システムは確定した設定の参加する PC（参加待ちを含む）ごとに、接続の状態（接続・切り離し中・未接続・応答あり・応答なし・参加待ち）とディスクの容量と空きを、リクエストを受けた時刻から 10 秒以内に取得して出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い、QLT-0002）：各 PC の状態は、開いた時点から 10 秒以内に取得したもの。自動では更新しない
+    touches:
+      context: monitoring
+      elements: [NodeStatus, POL-0202-STATUS-FRESH, INV-0204-STATUS-TARGETS-FROM-CONFIG]
+      flows: [FLOW-0003-NODE-STATUS, FLOW-0005-MEMBER-LIST]
+      contracts: [Web 画面, moyai コマンド, PC の間の通信, Linux のマウント情報とファイルシステムの容量]
+  - id: REQ-0007-02-CONFIG-STATE
+    ears: 利用者が Web 画面か moyai status を開いたとき、システムはこの PC の役割、確定した変更の番号、PC ごとの「一致している・食い違っている・参加待ち」、最後の変更の結果（拒んだ理由・ロールバックした PC・食い違っている PC・自動で一致させた PC）を出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：一致させたことや、食い違っている PC を Web 画面に出す
+    touches:
+      context: console
+      elements: [ConfigSyncState, POL-0305-READ-THROUGH-MEMBERSHIP]
+      flows: [FLOW-0004-CONFIG-STATE]
+      contracts: [Web 画面, moyai コマンド]
+  - id: REQ-0007-03-SIZE
+    ears: 容量と空きを出すとき、システムは 1024 進の GiB か TiB（1 TiB 以上は TiB）で小数第 2 位を切り捨てて小数第 1 位まで出し、容量が「不明」の PC は「不明」と出して合計に数えてはならない
+    rationale: AI が決めた（POL-0303-SIZE-DISPLAY）：df -h と同じ 1024 進で、空きを多く見せないよう切り捨てる。分からない容量を 0 として合計を誤らせないため
+    touches:
+      context: console
+      elements: [POL-0303-SIZE-DISPLAY, NodeStatus]
+      flows: [FLOW-0003-NODE-STATUS]
+      contracts: [Web 画面]
+  - id: REQ-0007-04-NO-REFRESH
+    ears: システムは Web 画面を自動で読み込み直してはならず、JavaScript を使わず、フォームの POST には結果を出した画面を返さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：自動では更新しない。AI が決めた（POL-0302-NO-AUTO-REFRESH）
+    touches:
+      context: console
+      elements: [POL-0302-NO-AUTO-REFRESH]
+      contracts: [Web 画面, HTTP とブラウザー]
+  - id: REQ-0007-05-POOL-MOUNT
+    ears: 利用者が Web 画面か moyai status を開いたとき、システムはこの PC の共有ストレージ（/mnt/pool）をマウントしているかどうかを出さなければならない
+    rationale: ストーリー STORY-0001-RUST から：全 PC から同じ共有ストレージを使えているかを確認できるようにする
+    touches:
+      context: monitoring
+      elements: [NodeStatus]
+      flows: [FLOW-0003-NODE-STATUS]
+      contracts: [Linux のマウント情報とファイルシステムの容量, ENV-0004-MOUNTINFO]
+acceptance:
+  - id: AC-0007-01-NODES
+    requirement: REQ-0007-01-NODES
+    given: 確定した設定に A（この PC）・B（応答する、容量 1099511627776 バイト・空き 549755813888 バイト）・C（応答しない）・D（参加待ち）がある
+    when: A の Web 画面を開く
+    then: B は「接続」で容量 1.0 TiB・空き 512.0 GiB、C は「応答なし」で容量「不明」、D は「参加待ち」と出る
+  - id: AC-0007-02-FRESH
+    requirement: REQ-0007-01-NODES
+    given: B の状態の取得に 3 秒かかる
+    when: A の Web 画面を開く
+    then: 画面は問い合わせを始めてから 2 秒で B を「応答なし」として返り、画面に出る取得の時刻はリクエストを受けた時刻から 10 秒以内である
+  - id: AC-0007-03-REMOVED-NOT-LISTED
+    requirement: REQ-0007-01-NODES
+    given: C を削除した設定が確定している
+    when: A で moyai status を実行する
+    then: 出力に C は出ず、C には状態の問い合わせが送られない
+  - id: AC-0007-04-CONFIG-STATE
+    requirement: REQ-0007-02-CONFIG-STATE
+    given: A・B の番号が 5、C が 3 で、最後の変更の結果が「ロールバックした」で C が食い違っている
+    when: A の Web 画面を開く
+    then: 確定した変更の番号 5、B は「一致している」、C は「食い違っている」、最後の変更の結果がロールバックで C が食い違っていることが出る
+  - id: AC-0007-05-SIZE
+    requirement: REQ-0007-03-SIZE
+    given: 容量 2147483647 バイト（1.99… GiB）の PC と、容量が「不明」の PC
+    when: 容量を表示する
+    then: 前者は「1.9 GiB」、後者は「不明」と出て、合計は 1.9 GiB である
+  - id: AC-0007-06-NO-REFRESH
+    requirement: REQ-0007-04-NO-REFRESH
+    given: Web 画面の HTML
+    when: 画面を取得する
+    then: HTML に script 要素と meta refresh が無い
+  - id: AC-0007-07-POOL-MOUNT
+    requirement: REQ-0007-05-POOL-MOUNT
+    given: /proc/self/mountinfo に /mnt/pool の fuse.mergerfs の行がある
+    when: moyai status を実行する
+    then: 出力に、この PC の共有ストレージをマウントしていることが出る

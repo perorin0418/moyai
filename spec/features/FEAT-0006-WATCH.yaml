@@ -1,0 +1,69 @@
+format: sdh/feature@1
+id: FEAT-0006-WATCH
+title: 停止した PC のディスクを切り離し、戻ったら再マウントする
+purpose: 共有ストレージを使う人が、1 台の PC の電源やネットワークが切れても、残りの PC で共有ストレージを使い続けられるようにするため。setup-pool.sh の watch-pool が同じことをしていた（STORY-0001-RUST）
+stories: [STORY-0001-RUST]
+requirements:
+  - id: REQ-0006-01-DETACH
+    ears: 監視する他の PC のディスクの NFS のポートに 2 秒以内に接続できないとき、システムは 1 秒以内にそのディスクを umount -f -l で切り離し、共有ストレージの操作が待たされる時間を 10 秒以内にしなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い、QLT-0001）：1 台の電源かネットワークが切れても、共有ストレージの操作が待たされるのは 10 秒以内
+    touches:
+      context: monitoring
+      elements: [BranchWatch, detach, POL-0201-WATCH-INTERVAL, INV-0203-NEVER-DELETE-DATA, ConnectionState]
+      flows: [FLOW-0002-BRANCH-SET]
+      contracts: ["NFS（nfs-utils とカーネルの NFSv4 クライアント）", mergerfs, Linux のマウント情報とファイルシステムの容量, ENV-0003-NFS-SOFT, ENV-0004-MOUNTINFO, ENV-0005-MERGERFS-SKIP, ENV-0006-MERGERFS-EPMFS, ENV-0009-LAZY-UMOUNT]
+  - id: REQ-0006-02-INTERVAL
+    ears: システムは、前回を始めた時刻から 5 秒ごとに、監視する全てのディスクへ並べて同時に接続を試し、再マウントする処理を判定の周期と別に行わなければならない
+    rationale: AI が決めた（POL-0201-WATCH-INTERVAL）：1 台の再マウントや判定の待ちで、ほかのディスクの切り離しが遅れて 10 秒を超えないようにするため
+    touches:
+      context: monitoring
+      elements: [POL-0201-WATCH-INTERVAL, WatchSet]
+      flows: [FLOW-0002-BRANCH-SET]
+      contracts: [Linux のマウント情報とファイルシステムの容量]
+  - id: REQ-0006-03-REMOUNT
+    ears: 切り離したディスクの NFS のポートに接続できるようになったとき、システムはそのディスクの mount ユニットを起動して再マウントしなければならず、接続できない間は再マウントしてはならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：戻った PC のディスクは自動で再マウントする。AI が決めた（INV-0202-REMOUNT-ONLY-WHEN-REACHABLE）：接続できないディスクへのマウントで待たされないため
+    touches:
+      context: monitoring
+      elements: [remount, INV-0202-REMOUNT-ONLY-WHEN-REACHABLE, BranchWatch]
+      flows: [FLOW-0002-BRANCH-SET]
+      contracts: [systemd, "NFS（nfs-utils とカーネルの NFSv4 クライアント）", ENV-0002-NFS-ADDR]
+  - id: REQ-0006-04-FOLLOW
+    ears: 適用でディスクの組（BranchSet）が変わったとき、システムは増えたディスクの監視を始め、減ったディスクの監視を終えなければならない
+    rationale: AI が決めた（INV-0201-WATCH-EQUALS-BRANCHSET・POL-0203-FOLLOW-BRANCHSET）：参加する PC を変えた後も、監視の対象と置いた mount ユニットを 1 対 1 で一致させるため
+    touches:
+      context: monitoring
+      elements: [replace_targets, stop_watch, INV-0201-WATCH-EQUALS-BRANCHSET, POL-0203-FOLLOW-BRANCHSET, BranchSet]
+      flows: [FLOW-0002-BRANCH-SET]
+      contracts: [systemd]
+acceptance:
+  - id: AC-0006-01-DETACH
+    requirement: REQ-0006-01-DETACH
+    given: B のディスクを監視していて、B の NFS のポートへの接続がテスト用の偽物で失敗する（時計とコマンドを偽物に差し替える）
+    when: 監視の周期を 1 回進める
+    then: 接続を試し始めてから 3 秒以内に、B のマウント先に umount -f -l が実行され、B の状態は「切り離し中」になり、データを削除するコマンドは実行されない
+  - id: AC-0006-02-QLT
+    requirement: REQ-0006-01-DETACH
+    given: Fedora の実機 2 台（A・B）で共有ストレージを使い、A で /mnt/pool の読み書きを続けている
+    when: B の電源を切る（同じことを 3 回行う）
+    then: A の /mnt/pool の操作が待たされた時間の最大は 10 秒以内である
+  - id: AC-0006-03-INTERVAL
+    requirement: REQ-0006-02-INTERVAL
+    given: 監視する 3 台のディスクのうち、1 台の接続が 2 秒かかって失敗し、1 台の再マウントが 30 秒かかる
+    when: 監視を 10 秒進める
+    then: 周期は 5 秒ごとに始まり、3 台への接続は同時に始まり、30 秒かかる再マウントの間も次の周期の判定が行われる
+  - id: AC-0006-04-REMOUNT
+    requirement: REQ-0006-03-REMOUNT
+    given: 切り離し中の B のディスクで、B の NFS のポートに接続できるようになった
+    when: 監視の周期を 1 回進める
+    then: B の mount ユニットの systemctl start が実行され、B の状態は「接続」になる
+  - id: AC-0006-05-NO-REMOUNT
+    requirement: REQ-0006-03-REMOUNT
+    given: 切り離し中の B のディスクで、B の NFS のポートに接続できない
+    when: 監視の周期を 2 回進める
+    then: B の mount ユニットの systemctl start は実行されない
+  - id: AC-0006-06-FOLLOW
+    requirement: REQ-0006-04-FOLLOW
+    given: B と C のディスクを監視している
+    when: B の登録を解除して D を追加したディスクの組の変更を受ける
+    then: 監視の対象は C と D になり、D は「未接続」から監視を始め、B の監視は終わる
