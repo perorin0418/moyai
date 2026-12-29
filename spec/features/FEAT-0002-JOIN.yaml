@@ -5,11 +5,11 @@ purpose: 共有ストレージを使う人が、PC を追加するときに、�
 stories: [STORY-0001-RUST]
 requirements:
   - id: REQ-0002-01-JOIN
-    ears: 参加待ちとして追加された PC で利用者が sudo moyai join <参加中の PC の IP> を実行したとき、システムはその PC から確定した設定を取得し、その PC に「この PC を参加済みにする変更」を頼み、変更が確定したら受け取った設定を state.toml の確定した設定にして適用し、常駐プロセスを有効にしなければならない
+    ears: 参加待ちとして追加された PC で利用者が sudo moyai join <参加中の PC の IP> を実行したとき、システムはその PC から確定した設定を取得し、その PC に「この PC を参加済みにする変更」を頼み、配布を受けたら受け取った設定を適用し、変更が確定したら受け取った設定と共有ストレージの識別子を state.toml に保存し、常駐プロセスを有効にしなければならない
     rationale: 人から聞いた（STORY-0001-RUST の問い）：Web 画面で追加した後、新しい PC で moyai join を実行して設定を取得する
     touches:
       context: membership
-      elements: [NodeConfig, request_join, join_distribution, join_confirmed, ConfigChange, INV-0007-ALL-JOINED-UP, INV-0008-CONFIRM-AFTER-ALL, POL-0006-APPLY-PORT]
+      elements: [NodeConfig, PoolId, request_join, join_distribution, join_confirmed, ConfigChange, INV-0007-ALL-JOINED-UP, INV-0008-CONFIRM-AFTER-ALL, INV-0016-SAME-POOL, POL-0006-APPLY-PORT]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド, PC の間の通信]
   - id: REQ-0002-02-BRANCHES
@@ -29,19 +29,19 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド, PC の間の通信]
   - id: REQ-0002-04-REJECTED
-    ears: 参加済みにする変更が拒まれたとき（応答しない PC がある・ほかの予約がある・形式番号が違う）、システムは理由を出して終了コード 1 で終わり、この PC には何も置かず、state.toml を書き換えてはならない
+    ears: 参加済みにする変更が拒まれたとき（応答しない PC がある・ほかの予約がある・形式番号が違う）、システムは理由を出して終了コード 1 で終わり、この PC には何も置かず、state.toml を join を始めたときのまま残さなければならない（「参加していない」の記録は消さない）
     rationale: AI が決めた（INV-0007-ALL-JOINED-UP・INV-0005-LEFT-APPLIES-NOTHING）：参加できなかった PC に、半端に置いたものや、以前の記録を削除した state.toml を残さないため
     touches:
       context: membership
-      elements: [join_rejected, INV-0007-ALL-JOINED-UP, INV-0005-LEFT-APPLIES-NOTHING]
+      elements: [join_rejected, join_rejected_left, INV-0007-ALL-JOINED-UP, INV-0005-LEFT-APPLIES-NOTHING]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
   - id: REQ-0002-05-ROLLED-BACK
-    ears: 参加済みにする変更がロールバックされたか、確定を受けないまま予約が切れたとき、システムは join の相手と、取得した設定にある参加済みのほかの PC に確定した変更の番号を問い合わせ、最大の番号の設定で自分が参加済みならそれを確定し、そうでなければ置いたものを取り除いて終了コード 1 で終わらなければならない
+    ears: 参加済みにする変更がロールバックされたか、確定を受けないまま予約が切れたとき、システムは join の相手と、取得した設定にある参加済みのほかの PC に確定した変更の番号を問い合わせ、最大の番号の設定で自分が参加済みならそれを確定し、そうでなければ置いたものを取り除き、state.toml を join を始めたときのまま残して終了コード 1 で終わらなければならない
     rationale: AI が決めた（POL-0004-RECOVER-UNCONFIRMED）：始めた PC が途中で停止しても、join した PC がほかの PC と違う設定のまま残らないようにするため
     touches:
       context: membership
-      elements: [join_rolled_back, join_expired, POL-0004-RECOVER-UNCONFIRMED, POL-0003-RESERVATION-EXPIRY]
+      elements: [join_rolled_back, join_rolled_back_left, join_expired, join_expired_left, POL-0004-RECOVER-UNCONFIRMED, POL-0003-RESERVATION-EXPIRY, INV-0005-LEFT-APPLIES-NOTHING]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [PC の間の通信]
   - id: REQ-0002-06-REJOIN
@@ -67,6 +67,38 @@ requirements:
       context: foundation
       elements: [POL-0402-PEER-TIMEOUT]
       contracts: [PC の間の通信]
+  - id: REQ-0002-09-MEMBER-JOIN
+    ears: 参加済みの PC（予約も確定していない設定も持たない）で sudo moyai join を実行したとき、システムは何も変えずに既に参加済みであることを出し、終了コード 1 で終わらなければならない
+    rationale: AI が決めた（INV-0018-JOIN-NOT-IDLE）：ほかの PC との食い違いは自動の同期で一致させ、確定した設定を変える経路を増やさないため
+    touches:
+      context: membership
+      elements: [INV-0018-JOIN-NOT-IDLE, NodeConfig]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド]
+  - id: REQ-0002-10-JOINING-REPLY
+    ears: join の途中（参加済みにする変更を頼んでいる間）の PC は、ほかの PC からの同期と状態の問い合わせに理由「応答した PC 自身が参加していない」を付けて拒み、join の相手以外からの予約と配布を拒まなければならない
+    rationale: AI が決めた（INV-0004-MEMBER-ONLY・POL-0007-UNINSTALL-WHILE-MEMBER）：まだ参加済みでない PC の答えで、ほかの PC が自分を削除されたと判断しないようにし、join の相手以外の変更が割り込まないようにするため
+    touches:
+      context: membership
+      elements: [INV-0004-MEMBER-ONLY, POL-0002-AUTO-SYNC, NodeConfig]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [PC の間の通信]
+  - id: REQ-0002-11-OTHER-POOL
+    ears: 共有ストレージの識別子が自分と違う PC から予約・配布・確定・同期・状態の問い合わせ・設定の取得を受けたとき、システムは理由「共有ストレージが違う」を付けて拒み、自動の同期では識別子の違う PC からの拒みを削除の判定に数えてはならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：元の仲間で削除しないまま install --fresh を実行しても、元の仲間の PC が自分を取り除かないよう、仕組みで防ぐ
+    touches:
+      context: membership
+      elements: [INV-0016-SAME-POOL, PoolId, POL-0002-AUTO-SYNC]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [PC の間の通信]
+  - id: REQ-0002-12-REJOIN-NO-REPLY
+    ears: 参加中に uninstall した PC の join で、join の相手も取得した設定にある参加済みのほかの PC もどれも応答しないとき、システムは何も確定せず、応答しない PC を出して終了コード 1 で終わらなければならない
+    rationale: AI が決めた（POL-0007-UNINSTALL-WHILE-MEMBER）：最大の番号を確かめられないまま古い設定で戻ると、既に削除されていた PC が参加済みとしてディスクを公開するため
+    touches:
+      context: membership
+      elements: [join_rejected_left, POL-0007-UNINSTALL-WHILE-MEMBER]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド, PC の間の通信]
 acceptance:
   - id: AC-0002-01-JOIN
     requirement: REQ-0002-01-JOIN
@@ -92,7 +124,7 @@ acceptance:
     requirement: REQ-0002-05-ROLLED-BACK
     given: B の適用は成功したが、参加済みの PC C の適用が失敗する
     when: B で moyai join 192.168.1.10 を実行する
-    then: 終了コードは 1 で、B に置いた mount ユニット・公開・ファイアウォールの規則が取り除かれ、A の確定した変更の番号は 5（変更前の内容）で、B は参加待ちのまま載っている
+    then: 終了コードは 1 で、B に置いた mount ユニット・公開・ファイアウォールの規則が取り除かれ、B の state.toml は join を始めたときのまま（確定した設定が無い）で、A の確定した変更の番号は 5（変更前の内容）で、B は参加待ちのまま載っている
   - id: AC-0002-06-REJOIN
     requirement: REQ-0002-06-REJOIN
     given: 参加中に uninstall した B（state.toml は「参加していない」、確定した変更の番号 4）が、A（番号 4）と C（番号 6、B は参加済み）の確定した設定に参加済みとして載っている
@@ -108,3 +140,23 @@ acceptance:
     given: 状態の取得に 3 秒かけて応答するテスト用のサーバー
     when: 状態を取得する
     then: 2 秒で打ち切られ、その PC は「応答なし」として扱われる
+  - id: AC-0002-09-MEMBER-JOIN
+    requirement: REQ-0002-09-MEMBER-JOIN
+    given: 参加済みで idle の B
+    when: B で moyai join 192.168.1.10 を実行する
+    then: 終了コードは 1 で、出力に既に参加済みであることが出て、A への予約の要求は送られず、B の state.toml は変わらない
+  - id: AC-0002-10-JOINING-REPLY
+    requirement: REQ-0002-10-JOINING-REPLY
+    given: B が A に参加済みにする変更を頼んでいる途中（joining）
+    when: C から B へ同期の問い合わせと予約の要求が届く
+    then: どちらも理由「応答した PC 自身が参加していない」で拒まれ、B の state.toml は変わらない
+  - id: AC-0002-11-OTHER-POOL
+    requirement: REQ-0002-11-OTHER-POOL
+    given: A・C は識別子 X の共有ストレージで番号 5、C は削除されないまま install --fresh で識別子 Y・番号 7 の共有ストレージを作った
+    when: A の自動の同期が C に問い合わせる
+    then: C は理由「共有ストレージが違う」で拒み、A は自分を取り除かず、A の確定した変更の番号は 5 のままである
+  - id: AC-0002-12-REJOIN-NO-REPLY
+    requirement: REQ-0002-12-REJOIN-NO-REPLY
+    given: 参加中に uninstall した B（state.toml は「参加していない」）で、A は設定の取得には応答するが番号の問い合わせには応答せず、C も応答しない
+    when: B で moyai join 192.168.1.10 を実行する
+    then: 終了コードは 1 で、出力に応答しない PC が出て、B の state.toml は「参加していない」のまま変わらない

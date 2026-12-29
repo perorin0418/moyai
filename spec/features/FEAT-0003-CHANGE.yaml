@@ -68,13 +68,61 @@ requirements:
       elements: [POL-0301-REQUEST-ORIGIN]
       contracts: [Web 画面, HTTP とブラウザー]
   - id: REQ-0003-09-UNAPPLIED
-    ears: 変更を確定して moyai.toml を書き直すとき、moyai.toml が前の確定した設定と違えば、システムはその内容を /etc/moyai/moyai.toml.unapplied-<日時> にコピーして残さなければならない
+    ears: 変更を確定して moyai.toml を書き直すとき、moyai.toml が前の確定した設定と違えば、システムはその内容を /etc/moyai/moyai.toml.unapplied-<日時>（この PC の時刻の YYYYMMDD-HHMMSS）にコピーして残さなければならない
     rationale: AI が決めた：手で書き換えたまま適用していない内容を、ほかの PC からの変更で黙って削除しないため
     touches:
       context: membership
       elements: [PoolConfig, ConfigRevision]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [設定ファイル]
+  - id: REQ-0003-10-ADD-PENDING
+    ears: 利用者が Web 画面で IP と役割（ストレージを提供する・使うだけ）を入れて PC を追加したとき、システムはその PC を参加待ちとして載せる変更を、参加済みの全 PC で確定しなければならない。参加待ちの PC は予約と配布の対象にせず、応答しなくても変更を拒んではならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：Web 画面で追加してから join するまでは参加待ちとして出し、全 PC が起動しているかの確認と配布の対象から外す
+    touches:
+      context: membership
+      elements: [ConfigChange, start, Member, Role, INV-0007-ALL-JOINED-UP, INV-0011-MEMBERS-IN-LAN]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [Web 画面, PC の間の通信]
+  - id: REQ-0003-11-WEB-SCOPE
+    ears: システムは Web 画面で、参加する PC の追加と削除・LAN の範囲・空きの下限だけを変えられるようにし、パスと mergerfs のバージョンと参加済みの PC の役割を変えるフォームを出してはならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：Web 画面で変えられるのは参加する PC・LAN の範囲・空きの下限だけで、パスは設定ファイルを編集して変える。AI が決めた：役割を変えるには、その PC を削除して参加待ちとして追加し直す（共有に提供するディスクの有無が変わり、束ね方を作り直すため）
+    touches:
+      context: console
+      elements: [PoolConfig, POL-0305-READ-THROUGH-MEMBERSHIP]
+      flows: [FLOW-0004-CONFIG-STATE]
+      contracts: [Web 画面]
+  - id: REQ-0003-12-EXTEND
+    ears: 変更を始めた PC は、配布を始めた時刻から確定かロールバックが終わるまで 20 秒ごとに予約を延ばし、変更を拒むときは取った予約をすべて解かなければならない
+    rationale: AI が決めた（POL-0003-RESERVATION-EXPIRY）：mergerfs のダウンロードを含む適用が 60 秒を超えても予約が切れず、拒んだ変更の予約で次の変更が 60 秒待たされないようにするため
+    touches:
+      context: membership
+      elements: [POL-0003-RESERVATION-EXPIRY, release_reservation, reject, INV-0001-ONE-RESERVATION]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [PC の間の通信]
+  - id: REQ-0003-13-SCREEN-ERROR
+    ears: 変更が拒まれたか失敗したとき、システムは Web 画面の上に、理由と利用者が取れる直し方（例：応答しない PC を起動する・開き直す・入力を直す）を出し、入力した値を残したフォームを返さなければならない。Host が IP アドレスでない POST の 403 の画面には、http://<この PC の IP>:8740/ へのリンクを出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：Web 画面の誤りは、画面の上に理由と直し方を出す。AI が決めた（POL-0301-REQUEST-ORIGIN）：名前で開いた人が、IP のアドレスで開き直せるようにするため
+    touches:
+      context: console
+      elements: [POL-0301-REQUEST-ORIGIN, ConfigSyncState]
+      flows: [FLOW-0004-CONFIG-STATE]
+      contracts: [Web 画面, HTTP とブラウザー]
+  - id: REQ-0003-14-PATH
+    ears: 利用者が moyai.toml のパス（共有ストレージのマウント先・共有に提供するディレクトリ・他の PC のディスクのマウント先）を変えて sudo moyai apply を実行したとき、システムは Web 画面の変更と同じ予約・配布・確定で全 PC に配り、マウントし直せない PC があれば適用の失敗としてロールバックし、「/mnt/pool を使っているプログラムを停止して、もう一度実行してください」と出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：パスの書き換えは 1 台で apply すると、Web 画面での変更と同じ手順（全 PC が起動しているときだけ・失敗したら元に戻す）で全 PC に配る。AI が決めた：使用中のマウントを強制的に外すと、開いているファイルを使うプログラムの書き込みが失われるため
+    touches:
+      context: provisioning
+      elements: [apply_storage, apply_client, POL-0102-APPLY-ORDER, INV-0106-NO-REMOUNT-POOL]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド, systemd, mergerfs]
+  - id: REQ-0003-15-SINGLE
+    ears: 参加済みの PC が自分 1 台だけのとき、システムは自分だけで予約・適用・確定し、ほかの PC への問い合わせ無しで変更を確定しなければならない
+    rationale: ストーリー STORY-0001-RUST から：最初の 1 台だけで install した後も、Web 画面で参加待ちの PC を追加できるようにする
+    touches:
+      context: membership
+      elements: [ConfigChange, start, confirm_all, INV-0008-CONFIRM-AFTER-ALL]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [Web 画面]
 acceptance:
   - id: AC-0003-01-DISTRIBUTE
     requirement: REQ-0003-01-DISTRIBUTE
@@ -135,4 +183,49 @@ acceptance:
     requirement: REQ-0003-09-UNAPPLIED
     given: A の moyai.toml に、適用していない手での書き換えがある
     when: B から配られた変更が A で確定する
-    then: /etc/moyai/moyai.toml.unapplied-<日時> に書き換えた内容が残り、moyai.toml は確定した設定の内容になる
+    then: /etc/moyai/moyai.toml.unapplied-<日時>（この PC の時刻の YYYYMMDD-HHMMSS。例：moyai.toml.unapplied-20261229-153000）に書き換えた内容が残り、moyai.toml は確定した設定の内容になる
+  - id: AC-0003-13-ADD-PENDING
+    requirement: REQ-0003-10-ADD-PENDING
+    given: A・B が参加済みで、192.168.1.12 はまだ moyai を入れていない（応答しない）
+    when: A の Web 画面で 192.168.1.12 を役割「使うだけ」で追加するフォームを POST する
+    then: 予約は A と B にだけ送られ、変更は確定し、A・B の確定した設定に 192.168.1.12 が参加待ち（使うだけ）として載る
+  - id: AC-0003-14-PENDING-DOWN
+    requirement: REQ-0003-10-ADD-PENDING
+    given: A・B が参加済みで、参加待ちの 192.168.1.12 が応答しない
+    when: A の Web 画面で空きの下限を 20G に変える
+    then: 変更は確定し、192.168.1.12 には予約も配布も送られない
+  - id: AC-0003-15-WEB-SCOPE
+    requirement: REQ-0003-11-WEB-SCOPE
+    given: A の Web 画面の HTML
+    when: 画面を取得し、パスの値を含めた設定の変更を POST する
+    then: HTML にパス・mergerfs のバージョン・役割を変える入力欄が無く、POST のパスの値は無視されて確定した設定のパスは変わらない
+  - id: AC-0003-16-EXTEND
+    requirement: REQ-0003-12-EXTEND
+    given: B の適用に 70 秒かかる（時計を偽物に差し替える）
+    when: A が変更を始める
+    then: A は B に 20 秒ごとに予約の延長を送り、B の予約は切れず、変更は確定する
+  - id: AC-0003-17-RELEASE
+    requirement: REQ-0003-12-EXTEND
+    given: A・B・C が参加済みで、C がほかの予約を持っている
+    when: A が変更を始める
+    then: 変更は拒まれ、A が取った A と B の予約は解かれ、すぐ後に B が始めた変更は予約を取れる
+  - id: AC-0003-18-SCREEN-ERROR
+    requirement: REQ-0003-13-SCREEN-ERROR
+    given: C が応答しない
+    when: A の Web 画面で空きの下限を 20G に変える
+    then: 画面の上に「192.168.1.12 が応答しません」と「192.168.1.12 を起動してから、もう一度実行してください」が出て、空きの下限の入力欄に 20G が残っている
+  - id: AC-0003-19-FORBIDDEN
+    requirement: REQ-0003-13-SCREEN-ERROR
+    given: A（192.168.1.10）
+    when: Host が moyai-a.local の POST を送る
+    then: 403 が返り、画面に http://192.168.1.10:8740/ へのリンクがある
+  - id: AC-0003-20-PATH-BUSY
+    requirement: REQ-0003-14-PATH
+    given: A・B が参加済みで、B の /mnt/pool の umount が「使用中」で失敗する
+    when: A で共有ストレージのマウント先を /mnt/pool2 に変えて moyai apply を実行する
+    then: 変更はロールバックされ、A・B の確定した設定のマウント先は /mnt/pool のままで、出力に /mnt/pool を使っているプログラムを停止する案内が出る
+  - id: AC-0003-21-SINGLE
+    requirement: REQ-0003-15-SINGLE
+    given: 参加済みの PC が A だけ
+    when: A の Web 画面で 192.168.1.11 を参加待ちとして追加する
+    then: ほかの PC への問い合わせは送られず、A の確定した変更の番号が 1 上がり、192.168.1.11 が参加待ちとして載る

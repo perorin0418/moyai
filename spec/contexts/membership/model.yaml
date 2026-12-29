@@ -10,6 +10,8 @@ value_objects:
       mergerfs_version: "省略か、2.41.0 以上の x.y.z の形のバージョン"
       revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
   - name: Member
+  - name: PoolId
+    convention: { format: "最初の 1 台の moyai install（--fresh を含む）のたびに作る UUID（バージョン 4）。確定した設定と一緒に state.toml に残し、join で受け取る" }
   - name: LanRange
     convention: { format: cidr-ipv4 }
   - name: MinFree
@@ -41,17 +43,26 @@ aggregates:
         statement: 予約・配布・確定・同期・状態の問い合わせは、確定した設定の参加済みの PC の IP からだけ受ける（参加済みの PC からの join の設定の取得は、同期の取得として受ける）。参加待ちの PC からは、join の設定の取得と、参加済みにする変更の依頼と、その変更の確定した番号の問い合わせだけを受ける。join を頼んだ PC（joining・join_pending）は、確定した設定を持たないので、join を頼んだ相手の PC からの予約・配布・確定・ロールバックだけを受ける
         rationale: "人から聞いた（STORY-0001-RUST の問い）：削除した PC が後で起動しても、ほかの PC は受け付けない"
       - id: INV-0005-LEFT-APPLIES-NOTHING
-        statement: 「参加していない」と記録した PC（left）と、確定した設定を持たない PC（unjoined）は、常駐プロセスが起動しても設定を適用しない。join を頼んだ PC は、join が確定したときに、受け取った設定で残っていた確定した設定を置き換える（確定するまでは何も適用しない状態のまま）
+        statement: 「参加していない」と記録した PC（left）と、確定した設定を持たない PC（unjoined）は、常駐プロセスが起動しても設定を適用しない。join を頼んだ PC は、配布を受けたときに適用し、join が確定したときに、受け取った設定で残っていた確定した設定を置き換える（確定するまでは、常駐プロセスが起動しても何も適用しない）。join が拒まれたか、ロールバックされたか、予約が切れたときは、state.toml を join を始めたときのまま残す（「参加していない」の記録を削除しない）
         rationale: "人から聞いた（STORY-0001-RUST の問い）：削除した PC は、マウントと公開を自分で取り除き、データと設定は残す。再起動のときや、join が拒まれた後に、古い設定で置き直さないため"
       - id: INV-0006-UNCONFIRMED-NOT-STARTUP
         statement: 常駐プロセスの起動のときに適用するのは、確定した設定だけ。確定していない設定と、手で書いた moyai.toml は適用しない
         rationale: "AI が決めた：変更が途中で停止した PC や、apply する前に再起動した PC だけが違う設定で動かないようにするため（E2E-0001-SAME-CONFIG）"
       - id: INV-0012-ROLE-FROM-CONFIG
-        statement: 役割は、この PC が適用する設定と、この PC の IP から決める。設定に自分の IP が無いか、自分が参加待ちなら「参加していない」、共有に提供するディレクトリがあれば「ストレージを提供する」、無ければ「使うだけ」
+        statement: 役割は、この PC が適用する設定と、この PC の IP から決める。設定に自分の IP が無いか、自分が参加待ちなら「参加していない」、ストレージを提供する PC として載っていれば「ストレージを提供する」、使うだけの PC として載っていれば「使うだけ」
         rationale: "AI が決めた：役割を決める規則を membership の 1 か所に置き、provisioning と console は結果を受け取るだけにするため（REL-0001-CONFIG-APPLY・REL-0004-CONFIG-EDIT）"
       - id: INV-0015-MERGERFS-VERSION-CHECKED
         statement: 設定の mergerfs のバージョンが規約（省略か、2.41.0 以上の x.y.z の形）に合わなければ、始めた PC が予約の前に拒み（どの PC にも配らない）、最初の 1 台の moyai install も拒む
         rationale: "AI が決めた：全 PC に配ってから全 PC で適用に失敗してロールバックするより、配る前に拒むほうが、どの PC の設定も変わらないため（E2E-0002 の拒む変更）。2.41.0 の理由は provisioning の POL-0101"
+      - id: INV-0016-SAME-POOL
+        statement: 予約・配布・確定・同期・状態の問い合わせ・join の設定の取得は、共有ストレージの識別子が自分と同じ PC からだけ受け、違えば理由「共有ストレージが違う」を付けて拒む。識別子の違う PC からの拒みは、自動の同期の削除の判定（POL-0002-AUTO-SYNC）に数えない
+        rationale: "人から聞いた（STORY-0001-RUST の問い）：元の仲間で削除しないまま install --fresh を実行しても、元の仲間の PC が自分を取り除かないよう、仕組みで防ぐ"
+      - id: INV-0017-FIRST-OTHERS-PENDING
+        statement: 最初の 1 台の moyai install では、moyai.toml に書かれた自分以外の PC をすべて参加待ちとして番号 1 の確定した設定にし、参加待ちにした PC を出力に出す。自分が参加待ちとして書かれていれば拒む
+        rationale: "人から聞いた（STORY-0001-RUST の問い）：最初の 1 台に、ほかの PC もストレージを提供する PC として書いて install したら、自分以外は参加待ちとして続ける。AI が決めた：自分が参加待ちなら、誰も参加済みでない設定が確定するため拒む"
+      - id: INV-0018-JOIN-NOT-IDLE
+        statement: 参加済みの PC（idle）での moyai join は拒み、既に参加済みであることを出す（ほかの PC との食い違いは自動の同期で一致させる）
+        rationale: "AI が決めた：参加済みの PC が join で設定を置き換えると、自動の同期と別の経路で確定した設定が変わり、番号の規則（INV-0002）を検査する箇所が増えるため"
       - id: INV-0014-INSTALL-NOT-MEMBER
         statement: moyai install は、state.toml に前に参加していた記録（確定した設定か「参加していない」の記録）があれば、ほかの PC が応答しなくても拒む。元の仲間に戻るなら moyai join を（ほかの PC でまだ参加済みのままなら、それだけで戻れる。既に削除されていれば、ほかの PC の Web 画面で参加待ちとして追加してから）、新しく作るなら、ほかの PC の Web 画面でこの PC を削除してから moyai install --fresh（前の記録を捨てて始める）を実行するよう案内する
         rationale: "人から聞いた（STORY-0001-RUST の問い）：前に参加していた記録が残っていたら install を拒んで案内する。元の仲間に戻るときは、ほかの PC でまだ参加済みなら moyai join だけで戻れるようにする。AI が決めた：uninstall した PC を入れ直したときに、変更の番号 1 で始めた設定と、ほかの PC の設定が、同じ番号で違う内容になったり、ほかの PC が後で起動して黙って元の仲間に戻ったりしないため（INV-0002-REVISION-INCREASES）。ほかの PC の応答では判断しない（新しく作るときも、ほかの PC はまだ応答しないため）。"
@@ -60,14 +71,20 @@ aggregates:
         from: [unjoined, left]
         to: idle
       - name: request_join
-        from: [unjoined, left, idle]
+        from: [unjoined, left]
         to: joining
       - name: join_rejected
         from: [joining]
         to: unjoined
+      - name: join_rejected_left
+        from: [joining]
+        to: left
       - name: join_expired
         from: [joining]
         to: unjoined
+      - name: join_expired_left
+        from: [joining]
+        to: left
       - name: join_existing_member
         emits: [ConfigConfirmed]
         from: [joining]
@@ -82,6 +99,9 @@ aggregates:
       - name: join_rolled_back
         from: [join_pending]
         to: unjoined
+      - name: join_rolled_back_left
+        from: [join_pending]
+        to: left
       - name: accept_reservation
         from: [idle]
         to: reserved
@@ -107,8 +127,11 @@ aggregates:
         from: [idle]
         to: left
       - name: uninstall
-        from: [idle, unjoined, left]
+        from: [idle, left]
         to: left
+      - name: clean_up
+        from: [unjoined]
+        to: unjoined
       - name: sync
         from: [idle]
         to: idle
@@ -183,7 +206,7 @@ policies:
     rationale: "人から聞いた（STORY-0001-RUST の問い）：削除した PC はマウントと公開を自分で取り除く。故障した PC は停止したまま削除でき、起動しても受け付けない。確定の後に送るので、ロールバックされた変更で削除した PC が取り除きをすることは無い"
   - id: POL-0007-UNINSTALL-WHILE-MEMBER
     name: UninstallWhileMember
-    statement: 参加済みの PC（idle）で moyai uninstall を実行したら、拒まずに取り除き（uninstall で left になる）、終わったら「ほかの PC の Web 画面で、この PC を削除してください。削除するまで、ほかの PC で設定を変えられません。元の仲間に戻るなら、削除せずに sudo moyai join <ほかの PC の IP> を実行してください」と出す。join で戻るときは、join の相手と、取得した設定にある参加済みのほかの PC に確定した変更の番号を問い合わせ、最大の番号の設定で自分が参加済みのときだけ、その設定を確定して参加済みに戻る（join_existing_member）。そうでなければ何も確定せずに拒み（join_rejected）、参加待ちとして追加してから join するよう出す。予約・確定していない設定・join の途中（reserved・pending・joining・join_pending）では拒み、変更が終わってから実行するよう出す。left・unjoined の PC での uninstall は、取り除くものが残っていれば取り除く。常駐プロセスが動いている left の PC（leave した PC）は、ほかの PC からの問い合わせに「応答した PC 自身が参加していない」と返す
+    statement: 参加済みの PC（idle）で moyai uninstall を実行したら、拒まずに取り除き（uninstall で left になる）、終わったら「ほかの PC の Web 画面で、この PC を削除してください。削除するまで、ほかの PC で設定を変えられません。元の仲間に戻るなら、削除せずに sudo moyai join <ほかの PC の IP> を実行してください」と出す。join で戻るときは、join の相手と、取得した設定にある参加済みのほかの PC に確定した変更の番号を問い合わせ、最大の番号の設定で自分が参加済みのときだけ、その設定を確定して参加済みに戻る（join_existing_member）。そうでなければ何も確定せずに拒み（join_rejected_left。「参加していない」の記録は残す）、参加待ちとして追加してから join するよう出す。予約・確定していない設定・join の途中（reserved・pending・joining・join_pending）では拒み、変更が終わってから実行するよう出す。left の PC での uninstall は、取り除くものが残っていれば取り除く。確定した設定を持たない PC（unjoined）での uninstall は、取り除くものが残っていれば取り除き、記録を残さない（clean_up。一度も参加していない PC の install を INV-0014 で拒まないため）。常駐プロセスが動いている left の PC（leave した PC）と、join の途中の PC（joining・join_pending）は、ほかの PC からの問い合わせに「応答した PC 自身が参加していない」と返す
     rationale: "人から聞いた（STORY-0001-RUST の問い）：参加中の PC の uninstall は、そのまま実行して案内する。AI が決めた：変更の途中で拒むのは、予約や確定していない設定を持ったまま常駐プロセスが停止すると、始めた PC のロールバックと、ほかの PC の変更が予約の期限まで待たされるため（変更の途中は長くても予約の期限の 60 秒ほど）。uninstall で常駐プロセスが停止した PC は、ほかの PC から「応答なし」に見える。leave で left になり常駐プロセスが動いている PC の応答を、ほかの PC が削除の判定（POL-0002-AUTO-SYNC）に数えないようにするため"
   - id: POL-0006-APPLY-PORT
     name: ApplyPort

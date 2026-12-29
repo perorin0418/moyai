@@ -5,11 +5,11 @@ purpose: 複数の Fedora PC で共有ストレージ（/mnt/pool）を組んで
 stories: [STORY-0001-RUST]
 requirements:
   - id: REQ-0001-01-FIRST
-    ears: 利用者が最初の 1 台で sudo moyai install を実行したとき、システムは /etc/moyai/moyai.toml を読み、変更の番号 1 の確定した設定として state.toml に残し、役割に合わせて適用し、常駐プロセスを有効にしなければならない
-    rationale: ストーリー STORY-0001-RUST から：1 つの実行ファイルで、最初の 1 台を設定ファイルから始められるようにする
+    ears: 利用者が最初の 1 台で sudo moyai install を実行したとき、システムは /etc/moyai/moyai.toml を読み、共有ストレージの識別子を新しく作り、自分以外の PC を参加待ちとして変更の番号 1 の確定した設定にして state.toml に残し、参加待ちにした PC を出力に出し、役割に合わせて適用し、常駐プロセスを有効にしなければならない
+    rationale: ストーリー STORY-0001-RUST から：1 つの実行ファイルで、最初の 1 台を設定ファイルから始められるようにする。人から聞いた（STORY-0001-RUST の問い）：最初の 1 台に書かれたほかの PC は参加待ちとして続け、各 PC で moyai join を実行すれば参加できる
     touches:
       context: membership
-      elements: [NodeConfig, PoolConfig, ConfigRevision, INV-0002-REVISION-INCREASES, INV-0012-ROLE-FROM-CONFIG, POL-0006-APPLY-PORT]
+      elements: [NodeConfig, PoolConfig, PoolId, INV-0017-FIRST-OTHERS-PENDING, ConfigRevision, INV-0002-REVISION-INCREASES, INV-0012-ROLE-FROM-CONFIG, POL-0006-APPLY-PORT]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド, 設定ファイル, この PC に置くファイル, systemd]
   - id: REQ-0001-02-APPLY-ORDER
@@ -32,16 +32,16 @@ requirements:
     ears: 公式にも moyai の Releases にも合う RPM が無いか、GitHub の API の回数の上限に当たったとき、システムは理由（上限なら、設定で mergerfs のバージョンを指定する案内）を出し、終了コード 1 で終わり、state.toml に確定した設定を残してはならない
     rationale: AI が決めた：入れられないまま共有ストレージを組みかけた状態を残さず、利用者が直し方を知れるようにするため
     touches:
-      context: provisioning
-      elements: [POL-0101-MERGERFS-INSTALL]
+      context: membership
+      elements: [NodeConfig, initialize_first, POL-0006-APPLY-PORT]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: ["mergerfs の配布物（GitHub Releases）"]
   - id: REQ-0001-05-VALIDATE
-    ears: moyai.toml の内容が規約に合わないとき（IPv4 でない IP、LAN の範囲の外の IP、2.41.0 より古いか x.y.z の形でない mergerfs のバージョン、空きの下限の書き方の誤り、この PC の IP が設定に無い）、システムは何も置かずに理由を出し、終了コード 1 で終わらなければならない
+    ears: moyai.toml の内容が規約に合わないとき（IPv4 でない IP、LAN の範囲の外の IP、2.41.0 より古いか x.y.z の形でない mergerfs のバージョン、空きの下限の書き方の誤り、この PC の IP が設定に無いか参加待ちとして書かれている）、システムは何も置かずに理由を出し、終了コード 1 で終わらなければならない
     rationale: AI が決めた（INV-0011-MEMBERS-IN-LAN・INV-0015-MERGERFS-VERSION-CHECKED）：誤った設定を置いてから失敗すると、取り除く手間が増えるため
     touches:
       context: membership
-      elements: [PoolConfig, LanRange, MinFree, INV-0011-MEMBERS-IN-LAN, INV-0015-MERGERFS-VERSION-CHECKED]
+      elements: [PoolConfig, LanRange, MinFree, INV-0011-MEMBERS-IN-LAN, INV-0015-MERGERFS-VERSION-CHECKED, INV-0017-FIRST-OTHERS-PENDING]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [設定ファイル]
   - id: REQ-0001-06-PRIOR-RECORD
@@ -53,11 +53,11 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
   - id: REQ-0001-07-FRESH
-    ears: 利用者が sudo moyai install --fresh を実行したとき、システムは state.toml の前の記録を捨て、moyai.toml から変更の番号 1 として始めなければならない
+    ears: 利用者が sudo moyai install --fresh を実行したとき、システムは state.toml の以前の記録を捨て、共有ストレージの識別子を新しく作り、moyai.toml から変更の番号 1 として始めなければならない
     rationale: 人から聞いた（STORY-0001-RUST の問い）：新しく作るときは install --fresh で前の記録を捨てて始める
     touches:
       context: membership
-      elements: [NodeConfig, INV-0014-INSTALL-NOT-MEMBER, initialize_first]
+      elements: [NodeConfig, INV-0014-INSTALL-NOT-MEMBER, INV-0016-SAME-POOL, PoolId, initialize_first]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
   - id: REQ-0001-08-NO-SHELL
@@ -74,16 +74,47 @@ requirements:
       context: foundation
       elements: [POL-0401-COMMAND-NO-SHELL]
       contracts: [dnf と rpm, ENV-0007-RPMBUILD]
+  - id: REQ-0001-10-CLIENT
+    ears: 役割が「使うだけ」のとき、システムは NFS の公開を置かず、moyai のポート（8740）だけを LAN の範囲に許可し、ストレージを提供する参加済みの PC のディスクと共有ストレージをマウントしなければならない。どの役割でも、参加待ちの PC を NFS の公開先と束ねるディスクに入れてはならない
+    rationale: ストーリー STORY-0001-RUST から：ディスクを出さない PC も共有ストレージを使えるようにする。AI が決めた（INV-0103-EXPORT-MEMBERS-ONLY）：join していない PC に公開せず、無いディスクを束ねないため
+    touches:
+      context: provisioning
+      elements: [apply_client, NodeProvision, INV-0103-EXPORT-MEMBERS-ONLY, BranchSet]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [systemd, firewalld, "NFS（nfs-utils とカーネルの NFSv4 クライアント）", mergerfs]
+  - id: REQ-0001-11-NEW-UNIT-FAIL
+    ears: 新しく置いた他の PC のディスクの mount ユニットの起動に失敗したとき、システムはそれを適用の失敗に数えず、未接続のまま監視に任せなければならない
+    rationale: AI が決めた（INV-0105-START-NEW-UNITS-ONLY）：join では全 PC に同時に配るので、相手がまだ公開を置いていないことがあり、その度にロールバックしないため
+    touches:
+      context: provisioning
+      elements: [INV-0105-START-NEW-UNITS-ONLY, BranchMount]
+      flows: [FLOW-0001-CONFIG-APPLY, FLOW-0002-BRANCH-SET]
+      contracts: [systemd]
+  - id: REQ-0001-12-README
+    ears: システムの README は、利用者が整える前提（各 PC の IP の固定、全 PC で同じユーザーの UID を一致させる、全 PC で moyai のバージョンを一致させる、信頼できる LAN で使う）、Web 画面は IP のアドレスで開くこと、NFS だけが停止したときは操作が最大 60 秒待たされること、確認した環境（Fedora 44・45 の x86_64、Fedora 45 の aarch64。Fedora 44 の aarch64 は確認していない）と、実機 2 台で測った待ち時間を書かなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：UID は画面に出さず README に全 PC でそろえると書く。AI が決めた：sdh で検査できない前提（field.yaml の out_of_field）を、利用者が読める場所に残すため
+    touches:
+      context: provisioning
+      elements: [POL-0101-MERGERFS-INSTALL]
+      contracts: [moyai コマンド, ENV-0003-NFS-SOFT]
+  - id: REQ-0001-13-OPTIONS
+    ears: moyai install に --config <パス> を付けたとき、システムは /etc/moyai/moyai.toml の代わりにそのファイルを読み、--self <IP> を付けたとき、その IP をこの PC の IP として使わなければならない。--self が無いとき、システムは設定にある IP のうちこの PC のネットワークインターフェースにあるものを使い、1 つに決まらなければ --self を付けるよう出して終了コード 2 で終わらなければならない
+    rationale: AI が決めた：1 台に IP が複数ある PC でも、どの IP で参加するかを利用者が決められるようにするため
+    touches:
+      context: membership
+      elements: [initialize_first, NodeConfig, Member]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド, 設定ファイル]
 acceptance:
   - id: AC-0001-01-FIRST
     requirement: REQ-0001-01-FIRST
-    given: state.toml が無く、moyai.toml に、この PC（192.168.1.10、共有に提供するディレクトリ /srv/pool）と 192.168.1.11 が書かれ、OS のコマンドを記録する偽物に差し替えてある
+    given: state.toml が無く、moyai.toml に、ストレージを提供する PC としてこの PC（192.168.1.10、共有に提供するディレクトリ /srv/pool）と 192.168.1.11 が書かれ、OS のコマンドを記録する偽物に差し替えてある
     when: moyai install を実行する
-    then: 終了コードは 0 で、state.toml の確定した変更の番号は 1、内容は moyai.toml と同じで、moyai.service を有効にするコマンドが実行されている
+    then: 終了コードは 0 で、state.toml の確定した変更の番号は 1、共有ストレージの識別子は UUID、192.168.1.11 は参加待ち（役割はストレージを提供する）として載り、出力に「192.168.1.11 を参加待ちにしました」が出て、moyai.service を有効にするコマンドが実行されている
   - id: AC-0001-02-APPLY-ORDER
     requirement: REQ-0001-02-APPLY-ORDER
-    given: AC-0001-01-FIRST と同じ前提
-    when: moyai install を実行する
+    given: 参加済みの PC として、この PC（192.168.1.10、ストレージを提供）と 192.168.1.11（ストレージを提供）が載った確定した設定（OS のコマンドを記録する偽物に差し替えてある）
+    when: この PC に設定を適用する
     then: 記録したコマンドの順は、mergerfs の用意、firewall-cmd、exportfs、192.168.1.11 の mount ユニットの起動、/mnt/pool の mount ユニットの起動で、公開先は 192.168.1.11 だけ、mount ユニットのオプションに nfsvers=4.2,soft,timeo=100,retrans=5,addr=192.168.1.11 があり、自分のディスクは /srv/pool のまま束ねている
   - id: AC-0001-03-MERGERFS-OFFICIAL
     requirement: REQ-0001-03-MERGERFS
@@ -145,3 +176,33 @@ acceptance:
     given: リリースの GitHub Actions の定義（.github/workflows/release.yml）
     when: 定義を読む
     then: v で始まるタグで動き、x86_64 と aarch64 の moyai の RPM と、Fedora 44・45 向けの mergerfs の RPM を作り、Fedora のコンテナで dnf install して mergerfs で 2 つのディレクトリを束ねてマウントする手順の後に、Releases に置く手順がある
+  - id: AC-0001-15-CLIENT
+    requirement: REQ-0001-10-CLIENT
+    given: この PC（192.168.1.20）が使うだけの PC、192.168.1.10 がストレージを提供する参加済みの PC、192.168.1.11 が参加待ちとして載った確定した設定
+    when: この PC に設定を適用する
+    then: exportfs は実行されず、ファイアウォールの規則は 8740 番だけを許可し、192.168.1.10 の mount ユニットと /mnt/pool の mount ユニットが置かれ、192.168.1.11 の mount ユニットは置かれない
+  - id: AC-0001-16-PENDING-NOT-EXPORTED
+    requirement: REQ-0001-10-CLIENT
+    given: この PC（192.168.1.10、ストレージを提供）と、参加待ちの 192.168.1.11 が載った確定した設定
+    when: この PC に設定を適用する
+    then: NFS の公開先に 192.168.1.11 は無く、user.mergerfs.branches にも 192.168.1.11 のマウント先は無い
+  - id: AC-0001-17-NEW-UNIT-FAIL
+    requirement: REQ-0001-11-NEW-UNIT-FAIL
+    given: 新しく置いた 192.168.1.11 の mount ユニットの systemctl start が失敗する
+    when: 設定を適用する
+    then: 適用は成功として返り、192.168.1.11 の状態は「未接続」である
+  - id: AC-0001-18-README
+    requirement: REQ-0001-12-README
+    given: リポジトリの README.md
+    when: README.md を読む
+    then: IP の固定・UID の一致・moyai のバージョンの一致・信頼できる LAN・IP のアドレスで開くこと・NFS だけが停止したときの最大 60 秒・確認した環境（Fedora 44 の aarch64 は確認していない）・実機 2 台で測った待ち時間の各項目がある
+  - id: AC-0001-19-CONFIG
+    requirement: REQ-0001-13-OPTIONS
+    given: /tmp/test/moyai.toml にだけ設定があり、/etc/moyai/moyai.toml は無い
+    when: moyai install --config /tmp/test/moyai.toml を実行する
+    then: 終了コードは 0 で、state.toml の内容は /tmp/test/moyai.toml と同じである
+  - id: AC-0001-20-SELF
+    requirement: REQ-0001-13-OPTIONS
+    given: この PC のネットワークインターフェースに 192.168.1.10 と 192.168.1.20 があり、どちらも設定に書かれている
+    when: moyai install を --self 無しで実行し、続けて --self 192.168.1.10 を付けて実行する
+    then: 1 回目は終了コード 2 で --self を付ける案内が出て何も置かれず、2 回目は 192.168.1.10 をこの PC として適用する

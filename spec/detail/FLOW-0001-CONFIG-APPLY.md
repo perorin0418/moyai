@@ -2,7 +2,7 @@
 format: sdh/detail@1
 derives_from:
   - { id: FLOW-0001-CONFIG-APPLY, blob: 4f3a1669f7624c03cf21e9c9d247c91f58048f51 }
-  - { id: REL-0001-CONFIG-APPLY, blob: 0f2efec4b43f1539cfbb61e4389394d14dcb79b9 }
+  - { id: REL-0001-CONFIG-APPLY, blob: e83c2e2d4f514f39a7e5f0c4ed22f700cb4d235a }
 ---
 # FLOW-0001-CONFIG-APPLY の詳細
 
@@ -29,3 +29,7 @@ derives_from:
 - **uninstall の後の state.toml**：uninstall しても /etc/moyai の下（moyai.toml と state.toml）は残す（人の答え：設定は uninstall しても残す）。入れ直すときは、最初の 1 台の moyai install なら state.toml を読まずに moyai.toml から変更の番号 1 として始め（state.toml に前に参加していた記録があれば拒み、新しく作るときは moyai install --fresh で前の記録を捨てる。INV-0014-INSTALL-NOT-MEMBER）、join なら取得した設定で state.toml を上書きする。 uninstall すると、state.toml に「参加していない」と残し、常駐プロセスを有効にし直しても古い確定した設定を適用しない。
 - **削除された PC からの通信を拒む**：各 PC は、確定した設定に無い IP からの予約・配布・同期・状態の問い合わせを拒む（E2E-0004-REMOVED-PC）。参加済みの PC からの join の設定の取得は、同期の取得として受ける。参加待ちの PC からは、join の設定の取得と、参加済みにする変更の依頼と、その変更の確定した番号の問い合わせだけを受ける。 join した PC は、join の相手からだけ受ける（join の項）。
 - **moyai のポート**：TCP 8740。Web 画面と PC の間の通信の両方で使う。NFS（2049）と重ならず、Fedora で広く使われる番号と重ならない番号を選んだ。
+- **共有ストレージの識別子**：最初の 1 台の moyai install（--fresh を含む）のたびに UUID を作り、確定した設定と一緒に state.toml に残す。join した PC は join の相手から受け取る。PC の間の通信は、要求に識別子を含め、識別子が違えば「共有ストレージが違う」と拒む。この拒みは自動の同期の削除の判定に数えない（人の答え：install --fresh を元の仲間で削除しないまま実行しても、元の仲間の PC が自分を取り除かない。INV-0016-SAME-POOL）。
+- **最初の 1 台の install に書かれたほかの PC**：自分以外の PC は、ストレージを提供する PC・使うだけの PC として書かれていても、参加待ちとして番号 1 の確定した設定にし、参加待ちにした PC を出力に出す（人の答え。INV-0017-FIRST-OTHERS-PENDING）。参加待ちとして確定するときに、書かれていた役割（ストレージを提供する・使うだけ）を残し、join で参加済みにするときにその役割で載せる。
+- **join が失敗したときの state.toml**：拒まれた・ロールバックされた・予約が切れたときは、state.toml を join を始めたときのまま残す。「参加していない」の記録があった PC は left に、記録が無かった PC は unjoined に戻る（INV-0005-LEFT-APPLIES-NOTHING）。
+- **参加済みの PC での join**：拒み、既に参加済みであることを出す（INV-0018-JOIN-NOT-IDLE）。
