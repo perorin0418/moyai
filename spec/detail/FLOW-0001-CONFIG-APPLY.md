@@ -37,3 +37,4 @@ derives_from:
 - **moyai apply と参加の状態**：確定した設定にある IP の参加済み・参加待ちと役割は変えず、新しい IP は参加待ちにする（INV-0020-APPLY-KEEPS-STATUS）。
 - **ディスクを出す PC**：参加済みのストレージを提供する PC が 1 台以上必要（人の答え。INV-0019-NEEDS-STORAGE）。
 - **join の間の待ち受け**：join する PC は、設定を取得した後、moyai.service を起動し、8740 番を LAN の範囲に許可してから参加済みにする変更を頼む。拒否・ロールバック・予約切れで参加しなければ元に戻す（POL-0008-JOIN-LISTEN）。
+- **コマンドと常駐プロセスの通信**：moyai join は Unix ソケット（/run/moyai/moyai.sock。root だけが接続できる）で常駐プロセスに依頼して結果を待つ。join の途中の状態は常駐プロセスのメモリーに持ち、再起動したら join は中断する（POL-0008-JOIN-LISTEN）。

@@ -104,7 +104,7 @@ requirements:
     rationale: AI が決めた（POL-0008-JOIN-LISTEN）：8740 番が閉じたままだと、join する PC が応答しない PC として扱われ、join が失敗するため
     touches:
       context: membership
-      elements: [POL-0008-JOIN-LISTEN, request_join, receive_distribution]
+      elements: [POL-0008-JOIN-LISTEN, request_join, join_distribution]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [firewalld, systemd, PC の間の通信]
 acceptance:
@@ -193,3 +193,18 @@ acceptance:
     given: B の firewalld が 8740 番を許可しておらず、moyai.service は停止している（OS のコマンドは偽物で記録する）
     when: B で moyai join 192.168.1.10 を実行する
     then: 参加済みにする変更を頼む前に、moyai.service の起動と、LAN の範囲への 8740 番の許可が実行され、続く予約と配布を B が受ける
+  - id: AC-0002-18-LISTEN-ROLLBACK
+    requirement: REQ-0002-13-LISTEN
+    given: moyai.service が停止していた B の join が、ロールバックされる（予約切れの場合も同じように行う）
+    when: B の moyai join が終わる
+    then: 8740 番の許可は取り除かれ、この join が起動した moyai.service は停止し、state.toml は変わらず、終了コードは 1 である
+  - id: AC-0002-19-LISTEN-RUNNING
+    requirement: REQ-0002-13-LISTEN
+    given: 削除されて「参加していない」B は moyai.service が起動したままで、join が拒まれる
+    when: B で moyai join 192.168.1.10 を実行する
+    then: 8740 番の許可は取り除かれ、moyai.service は起動したまま停止されない
+  - id: AC-0002-20-LISTEN-RESTART
+    requirement: REQ-0002-13-LISTEN
+    given: B の join の途中で、moyai.service が再起動する
+    when: 常駐プロセスが起動する
+    then: join の 8740 番の許可は取り除かれ、state.toml は変わらず、moyai join は中断を出して終了コード 1 で終わる
