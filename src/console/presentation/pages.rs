@@ -55,7 +55,7 @@ section,.banner{background:var(--card);border:1px solid var(--line);border-radiu
 .banner h2{margin:0 0 4px}.banner p{margin:2px 0}.banner .hint{font-weight:600;margin-top:6px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
-.tile span{display:block;font-size:12px;color:var(--sub)}
+.tile>span{display:block;font-size:12px;color:var(--sub)}
 .tile strong{font-size:22px;line-height:1.4;overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse}
 th{font-size:12px;font-weight:600;color:var(--sub);text-align:left;padding:0 8px 8px;border-bottom:1px solid var(--line)}
@@ -66,16 +66,17 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sub{display:block;font-size:12px;color:var(--sub)}
 .badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--mute-bg);color:var(--sub);white-space:nowrap}
 .badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.bad{background:var(--bad-bg);color:var(--bad)}
-meter{display:block;width:120px;height:8px;margin-top:4px}
+meter{display:block;width:140px;height:12px;margin-top:4px}
 .forms{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 label{display:block;font-size:13px;font-weight:600;margin-bottom:10px}
-label small{display:block;font-weight:400;color:var(--sub)}
-input[type=text],select{display:block;width:100%;margin-top:4px;padding:9px 10px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+label small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
+input[type=text],select{display:block;width:100%;margin-top:4px;padding:9px 10px;font:inherit;font-weight:400;color:inherit;background:var(--card);border:1px solid var(--sub);border-radius:8px}
+.note{font-size:13px;color:var(--sub);margin:8px 0 12px}
 input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 button,.button{display:inline-block;font:inherit;font-weight:600;padding:9px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);cursor:pointer;text-decoration:none}
 .button.secondary{background:transparent;color:var(--accent)}
 .button.small{font-size:13px;padding:4px 12px}
-.button.danger-link{background:transparent;border-color:var(--line);color:var(--bad)}
+.button.danger-link{background:transparent;border-color:var(--bad);color:var(--bad)}
 button.danger{background:var(--bad);border-color:var(--bad);color:var(--card)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 a{color:var(--accent)}
@@ -90,6 +91,9 @@ tr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-botto
 td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 0}
 tr:last-child td{border:0}
 td::before{content:attr(data-label);font-size:12px;color:var(--sub);flex:none}
+td[data-label=PC]::before,td[data-label=操作]::before{content:none}
+td[data-label=PC]>div{text-align:left}td[data-label=操作]{justify-content:flex-end}
+.button.small{padding:9px 18px}
 td>div{text-align:right;min-width:0}
 meter{margin-left:auto}
 }
@@ -134,11 +138,14 @@ fn node_row(s: &Snapshot, member: &MemberView, node: Option<&NodeStatus>) -> Str
     let is_self = s.view.self_ip == Some(ip);
     let connection = node.map(|n| connection_badge(n.connection)).unwrap_or_default();
     let capacity = node.map(|n| n.capacity).unwrap_or(Capacity::Unknown);
-    let (total, free) = capacity_texts(capacity);
+    let (mut total, mut free) = capacity_texts(capacity);
+    if capacity == Capacity::NotProvided {
+        (total, free) = ("—".into(), "—".into());
+    }
     let bar = match capacity {
         Capacity::Bytes { total, free } if total > 0 => {
             let used = 100 - (u128::from(free.min(total)) * 100 / u128::from(total)) as u64;
-            format!("<meter min=\"0\" max=\"100\" high=\"90\" optimum=\"10\" value=\"{used}\" title=\"使用 {used}%\">使用 {used}%</meter>")
+            format!("<meter min=\"0\" max=\"100\" high=\"90\" optimum=\"10\" value=\"{used}\">使用 {used}%</meter><span class=\"sub\">使用 {used}%</span>")
         }
         _ => String::new(),
     };
@@ -169,6 +176,21 @@ pub fn status(s: &Snapshot, at: DateTime<Local>, banner: Option<&Banner>, values
     for notice in &s.sync.notices {
         body.push_str(&format!("<div class=\"banner warn\" role=\"alert\"><p>{}</p></div>", escape(notice)));
     }
+    let silent: Vec<String> = s
+        .nodes
+        .iter()
+        .filter(|n| n.connection == ConnectionState::Silent)
+        .filter(|n| view.members.iter().any(|m| m.ip == n.ip && m.joined))
+        .map(|n| n.ip.to_string())
+        .collect();
+    if !silent.is_empty() && banner.is_none() {
+        body.push_str(&format!(
+            "<div class=\"banner warn\" role=\"alert\"><h2>{ips} が応答しません</h2><p>{how}、PC の追加や設定の変更はできません。容量と空きの合計には含めていません。</p></div>",
+            ips = silent.join("、"),
+            // 削除の変更も残りの参加済みの全 PC の応答が要るので、2 台以上なら起動が必要
+            how = if silent.len() == 1 { "起動するか削除するまで" } else { "起動するまで" },
+        ));
+    }
     let me = view.self_ip.map(|i| i.to_string()).unwrap_or_default();
     let reload = "<a class=\"button secondary small\" href=\"/\">再読み込み</a>";
     let Some(config) = view.config.as_ref().filter(|_| view.participating) else {
@@ -195,7 +217,7 @@ pub fn status(s: &Snapshot, at: DateTime<Local>, banner: Option<&Banner>, values
     }
     body.push_str("</tbody></table></section>\n");
 
-    if let Some(result) = &s.sync.last_result {
+    if let Some(result) = s.sync.last_result.as_ref().filter(|_| banner.is_none()) {
         let lines: String = result.lines().iter().map(|l| format!("<p>{}</p>", escape(l))).collect();
         let kind = match result.kind {
             ChangeKind::Confirmed => badge("ok", "確定"),
@@ -208,7 +230,7 @@ pub fn status(s: &Snapshot, at: DateTime<Local>, banner: Option<&Banner>, values
 
     let selected = |v: &str| if values.role == v { " selected" } else { "" };
     body.push_str(&format!(
-        "<div class=\"forms\"><section><h2>PC を追加する</h2><form method=\"post\" action=\"/add\"><input type=\"hidden\" name=\"revision\" value=\"{revision}\"><label>IP アドレス<small>追加した後、その PC で sudo moyai join {me} を実行します</small><input type=\"text\" name=\"ip\" value=\"{ip}\" placeholder=\"192.168.1.12\" inputmode=\"decimal\" autocomplete=\"off\" required></label><label>役割<select name=\"role\"><option value=\"storage\"{storage}>ストレージを提供する</option><option value=\"client\"{client}>使うだけ</option></select></label><button type=\"submit\">参加待ちとして追加</button></form></section>\n",
+        "<div class=\"forms\"><section><h2>PC を追加する</h2><form method=\"post\" action=\"/add\"><input type=\"hidden\" name=\"revision\" value=\"{revision}\"><label>IP アドレス<small>追加した後、その PC で sudo moyai join {me} を実行します</small><input type=\"text\" name=\"ip\" value=\"{ip}\" placeholder=\"例：192.168.1.20\" inputmode=\"decimal\" autocomplete=\"off\" required></label><label>役割<select name=\"role\"><option value=\"storage\"{storage}>ストレージを提供する</option><option value=\"client\"{client}>使うだけ</option></select></label><p class=\"note\">参加済みのすべての PC が起動しているときだけ反映します。数分かかることがあるので、終わるまで画面を閉じないでください。</p><button type=\"submit\">参加待ちとして追加</button></form></section>\n",
         ip = escape(&values.ip),
         storage = selected("storage"),
         client = selected("client"),
@@ -216,11 +238,10 @@ pub fn status(s: &Snapshot, at: DateTime<Local>, banner: Option<&Banner>, values
     let lan = values.lan_range.clone().unwrap_or_else(|| config.lan_range.to_string());
     let min = values.min_free.clone().unwrap_or_else(|| config.min_free.to_string());
     body.push_str(&format!(
-        "<section><h2>全 PC の設定を変える</h2><form method=\"post\" action=\"/settings\"><input type=\"hidden\" name=\"revision\" value=\"{revision}\"><label>LAN の範囲<small>この範囲からの接続だけを許可します</small><input type=\"text\" name=\"lan_range\" value=\"{lan}\" autocomplete=\"off\" required></label><label>空きの下限<small>空きがこれ未満のディスクには、新しいファイルを置きません（例：20G）</small><input type=\"text\" name=\"min_free\" value=\"{min}\" autocomplete=\"off\" required></label><button type=\"submit\">全 PC に反映</button></form></section></div>\n",
+        "<section><h2>全 PC の設定を変える</h2><form method=\"post\" action=\"/settings\"><input type=\"hidden\" name=\"revision\" value=\"{revision}\"><label>LAN の範囲<small>この範囲からの接続だけを許可します</small><input type=\"text\" name=\"lan_range\" value=\"{lan}\" autocomplete=\"off\" required></label><label>空きの下限<small>空きがこれ未満のディスクには、新しいファイルを置きません（例：20G）</small><input type=\"text\" name=\"min_free\" value=\"{min}\" autocomplete=\"off\" required></label><p class=\"note\">参加済みのすべての PC が起動しているときだけ反映します。数分かかることがあるので、終わるまで画面を閉じないでください。</p><button type=\"submit\">全 PC に反映</button></form><p class=\"note\">パスは設定ファイル /etc/moyai/moyai.toml を書き換えて <code>sudo moyai apply</code> で変えます。</p></section></div>\n",
         lan = escape(&lan),
         min = escape(&min),
     ));
-    body.push_str("<footer>変更は、参加済みのすべての PC が起動しているときだけ反映できます。反映には数分かかることがあります。終わるまで画面を閉じずにお待ちください。パスは設定ファイル /etc/moyai/moyai.toml を書き換えて <code>sudo moyai apply</code> で変えます。</footer>");
     document("moyai", reload, &body)
 }
 
@@ -231,14 +252,15 @@ pub fn confirm_removal(s: &Snapshot, member: &MemberView) -> String {
         && s.nodes.iter().any(|n| n.ip == ip && n.connection == ConnectionState::Silent);
     let mut points = Vec::new();
     if member.storage {
-        points.push(format!("{ip} のディスクにあるファイルは、共有ストレージから見えなくなります。ファイルは {ip} に残ります。"));
+        points.push(format!("{ip} のディスクにあるファイルは、共有ストレージから見えなくなります。ファイルは消えず、{ip} に残ります。"));
     }
     if silent {
         points.push(format!("{ip} は応答していません。{ip} の中のマウントと設定は、ここからは取り除けません。"));
     } else {
         points.push(format!("{ip} が応答すれば、moyai が置いたマウントと公開を取り除きます。データと設定ファイルは残ります。"));
     }
-    points.push(format!("後で参加し直すには、参加待ちとして追加してから、{ip} で sudo moyai join を実行します。"));
+    let me = s.view.self_ip.map(|i| i.to_string()).unwrap_or_default();
+    points.push(format!("後で参加し直すには、参加待ちとして追加してから、{ip} で sudo moyai join {me} を実行します。"));
     let list: String = points.iter().map(|p| format!("<li>{}</li>", escape(p))).collect();
     let revision = s.sync.revision.map(|r| r.0).unwrap_or(0);
     let body = format!(

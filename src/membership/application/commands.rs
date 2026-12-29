@@ -181,7 +181,7 @@ impl Membership {
         }
         let Some(report) = link.join(peer, self_ip) else {
             return Err(CommandError::failed(
-                "常駐プロセスとの接続が切れました。結果は moyai status で確認してください",
+                "常駐プロセスとの接続が切断されました。結果は moyai status で確認してください",
             ));
         };
         if report.success {

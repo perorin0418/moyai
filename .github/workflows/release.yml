@@ -1,0 +1,83 @@
+# v で始まるタグを push すると、moyai と mergerfs の RPM を作り、Fedora のコンテナで入れて動くことを
+# 確かめてから Releases に置く。
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { fedora: "44", image: "fedora:44", arch: x86_64, runner: ubuntu-latest }
+          - { fedora: "45", image: "fedora:45", arch: x86_64, runner: ubuntu-latest }
+          - { fedora: "44", image: "fedora:44", arch: aarch64, runner: ubuntu-24.04-arm }
+          - { fedora: "45", image: "fedora:45", arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: ${{ matrix.image }}
+      # mergerfs のマウントを確かめるために、特権と /dev/fuse が要る
+      options: --privileged --device /dev/fuse
+    steps:
+      - name: ビルドに要るものを入れる
+        run: dnf install -y git rpm-build cargo rust gcc gcc-c++ make which libatomic systemd-rpm-macros
+
+      - uses: actions/checkout@v4
+
+      - name: moyai の RPM を作る
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -qx "version = \"$version\"" Cargo.toml || { echo "タグと Cargo.toml の版が違います"; exit 1; }
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mkdir -p "$HOME/rpmbuild/SOURCES" dist
+          git archive --prefix="moyai-$version/" -o "$HOME/rpmbuild/SOURCES/moyai-$version.tar.gz" HEAD
+          rpmbuild -bb packaging/moyai.spec --define "moyai_version $version"
+          cp "$HOME"/rpmbuild/RPMS/*/moyai-*.rpm dist/
+
+      - name: mergerfs の RPM を作る
+        run: packaging/build-mergerfs.sh dist
+
+      - name: 入れてマウントできることを確かめる
+        run: |
+          cd dist
+          dnf install -y ./*.rpm
+          moyai --version
+          mkdir -p /tmp/a /tmp/b /tmp/pool
+          echo a > /tmp/a/from-a
+          echo b > /tmp/b/from-b
+          mount -t mergerfs /tmp/a:/tmp/b /tmp/pool
+          test -f /tmp/pool/from-a
+          test -f /tmp/pool/from-b
+          umount /tmp/pool
+
+      # 同じ名前の RPM が重ならないように、環境ごとに分けて渡す
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm-fedora${{ matrix.fedora }}-${{ matrix.arch }}
+          path: dist/*.rpm
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Releases に置く
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.rpm --title "$GITHUB_REF_NAME" --generate-notes

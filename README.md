@@ -1,6 +1,6 @@
 # moyai
 
-複数の Fedora PC のディスクを束ねて、全 PC から同じ共有ストレージ（`/mnt/pool`）として使うためのセットアップスクリプトです。mergerfs と NFSv4 を使います。
+複数の Fedora PC のディスクを束ねて、全 PC から同じ共有ストレージ（`/mnt/pool`）として使うためのツールです。mergerfs（複数のディレクトリを 1 つに見せるファイルシステム）と NFSv4（ほかの PC のディスクをマウントする仕組み）を使います。
 
 ## 構成
 
@@ -11,63 +11,128 @@ PC-C: /srv/disk ─┘   自分のディスクと合わせて mergerfs で /mnt/
 PC-D: （提供なし）    PC-A〜C のディスクをマウントして /mnt/pool に束ねる（使うだけ）
 ```
 
-- 全 PC が対等で、まとめ役はいません。1台が止まっても、残りの PC で使い続けられます。
-- 新しいファイルやディレクトリは、親ディレクトリがあるディスクのうち空きが一番多い所に作られます（`epmfs`）。そのため、**最上位に作ったディレクトリ（プロジェクト）単位で1台のディスクにまとまります**。PC が止まったときに影響を受けるのは、その PC にあるプロジェクトだけです。
-- 各ディスクの中身は普通のファイルです（`/srv/disk/pool-data/`）。mergerfs が壊れても、ファイルを直接取り出せます。
+- 全 PC が対等で、まとめ役はいません。1 台が止まっても、残りの PC で使い続けられます。
+- 新しいファイルやディレクトリは、親ディレクトリがあるディスクのうち空きが最も多い所に作られます。そのため、最上位に作ったディレクトリ（プロジェクト）単位で 1 台のディスクにまとまります。
+- 各ディスクの中身は普通のファイルです（`/srv/disk/pool-data/`）。
+- 参加する PC の追加と削除・LAN の範囲・空きの下限は、どれか 1 台の Web 画面から変えると全 PC に反映されます。
 
-## 準備
+## 使う前に整えること
 
-1. 各 PC の IP アドレスを固定します（ルーターの DHCP 予約など）。
-2. 共有に使うディレクトリを各 PC に用意します（既定は `/srv/disk`。大きいディスクをここにマウントしておくのがおすすめです）。
-3. **全 PC で、同じユーザーの UID をそろえます**（`id -u` で確認）。そろっていないと権限が合いません。
-4. `pool.conf` の `LAN_CIDR` と `NODES` を書き換え、全 PC に同じ内容で置きます。
-   - ストレージを提供せずに使うだけの PC は、`NODES` ではなく `CLIENTS` に書きます。この PC では `/srv/disk` は不要で、NFS の公開もファイアウォールの変更もしません。
-   - `CLIENTS` を後から追加・削除したときは、`NODES` の全 PC でも `install` をやり直してください（公開先が更新されます。使用中の `/mnt/pool` は付け直しません）。
+- 各 PC の **IP アドレスを固定** してください（ルーターの DHCP 予約など）。
+- 全 PC で、同じユーザーの **UID を一致** させてください（`id -u` で確認します）。一致していないと、ファイルの権限が合いません。
+- 全 PC の **moyai のバージョンを一致** させてください。形式が違うバージョンの間では、設定を変えられません。
+- **信頼できる LAN** で使ってください。NFS は認証なしで、参加している PC の IP に公開します（`no_root_squash`）。Web 画面にも認証はありません。
+- 共有に使うディレクトリ（既定は `/srv/disk`）を各 PC に用意します。大きいディスクをここにマウントしておくのがおすすめです。
 
-## 使い方
+## 入れる・更新する
+
+[Releases](https://github.com/perorin0418/moyai/releases) にある、その PC の Fedora とアーキテクチャに合う RPM の URL を指定します。入れるときも更新するときも同じコマンドです。
 
 ```bash
-# 全 PC で実行（順番は問いません。後から install した PC にも自動で再接続します）
-sudo ./setup-pool.sh install
-
-# どれか1台で1回、使うユーザーに書き込み権限を与える
-sudo chown "$USER": /mnt/pool
-
-# 状態の確認
-sudo ./setup-pool.sh status
-
-# 取り除く（データは残します）
-sudo ./setup-pool.sh uninstall
+sudo dnf install <RPM の URL>
 ```
 
-この PC が `NODES` / `CLIENTS` のどれか自動で判定できないときは、`--self 192.168.1.11` のように指定してください。
+更新すると常駐プロセス（`moyai.service`）は再起動し、共有ストレージはマウントしたままです。全 PC を同じバージョンにしてください。
+
+mergerfs は Fedora の公式リポジトリに無いので、`moyai install`・`moyai join` が、公式の GitHub Releases（無ければ moyai の Releases）から入れます。
+
+## 始める
+
+### 1 台目
+
+`/etc/moyai/moyai.toml` を書きます。
+
+```toml
+lan_range = "192.168.1.0/24"                  # 接続を許可する範囲（必須）
+storage = ["192.168.1.10", "192.168.1.11"]    # ディスクを提供する PC
+clients = []                                   # 使うだけの PC
+
+# 以下は省略できます（値は既定）
+disk_dir = "/srv/disk"          # 共有に提供するディレクトリ
+pool_dir = "/mnt/pool"          # 共有ストレージのマウント先
+branch_dir = "/mnt/branches"    # ほかの PC のディスクのマウント先
+min_free = "20G"                # 空きがこれ未満のディスクには新しいファイルを置かない
+# mergerfs_version = "2.41.1"  # 指定しなければ新しいものを入れる（2.41.0 以上）
+```
+
+```bash
+sudo moyai install
+
+# どれか 1 台で 1 回、使うユーザーに書き込み権限を与える
+sudo chown <ユーザー>:<グループ> /mnt/pool
+```
+
+この PC の IP が 1 つに決まらないときは `--self <IP>`、別の設定ファイルを使うときは `--config <パス>` を付けます。
+
+`/mnt/pool` は root の所有で作られるので、`chown` をしないと一般ユーザーは書き込めません。後から参加した PC のディスクの `pool-data` も root の所有なので、そのディスクに最初に置くファイルが権限で失敗するときは、その PC で `sudo chown <ユーザー>:<グループ> /srv/disk/pool-data` を実行してください。
+
+### 2 台目以降
+
+1. 参加している PC の Web 画面で、追加する PC の IP と役割を入れて追加します（参加待ちになります）。
+2. 追加する PC で moyai を入れ、次を実行します。
+
+```bash
+sudo moyai join <参加中の PC の IP>
+```
+
+## Web 画面
+
+ブラウザーで `http://<PC の IP アドレス>:8740/` を開きます。**IP アドレスの URL で開いてください。** PC の名前で開いた画面からは、設定を変えられません。
+
+- 参加する PC の接続の状態・容量・空き、設定が全 PC で一致しているかを確認できます。画面は自動では更新しないので、「再読み込み」を押します。
+- 参加する PC の追加と削除・LAN の範囲・空きの下限を変えられます。変更は、参加済みの全 PC が起動しているときだけ反映します。失敗した PC があれば、全 PC を変更前に戻します。
+
+パスと mergerfs のバージョンは、1 台で `/etc/moyai/moyai.toml` を書き換えて、`sudo moyai apply` で全 PC に配ります（ファイルの `revision` の行は、書き換えないでください）。PC の削除は Web 画面で行います。
+
+## コマンド
+
+| コマンド | すること |
+|---|---|
+| `sudo moyai install [--config <パス>] [--self <IP>] [--fresh]` | 最初の 1 台を作る。`--fresh` は、前の参加の記録を捨てて作り直す |
+| `sudo moyai join <IP> [--self <IP>]` | 参加待ちの PC を参加させる。`uninstall` した PC が元の仲間に戻るときにも使う |
+| `sudo moyai apply [--config <パス>]` | 書き換えた設定ファイルを全 PC に配る |
+| `moyai status` | PC の状態と、設定の状態を表示する |
+| `sudo moyai uninstall` | moyai が置いたマウント・公開・ファイアウォールの規則を取り除く。データと `/etc/moyai` は残す |
+
+RPM を削除する（`dnf remove moyai`）前に、`sudo moyai uninstall` を実行してください。mergerfs は残るので、不要なら `sudo dnf remove mergerfs` で削除します。
+
+`setup-pool.sh` で作った環境から移るときは、先に全 PC で `sudo ./setup-pool.sh uninstall` を実行してください（`/srv/disk/pool-data` のデータは、そのまま使えます）。
+
+## PC が止まったとき
+
+- PC の電源やネットワークが切れると、ほかの PC は 5 秒ごとの確認で気づき、そのディスクを切り離します。戻れば自動で再マウントします。
+- NFS のサービスだけが停止して PC は応答する場合など、切り離しより先にファイルを操作すると、操作が **最大 60 秒** 待たされ、エラーになることがあります。
 
 ## 作られるもの
 
 | 種類 | 場所 |
 |---|---|
-| NFS の公開設定 | `/etc/exports.d/pool-node.exports`（参加している PC にだけ公開） |
-| 他の PC のディスクのマウント | `/mnt/branches/<IP>`（systemd の mount ユニット） |
+| 設定ファイルと記録 | `/etc/moyai/` |
+| NFS の公開設定 | `/etc/exports.d/moyai.exports` |
+| ほかの PC のディスクのマウント | `/mnt/branches/<IP>`（systemd の mount ユニット） |
 | 共有ストレージ | `/mnt/pool`（systemd の mount ユニット、mergerfs） |
-| 監視サービス | `pool-branch-watch.service`。応答しない PC を数秒で切り離し、復帰したら再マウントする |
-| ファイアウォール | firewalld で `LAN_CIDR` からの NFS（2049/tcp）を許可 |
-| mergerfs 本体 | GitHub 配布の RPM（Fedora の公式リポジトリにはないため） |
+| 常駐プロセス | `moyai.service`（監視・同期・Web 画面） |
+| ファイアウォール | firewalld で、LAN の範囲からの NFS と 8740 番を許可 |
 
 ## 注意
 
-- **複製はありません。** ディスクが壊れると、そのディスクにあったデータは失われます。大事なデータは別途バックアップしてください。
+- **複製はありません。** ディスクが壊れると、そのディスクにあったデータは失われます。大事なデータは別にバックアップしてください。
 - **同じ git リポジトリを複数の PC で同時に操作しないでください。** 作業を分けるときは、PC ごとに `git worktree` や clone を分けます。
-- PC が止まった直後の数秒（監視サービスが気づくまで）は、その PC のディスクへの操作が待たされることがあります。
-- NFS は認証なしで LAN に公開します（`no_root_squash`。参加している PC の IP にだけ許可）。信頼できない機器がある LAN では使わないでください。
 
-## 動作確認済みの内容
+## 対応環境と確認の状況
 
-Fedora 44（WSL2 上、1台で2ノード分を模擬）で次を確認しました。
+対象の環境は、Fedora 44・45 の x86_64 と、Fedora 45 の aarch64 です。Fedora 44 の aarch64 は確認していません。
 
-- install、status、uninstall
-- 共有ストレージ上での git 操作（commit、mv、300 ファイル、gc、fsck）
-- 再起動後の自動マウント
-- ノード停止時の切り離しと、復帰時の再マウント
+このバージョンの自動テストは、OS のコマンド・時計・ネットワークを偽物に差し替えて実行しています。実機と、本物の mergerfs を使う環境テスト（`tests/environment.rs`）での確認は、まだ記録がありません。
 
-実機の複数台での確認、firewalld、SELinux の設定は未確認です。
-`CLIENTS`（使うだけの PC）は、役割の判定・マウント先・公開先の振り分けだけを確認しています。実際のマウントは未確認です。
+実機 2 台で測った待ち時間（PC を止めてから、共有ストレージの操作が再開するまで）は、**未測定** です。
+
+## 開発
+
+```bash
+cargo test
+# root・/dev/fuse・mergerfs がある Fedora で、本物の mergerfs の挙動を確認する
+cargo test --test environment -- --include-ignored
+# Web 画面の見本の HTML を書き出す
+MOYAI_SCREENS=/tmp/moyai-screens cargo test --test feat_0007_status screens
+```

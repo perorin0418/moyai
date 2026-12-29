@@ -386,10 +386,13 @@ impl Host for FakeHost {
     }
 }
 
+/// (状態コード, x-ratelimit-remaining, 本文)
+pub type Page = (u16, Option<String>, Vec<u8>);
+
 #[derive(Default)]
 pub struct FakeWeb {
-    /// URL → (状態コード, x-ratelimit-remaining, 本文)。無い URL は 404
-    pub pages: Mutex<HashMap<String, (u16, Option<String>, Vec<u8>)>>,
+    /// URL → 応答。無い URL は 404
+    pub pages: Mutex<HashMap<String, Page>>,
     pub requested: Mutex<Vec<String>>,
 }
 
