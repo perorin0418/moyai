@@ -515,3 +515,81 @@ fn ac_0002_23_lost_state() {
     assert!(b.out.text().contains("削除して、参加待ちとして追加し直してください"));
     assert!(b.read("/etc/moyai/state.toml").is_none());
 }
+
+/// 参加中に uninstall した B の join が、適用の前後で止まった
+#[test]
+fn ac_0002_07_rejoin_after_removed_restart() {
+    let (_w, _a, b, _c) = left_b(false);
+    joining(&b, join_context(three(4)));
+    b.app.membership.startup();
+    println!("実際: B の状態={:?}、ユニット={:?}", b.state().state(), mount_units(&b));
+    assert_eq!(b.state().state(), NodeConfigState::Left);
+    assert!(mount_units(&b).is_empty());
+}
+
+/// 配布を受けた後、相手が一時的に応答しない間は取り除かず、次の回でやり直す
+#[test]
+fn ac_0002_21_restart_peer_silent() {
+    let w = World::new();
+    let a = w.node(A);
+    a.set_member(&two(6));
+    let mut context = join_context(fetched());
+    context.pending = Some(two(5));
+    let b = listening(&w, context);
+    w.net.set_down(A, true);
+    b.app.membership.startup();
+    b.app.membership.tick();
+    assert_eq!(b.state().state(), NodeConfigState::JoinPending);
+    assert!(!firewall(&b).is_empty());
+    w.net.set_down(A, false);
+    b.app.membership.tick();
+    println!("実際: B の番号={}、状態={:?}", b.revision(), b.state().state());
+    assert_eq!(b.revision(), 6);
+    assert_eq!(b.state().state(), NodeConfigState::Idle);
+}
+
+/// 確定した番号の適用に失敗しても、次の回でやり直す
+#[test]
+fn ac_0002_21_restart_apply_retry() {
+    let w = World::new();
+    let a = w.node(A);
+    a.set_member(&two(6));
+    let b = listening(&w, join_context(fetched()));
+    b.runner.rule_times("exportfs -ra", Behavior::Fail("boom"), 1);
+    b.app.membership.startup();
+    assert!(b.state().join.as_ref().is_some_and(|j| j.pending.is_some()), "適用の前に記録する");
+    b.app.membership.tick();
+    assert_eq!(b.state().state(), NodeConfigState::Idle);
+    assert_eq!(b.revision(), 6);
+}
+
+fn raw_request(address: std::net::SocketAddr, request: &str) -> String {
+    use std::io::{Read, Write};
+    let mut stream = std::net::TcpStream::connect(address).unwrap();
+    stream.write_all(request.as_bytes()).unwrap();
+    let mut reply = String::new();
+    let _ = stream.read_to_string(&mut reply);
+    reply
+}
+
+#[test]
+fn ac_0002_08_server_limits() {
+    let local: Ipv4Addr = "127.0.0.1".parse().unwrap();
+    let address = serve((local, 0).into(), Arc::new(|r| Response::json(200, r.body))).unwrap();
+    let ok = raw_request(address, "POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 3\r\n\r\nabc");
+    assert!(ok.starts_with("HTTP/1.1 200") && ok.ends_with("abc"), "{ok}");
+    let large = raw_request(address, "POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 1048577\r\n\r\nabc");
+    assert!(large.starts_with("HTTP/1.1 413"), "{large}");
+    // 送り切らない接続は、上限の時間で閉じる。その間も、上限の数を超える接続は受けない
+    let slow: Vec<_> = (0..64).map(|_| std::net::TcpStream::connect(address).unwrap()).collect();
+    std::thread::sleep(Duration::from_millis(300));
+    let over = raw_request(address, "");
+    assert!(over.starts_with("HTTP/1.1 503"), "{over}");
+    let started = Instant::now();
+    use std::io::Read;
+    let mut stream = &slow[0];
+    stream.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
+    assert_eq!(stream.read(&mut [0u8; 1]).unwrap(), 0);
+    println!("実際: 閉じるまで={:?}", started.elapsed());
+    assert!(started.elapsed() < Duration::from_secs(20));
+}

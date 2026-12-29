@@ -99,3 +99,39 @@ fn ac_0008_05_unjoined() {
     assert_eq!(a.command(&["install"]), 0);
     assert!(!a.out.text().contains("前に参加していた記録"));
 }
+
+#[test]
+fn ac_0008_01_daemon_reload_after_dropin() {
+    let (_w, a) = applied();
+    assert_eq!(a.command(&["uninstall"]), 0);
+    let lines = a.runner.lines();
+    let exportfs = lines.iter().position(|l| l == "exportfs -ra").unwrap();
+    let before = &lines[..exportfs];
+    assert_eq!(before.last().map(String::as_str), Some("systemctl daemon-reload"), "{lines:?}");
+}
+
+#[test]
+fn ac_0008_01_firewalld_stopped() {
+    let (_w, a) = applied();
+    a.runner.rule_times("is-active -q firewalld", Behavior::Fail(""), 1);
+    assert_eq!(a.command(&["uninstall"]), 0);
+    assert!(a.read("/etc/moyai/firewall.rules").is_some());
+    assert!(a.out.text().contains("規則を取り除けません"));
+    assert_eq!(a.command(&["uninstall"]), 0);
+    assert!(a.read("/etc/moyai/firewall.rules").is_none());
+    assert!(a.runner.state.lock().unwrap().rules_in_firewall.is_empty());
+}
+
+/// reload に失敗したら、次の適用でもう一度 reload する
+#[test]
+fn ac_0008_01_firewall_reload_retried() {
+    let w = World::new();
+    let a = w.node(A);
+    a.set_member(&two(3));
+    a.runner.rule_times("firewall-cmd --reload", Behavior::Fail("boom"), 1);
+    assert!(a.apply(&two(3)).is_err());
+    assert!(a.read("/etc/moyai/firewall.rules").is_some());
+    a.runner.clear_calls();
+    a.apply(&two(3)).unwrap();
+    assert!(a.runner.ran("firewall-cmd --reload"));
+}

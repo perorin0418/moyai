@@ -47,7 +47,7 @@ lan_range = "192.168.1.0/24"                  # 接続を許可する範囲（�
 storage = ["192.168.1.10", "192.168.1.11"]    # ディスクを提供する PC
 clients = []                                   # 使うだけの PC
 
-# 以下は省略できます（値は既定）
+# 以下は省略できます（install では、省くと次の値になります）
 disk_dir = "/srv/disk"          # 共有に提供するディレクトリ
 pool_dir = "/mnt/pool"          # 共有ストレージのマウント先
 branch_dir = "/mnt/branches"    # ほかの PC のディスクのマウント先
@@ -82,7 +82,7 @@ sudo moyai join <参加中の PC の IP>
 - 参加する PC の接続の状態・容量・空き、設定が全 PC で一致しているかを確認できます。画面は自動では更新しないので、「再読み込み」を押します。
 - 参加する PC の追加と削除・LAN の範囲・空きの下限を変えられます。変更は、参加済みの全 PC が起動しているときだけ反映します。失敗した PC があれば、全 PC を変更前に戻します。
 
-パスと mergerfs のバージョンは、1 台で `/etc/moyai/moyai.toml` を書き換えて、`sudo moyai apply` で全 PC に配ります（ファイルの `revision` の行は、書き換えないでください）。PC の削除は Web 画面で行います。
+パスと mergerfs のバージョンは、1 台で `/etc/moyai/moyai.toml` を書き換えて、`sudo moyai apply` で全 PC に配ります（ファイルの `revision` の行は、書き換えないでください）。`apply` では、省いた項目は今の値のままです（`mergerfs_version` の指定をやめるときは `mergerfs_version = ""` と書きます）。PC の削除は Web 画面で行います。
 
 ## コマンド
 

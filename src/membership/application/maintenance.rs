@@ -77,7 +77,33 @@ impl Membership {
         }
         let Ok(_applying) = self.repo.apply_lock() else { return };
         match self.apply.apply(config, self_ip) {
-            Ok(lines) => lines.iter().for_each(|l| self.out.info(l)),
+            Ok(lines) => {
+                lines.iter().for_each(|l| self.out.info(l));
+                self.restored();
+            }
+            Err(e) => self.out.error(&e),
+        }
+    }
+
+    fn restored(&self) {
+        if let Err(e) = self.update(|n| n.restore = false) {
+            self.out.error(&e);
+        }
+    }
+
+    /// 復元に失敗した確定した設定を、もう一度適用する
+    fn retry_restore(&self) {
+        let Ok(_applying) = self.repo.apply_lock() else { return };
+        let node = self.load();
+        let (Some(config), Some(self_ip)) = (&node.confirmed, node.self_ip) else { return };
+        if !node.restore || node.state() != NodeConfigState::Idle {
+            return;
+        }
+        match self.apply.apply(config, self_ip) {
+            Ok(lines) => {
+                lines.iter().for_each(|l| self.out.info(l));
+                self.restored();
+            }
             Err(e) => self.out.error(&e),
         }
     }
@@ -105,7 +131,12 @@ impl Membership {
             NodeConfigState::Pending if node.reservation.as_ref().is_none_or(|r| r.expired(now)) => {
                 self.recover_unconfirmed()
             }
-            NodeConfigState::Idle => self.auto_sync(&node),
+            NodeConfigState::Idle => {
+                if node.restore {
+                    self.retry_restore();
+                }
+                self.auto_sync(&self.load())
+            }
             _ => {}
         }
     }
@@ -150,7 +181,13 @@ impl Membership {
         let ok = applied.is_ok();
         let saved = config.clone();
         let _ = self.update(|n| {
-            let _ = if ok { n.recover_unconfirmed(saved) } else { n.roll_back(None).map(|_| ()) };
+            let _ = if ok {
+                n.recover_unconfirmed(saved)
+            } else {
+                // 予約は解いてほかの変更を受けられるようにし、復元は次の回でやり直す
+                n.restore = true;
+                n.roll_back(None).map(|_| ())
+            };
         });
         if ok {
             self.write_file(&config, Some(&current));
@@ -218,7 +255,7 @@ impl Membership {
         let saved = self.update(|n| {
             let ok = n.sync(config.clone()).is_ok();
             if ok {
-                n.result = Some(result.clone());
+                n.result = Some(result.clone().keeping_failure(n.result.as_ref()));
             }
             ok
         });

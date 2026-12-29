@@ -428,3 +428,28 @@ fn ac_0001_26_units_enabled_for_boot() {
         assert!(ran);
     }
 }
+
+#[test]
+fn ac_0001_01_hand_written_file_kept() {
+    let toml = format!("# 手で書いたコメント\n{INSTALL_TOML}");
+    let (_w, a) = first(&toml);
+    assert_eq!(a.command(&["install"]), 0);
+    let copy = a.fs.list("/etc/moyai").into_iter().find(|n| n.starts_with("moyai.toml.unapplied-"));
+    let copy = copy.expect("コピーがありません");
+    assert_eq!(a.read(&format!("/etc/moyai/{copy}")).unwrap(), toml);
+}
+
+#[test]
+fn ac_0001_06_broken_state() {
+    let (_w, a) = first(INSTALL_TOML);
+    a.write("/etc/moyai/state.toml", "broken = [");
+    for command in [&["install"][..], &["install", "--fresh"], &["uninstall"], &["status"], &["apply"]] {
+        a.out.clear();
+        assert_eq!(a.command(command), 1, "{command:?}");
+        assert!(a.out.text().contains("/etc/moyai/state.toml を読み書きできません"), "{command:?}");
+    }
+    let html = a.get("/");
+    assert!(html.contains("この PC の記録を読めません") && !html.contains("参加していません"));
+    assert!(a.runner.calls().is_empty());
+    assert_eq!(a.read("/etc/moyai/state.toml").as_deref(), Some("broken = ["));
+}

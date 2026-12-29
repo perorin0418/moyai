@@ -1,5 +1,9 @@
 //! OS のコマンドの実行（POL-0401-COMMAND-NO-SHELL）。シェルを通さず、引数を 1 つずつ渡し、上限の時間を付ける。
+use nix::sys::signal::{killpg, Signal};
+use nix::unistd::Pid;
 use std::io::Read;
+use std::os::unix::process::CommandExt;
+use std::sync::mpsc::{channel, Receiver};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -49,26 +53,31 @@ impl CommandRunner for ProcessRunner {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
+            // 孫プロセスもまとめて停止できるようにする
+            .process_group(0)
             .spawn()
             .map_err(|_| CommandError::NotStarted(program.to_string()))?;
-        fn drain<R: Read + Send + 'static>(pipe: Option<R>) -> std::thread::JoinHandle<String> {
+        fn drain<R: Read + Send + 'static>(pipe: Option<R>) -> Receiver<String> {
+            let (tx, rx) = channel();
             std::thread::spawn(move || {
                 let mut buf = Vec::new();
                 if let Some(mut p) = pipe {
                     let _ = p.read_to_end(&mut buf);
                 }
-                String::from_utf8_lossy(&buf).into_owned()
-            })
+                let _ = tx.send(String::from_utf8_lossy(&buf).into_owned());
+            });
+            rx
         }
         let out = drain(child.stdout.take());
         let err = drain(child.stderr.take());
         let deadline = Instant::now() + timeout;
+        let group = Pid::from_raw(child.id() as i32);
         let status = loop {
             match child.try_wait() {
                 Ok(Some(status)) => break status,
                 Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(10)),
                 _ => {
-                    let _ = child.kill();
+                    let _ = killpg(group, Signal::SIGKILL);
                     // 中断できない状態（NFS の待ちなど）のプロセスは、終了を待たずに返す
                     std::thread::spawn(move || {
                         let _ = child.wait();
@@ -77,10 +86,28 @@ impl CommandRunner for ProcessRunner {
                 }
             }
         };
-        Ok(CommandOutput {
-            code: status.code().unwrap_or(-1),
-            stdout: out.join().unwrap_or_default(),
-            stderr: err.join().unwrap_or_default(),
-        })
+        // 孫プロセスがパイプを持ち続けても、上限の時間で打ち切る
+        let read = |rx: Receiver<String>| {
+            rx.recv_timeout(deadline.saturating_duration_since(Instant::now())).map_err(|_| {
+                let _ = killpg(group, Signal::SIGKILL);
+                CommandError::TimedOut(program.to_string())
+            })
+        };
+        Ok(CommandOutput { code: status.code().unwrap_or(-1), stdout: read(out)?, stderr: read(err)? })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grandchild_holding_the_pipe_is_stopped() {
+        for script in ["sleep 30 & echo a", "sleep 30 & sleep 30"] {
+            let started = Instant::now();
+            let result = ProcessRunner.run("sh", &["-c", script], Duration::from_millis(500));
+            assert!(matches!(result, Err(CommandError::TimedOut(_))), "{result:?}");
+            assert!(started.elapsed() < Duration::from_secs(5));
+        }
     }
 }

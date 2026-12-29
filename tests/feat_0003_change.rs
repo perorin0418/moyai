@@ -488,3 +488,79 @@ fn ac_0003_29_not_member() {
     assert!(shown(&html).contains("この PC は参加していません"));
     assert_eq!(w.net.count("/peer/reserve"), 0);
 }
+
+#[test]
+fn ac_0003_06_stale_resubmit() {
+    let w = World::new();
+    let nodes = w.cluster(&[A, B], &two(4));
+    let html = nodes[0].post(MINFREE, &[("lan_range", "192.168.1.0%2F24"), ("min_free", "20G"), ("revision", "3")]);
+    let form = html.split("action=\"/settings\">").nth(1).unwrap().split("</form>").next().unwrap();
+    println!("実際: フォーム={form}");
+    assert!(form.contains("name=\"revision\" value=\"3\"") && form.contains("value=\"20G\""));
+    assert!(html.contains("最新の値（変更の番号 4）：LAN の範囲 192.168.1.0/24、空きの下限 10G"));
+    assert!(html.contains("最新の内容を読み込む"));
+    let html = nodes[0].post("/add", &[("ip", C), ("role", "storage"), ("revision", "3")]);
+    let form = html.split("action=\"/add\">").nth(1).unwrap().split("</form>").next().unwrap();
+    assert!(form.contains("name=\"revision\" value=\"3\""));
+    assert_eq!(nodes[0].revision(), 4);
+}
+
+#[test]
+fn ac_0003_08_input_error_recorded() {
+    let s = cluster();
+    s.a.post(MINFREE, &[("lan_range", "192.168.1.0%2F24"), ("min_free", "abc")]);
+    let result = s.a.state().result.unwrap();
+    println!("実際: 結果={:?}", result.lines());
+    assert_eq!(result.kind, ChangeKind::Rejected);
+    assert_eq!(result.lines().iter().filter(|l| *l == "変更しませんでした").count(), 1);
+    assert!(result.lines().len() > 1);
+    s.a.post("/add", &[("ip", "10.0.0.5"), ("role", "storage")]);
+    let lines = s.a.state().result.unwrap().lines();
+    assert_eq!(lines.iter().filter(|l| *l == "変更しませんでした").count(), 1);
+}
+
+#[test]
+fn ac_0003_20_branch_dir_busy() {
+    let w = World::new();
+    let nodes = w.cluster(&[A, B], &two(3));
+    let (a, b) = (&nodes[0], &nodes[1]);
+    a.apply(&two(3)).unwrap();
+    b.apply(&two(3)).unwrap();
+    b.runner.rule("systemctl stop mnt-branches-192.168.1.10.mount", Behavior::Fail("target is busy."));
+    a.moyai_toml("branch_dir = \"/mnt/other\"\n");
+    b.runner.clear_calls();
+    let code = a.command(&["apply"]);
+    println!("実際: B のコマンド={:?}", b.runner.lines());
+    assert_eq!(code, 1);
+    assert_eq!(b.confirmed().branch_dir, "/mnt/branches");
+    assert!(!b.runner.ran("umount"));
+    assert!(a.out.text().contains("/mnt/pool を使っているプログラムを停止して、もう一度実行してください"));
+}
+
+#[test]
+fn ac_0003_23_omitted_items_kept() {
+    let s = cluster();
+    let mut current = three(3);
+    current.min_free = MinFree::parse("30G").unwrap();
+    for n in [&s.a, &s.b, &s.c] {
+        n.set_member(&current);
+    }
+    s.a.moyai_toml("pool_dir = \"/mnt/pool2\"\n");
+    assert_eq!(s.a.command(&["apply"]), 0);
+    let mut expected = current;
+    expected.pool_dir = "/mnt/pool2".into();
+    expected.revision = ConfigRevision(4);
+    assert_eq!(s.a.confirmed(), expected);
+}
+
+#[test]
+fn ac_0003_26_stop_failed_retry() {
+    let (_w, a, new) = unit_changed();
+    a.runner.rule_times(&format!("systemctl stop {B_UNIT}"), Behavior::Fail("busy"), 1);
+    assert!(a.apply(&new).is_err());
+    a.runner.clear_calls();
+    a.apply(&new).unwrap();
+    println!("実際: コマンド={:?}", a.runner.lines());
+    assert!(a.runner.ran(&format!("systemctl stop {B_UNIT}")));
+    assert!(a.runner.ran(&format!("systemctl start {B_UNIT}")));
+}

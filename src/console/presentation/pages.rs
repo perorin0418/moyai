@@ -1,8 +1,8 @@
 //! HTML を作る。値はすべて escape を通す
-use crate::console::application::status_text::capacity_texts;
-use crate::console::application::{format_size, Snapshot};
+use crate::console::application::status_text::{capacity_texts, total_texts};
+use crate::console::application::Snapshot;
 use crate::membership::application::MemberView;
-use crate::membership::domain::{ChangeKind, MemberState};
+use crate::membership::domain::{ChangeKind, ConfigRevision, MemberState};
 use crate::monitoring::domain::{Capacity, ConnectionState, NodeStatus};
 use chrono::{DateTime, Local};
 use std::net::Ipv4Addr;
@@ -30,6 +30,8 @@ pub struct FormValues {
     pub role: String,
     pub lan_range: Option<String>,
     pub min_free: Option<String>,
+    /// 拒んだ入力を送ってきた画面の、変更の番号
+    pub seen: Option<ConfigRevision>,
 }
 
 fn escape(s: &str) -> String {
@@ -198,14 +200,12 @@ pub fn status(s: &Snapshot, at: DateTime<Local>, banner: Option<&Banner>, values
         return document("moyai", reload, &body);
     };
     let revision = s.sync.revision.map(|r| r.0).unwrap_or(0);
-    let (total, free) = s.totals();
+    let (total, free) = total_texts(s);
     let mounted = s.pool_mounted() == Some(true);
     body.push_str(&format!(
         "<div class=\"tiles\"><div class=\"tile\"><span>共有ストレージ {pool}</span><strong>{mount}</strong></div><div class=\"tile\"><span>容量の合計</span><strong>{total}</strong></div><div class=\"tile\"><span>空きの合計</span><strong>{free}</strong></div><div class=\"tile\"><span>確定した変更の番号</span><strong>{revision}</strong></div></div>\n",
         pool = escape(&config.pool_dir),
         mount = if mounted { badge("ok", "マウントしている") } else { badge("bad", "マウントしていない") },
-        total = format_size(total),
-        free = format_size(free),
     ));
     body.push_str(&format!(
         "<section><h2>参加する PC</h2><p class=\"sub\">この PC：{me}（{role}）。状態は {at} に取得しました。自動では更新しません。</p><table><thead><tr><th>PC</th><th>状態</th><th>容量</th><th>空き</th><th>設定</th><th></th></tr></thead><tbody>\n",
@@ -229,18 +229,39 @@ pub fn status(s: &Snapshot, at: DateTime<Local>, banner: Option<&Banner>, values
     }
 
     let selected = |v: &str| if values.role == v { " selected" } else { "" };
+    // 古い画面の入力を残すフォームは、番号を古いままにして、最新の値を出す
+    let stale = |kept: bool| values.seen.map(|r| r.0).filter(|r| kept && *r != revision);
+    let stale_note = |seen: u64, latest: &str| {
+        format!("<p class=\"note stale\">この入力は古い画面（変更の番号 {seen}）のものです。{latest}<a href=\"/\">最新の内容を読み込む</a></p>")
+    };
+    let add_stale = stale(!values.ip.is_empty() || !values.role.is_empty());
+    let add_note = add_stale
+        .map(|seen| stale_note(seen, &format!("最新の参加する PC は上の一覧です（変更の番号 {revision}）。")))
+        .unwrap_or_default();
+    let settings_stale = stale(values.lan_range.is_some() || values.min_free.is_some());
+    let settings_note = settings_stale
+        .map(|seen| {
+            let latest = format!(
+                "最新の値（変更の番号 {revision}）：LAN の範囲 {}、空きの下限 {}。",
+                config.lan_range, config.min_free
+            );
+            stale_note(seen, &escape(&latest))
+        })
+        .unwrap_or_default();
     body.push_str(&format!(
-        "<div class=\"forms\"><section><h2>PC を追加する</h2><form method=\"post\" action=\"/add\"><input type=\"hidden\" name=\"revision\" value=\"{revision}\"><label>IP アドレス<small>追加した後、その PC で sudo moyai join {me} を実行します</small><input type=\"text\" name=\"ip\" value=\"{ip}\" placeholder=\"例：192.168.1.20\" inputmode=\"decimal\" autocomplete=\"off\" required></label><label>役割<select name=\"role\"><option value=\"storage\"{storage}>ストレージを提供する</option><option value=\"client\"{client}>使うだけ</option></select></label><p class=\"note\">参加済みのすべての PC が起動しているときだけ反映します。数分かかることがあるので、終わるまで画面を閉じないでください。</p><button type=\"submit\">参加待ちとして追加</button></form></section>\n",
+        "<div class=\"forms\"><section><h2>PC を追加する</h2>{add_note}<form method=\"post\" action=\"/add\"><input type=\"hidden\" name=\"revision\" value=\"{add_revision}\"><label>IP アドレス<small>追加した後、その PC で sudo moyai join {me} を実行します</small><input type=\"text\" name=\"ip\" value=\"{ip}\" placeholder=\"例：192.168.1.20\" inputmode=\"decimal\" autocomplete=\"off\" required></label><label>役割<select name=\"role\"><option value=\"storage\"{storage}>ストレージを提供する</option><option value=\"client\"{client}>使うだけ</option></select></label><p class=\"note\">参加済みのすべての PC が起動しているときだけ反映します。数分かかることがあるので、終わるまで画面を閉じないでください。</p><button type=\"submit\">参加待ちとして追加</button></form></section>\n",
         ip = escape(&values.ip),
         storage = selected("storage"),
         client = selected("client"),
+        add_revision = add_stale.unwrap_or(revision),
     ));
     let lan = values.lan_range.clone().unwrap_or_else(|| config.lan_range.to_string());
     let min = values.min_free.clone().unwrap_or_else(|| config.min_free.to_string());
     body.push_str(&format!(
-        "<section><h2>全 PC の設定を変える</h2><form method=\"post\" action=\"/settings\"><input type=\"hidden\" name=\"revision\" value=\"{revision}\"><label>LAN の範囲<small>この範囲からの接続だけを許可します</small><input type=\"text\" name=\"lan_range\" value=\"{lan}\" autocomplete=\"off\" required></label><label>空きの下限<small>空きがこれ未満のディスクには、新しいファイルを置きません（例：20G）</small><input type=\"text\" name=\"min_free\" value=\"{min}\" autocomplete=\"off\" required></label><p class=\"note\">参加済みのすべての PC が起動しているときだけ反映します。数分かかることがあるので、終わるまで画面を閉じないでください。</p><button type=\"submit\">全 PC に反映</button></form><p class=\"note\">パスは設定ファイル /etc/moyai/moyai.toml を書き換えて <code>sudo moyai apply</code> で変えます。</p></section></div>\n",
+        "<section><h2>全 PC の設定を変える</h2>{settings_note}<form method=\"post\" action=\"/settings\"><input type=\"hidden\" name=\"revision\" value=\"{settings_revision}\"><label>LAN の範囲<small>この範囲からの接続だけを許可します</small><input type=\"text\" name=\"lan_range\" value=\"{lan}\" autocomplete=\"off\" required></label><label>空きの下限<small>空きがこれ未満のディスクには、新しいファイルを置きません（例：20G）</small><input type=\"text\" name=\"min_free\" value=\"{min}\" autocomplete=\"off\" required></label><p class=\"note\">参加済みのすべての PC が起動しているときだけ反映します。数分かかることがあるので、終わるまで画面を閉じないでください。</p><button type=\"submit\">全 PC に反映</button></form><p class=\"note\">パスは設定ファイル /etc/moyai/moyai.toml を書き換えて <code>sudo moyai apply</code> で変えます。</p></section></div>\n",
         lan = escape(&lan),
         min = escape(&min),
+        settings_revision = settings_stale.unwrap_or(revision),
     ));
     document("moyai", reload, &body)
 }
@@ -268,6 +289,14 @@ pub fn confirm_removal(s: &Snapshot, member: &MemberView) -> String {
         role = member.role_label,
     );
     document("moyai：削除の確認", "", &body)
+}
+
+pub fn state_error(message: &str) -> String {
+    document(
+        "moyai：記録を読めません",
+        "",
+        &format!("<section><h2>この PC の記録を読めません</h2><p>{}</p><p>ファイルを直してから、再読み込みしてください。何も変えていません。</p></section>", escape(message)),
+    )
 }
 
 pub fn forbidden(self_ip: Option<Ipv4Addr>) -> String {

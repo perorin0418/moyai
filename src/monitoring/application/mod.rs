@@ -2,5 +2,5 @@
 mod status;
 mod watch;
 
-pub use status::{DiskCapacity, StatusCollector, StatusSource};
+pub use status::{DiskCapacity, StatusAnswer, StatusCollector, StatusSource};
 pub use watch::Monitor;

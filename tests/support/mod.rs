@@ -456,7 +456,7 @@ impl DaemonLink for Link {
         Some(self.0.membership.join(peer, self_ip))
     }
     fn join_in_progress(&self) -> Option<bool> {
-        Some(self.0.membership.repo.load().unwrap().join.is_some())
+        self.0.membership.repo.load().ok().map(|n| n.join.is_some())
     }
 }
 

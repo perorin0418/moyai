@@ -58,6 +58,9 @@ pub struct NodeConfig {
     pub self_ip: Option<Ipv4Addr>,
     #[serde(default)]
     pub left: bool,
+    /// 確定した設定の復元に失敗したので、適用をやり直す
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub restore: bool,
     /// 利用者に対処してほしいこと
     pub notice: Option<String>,
     pub confirmed: Option<PoolConfig>,
@@ -210,6 +213,7 @@ impl NodeConfig {
             return Err(DomainError("確定した変更の番号は減らせません".into()));
         }
         self.confirmed = Some(config);
+        self.restore = false;
         self.pending = None;
         self.reservation = None;
         Ok(())
@@ -252,12 +256,14 @@ impl NodeConfig {
             self.set_confirmed(c)?;
         }
         self.left = true;
+        self.restore = false;
         Ok(MemberLeft { ip })
     }
 
     pub fn uninstall(&mut self) -> Result<(), DomainError> {
         self.expect(&[NodeConfigState::Idle, NodeConfigState::Left])?;
         self.left = true;
+        self.restore = false;
         self.notice = None;
         Ok(())
     }

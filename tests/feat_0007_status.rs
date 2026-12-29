@@ -162,3 +162,32 @@ fn screens() {
     write("success", a.set_min_free_20g());
     write("forbidden", a.request("POST", "/add", &[("Host", "moyai.local")], "").1);
 }
+
+/// 参加待ちのストレージを提供する PC の容量は「不明」。1 つも分からなければ合計も「不明」
+#[test]
+fn ac_0007_05_unknown_total() {
+    let w = World::new();
+    let a = w.node(A);
+    a.set_member(&config(5, &[(B, true, true), (A, false, true), (D, true, false)]));
+    w.net.set_down(B, true);
+    a.command(&["status"]);
+    let text = a.out.text();
+    assert!(text.lines().any(|l| l.contains(D) && l.contains("容量 不明")), "{text}");
+    assert!(text.contains("合計：容量 不明  空き 不明"), "{text}");
+    assert!(a.get("/").contains("<span>容量の合計</span><strong>不明</strong>"));
+}
+
+/// 問い合わせを拒んだ PC は「応答あり」で、容量は「不明」。問い合わせの形式番号はこのバイナリのもの
+#[test]
+fn ac_0007_01_refused() {
+    let (_w, a, b) = nodes();
+    b.update(|n| n.left = true);
+    let html = a.get("/");
+    let row = show(&row(&html, B));
+    assert!(row.contains(">応答あり<") && row.contains("不明"));
+    b.update(|n| n.left = false);
+    let mut old = four();
+    old.format = FormatNumber(9);
+    a.set_member(&old);
+    assert!(show(&support::row(&a.get("/"), B)).contains("1.0 TiB"));
+}

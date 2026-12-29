@@ -213,7 +213,7 @@ impl Membership {
         self.update(|n| match gate(n, from, format, format, &req.pool_id, false) {
             Some(r) => Some(Ack::refuse(r, None)),
             None => {
-                n.result = Some(req.result.clone());
+                n.result = Some(req.result.clone().keeping_failure(n.result.as_ref()));
                 Some(Ack::ok())
             }
         })

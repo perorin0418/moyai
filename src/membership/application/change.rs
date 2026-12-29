@@ -39,6 +39,8 @@ impl Default for ChangeOutcome {
     }
 }
 
+const NOT_CHANGED: &str = "変更しませんでした";
+
 fn list(ips: &[Ipv4Addr]) -> String {
     ips.iter().map(|i| i.to_string()).collect::<Vec<_>>().join("、")
 }
@@ -80,7 +82,9 @@ impl Membership {
 
     /// 拒んだ変更の結果は、始めた PC だけが持つ
     fn reject(&self, change: Option<&mut ConfigChange>, revision: ConfigRevision, problem: Problem) -> ChangeOutcome {
-        let mut reasons = vec![problem.headline.clone()];
+        // 結果の表示の見出し（変更しませんでした）と同じ文は繰り返さない
+        let mut reasons: Vec<String> =
+            Some(problem.headline.clone()).filter(|h| h != NOT_CHANGED).into_iter().collect();
         reasons.extend(problem.details.iter().cloned());
         if let Some(change) = change {
             let _event = change.reject(reasons.clone());
@@ -101,6 +105,20 @@ impl Membership {
         })
     }
 
+    /// 画面の入力の誤りで拒んだ変更も、直前の変更の結果に残す
+    pub fn reject_input(&self, message: String) -> ChangeOutcome {
+        let node = self.load();
+        let Some(current) = node.confirmed.as_ref().filter(|_| node.participating()) else {
+            return self.not_allowed("この PC は参加していません", "参加している PC の Web 画面で操作してください");
+        };
+        let problem = Problem {
+            headline: NOT_CHANGED.into(),
+            details: vec![message],
+            hints: vec!["入力した内容を直して、もう一度実行してください".into()],
+        };
+        self.reject(None, current.revision, problem)
+    }
+
     /// Web 画面・moyai apply・join で設定を変える
     pub fn change(&self, change: Change, seen: Option<ConfigRevision>) -> ChangeOutcome {
         let node = self.load();
@@ -117,7 +135,7 @@ impl Membership {
             Ok(c) => c,
             Err(errors) => {
                 let problem = Problem {
-                    headline: "変更しませんでした".into(),
+                    headline: NOT_CHANGED.into(),
                     details: errors.into_iter().map(|e| e.0).collect(),
                     hints: vec!["入力した内容を直して、もう一度実行してください".into()],
                 };
@@ -164,9 +182,9 @@ impl Membership {
     /// POL-0003：配布を始めてから終わるまで、20 秒ごとに予約を延ばす
     fn keep_reserved(&self, self_ip: Ipv4Addr, targets: &[Ipv4Addr], id: &str, done: &AtomicBool) {
         let request = ReservationRef { reservation_id: id.to_string() };
-        let mut next = self.clock.now() + EXTEND_EVERY;
+        let mut next = self.clock.monotonic() + EXTEND_EVERY;
         while !done.load(Ordering::SeqCst) {
-            if self.clock.now() >= next {
+            if self.clock.monotonic() >= next {
                 next += EXTEND_EVERY;
                 parallel(targets, |ip| self.extend(self_ip, ip, &request));
             }
@@ -235,7 +253,7 @@ impl Membership {
 }
 
 fn reservation_problem(replies: &[(Ipv4Addr, Result<Ack, String>)]) -> Problem {
-    let mut problem = Problem { headline: "変更しませんでした".into(), ..Default::default() };
+    let mut problem = Problem { headline: NOT_CHANGED.into(), ..Default::default() };
     let mut silent = Vec::new();
     for (ip, reply) in replies {
         let (detail, hint) = match reply {

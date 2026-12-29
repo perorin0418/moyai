@@ -64,6 +64,23 @@ impl ChangeResult {
         }
     }
 
+    /// 自動の同期の結果は、前の失敗の内容を消さずに、一致させた PC を追記する
+    pub fn keeping_failure(self, previous: Option<&ChangeResult>) -> ChangeResult {
+        let failed = |r: &&ChangeResult| matches!(r.kind, ChangeKind::Rejected | ChangeKind::RolledBack);
+        match previous.filter(failed) {
+            Some(previous) if self.kind == ChangeKind::AutoSynced => {
+                let mut kept = previous.clone();
+                for ip in self.synced {
+                    if !kept.synced.contains(&ip) {
+                        kept.synced.push(ip);
+                    }
+                }
+                kept
+            }
+            _ => self,
+        }
+    }
+
     /// 利用者に見せる文
     pub fn lines(&self) -> Vec<String> {
         let list = |ips: &[Ipv4Addr]| ips.iter().map(|i| i.to_string()).collect::<Vec<_>>().join("、");

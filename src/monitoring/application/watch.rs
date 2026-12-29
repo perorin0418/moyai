@@ -38,9 +38,9 @@ impl Monitor {
     /// 5 秒ごとに、前回を始めた時刻から数えて繰り返す
     pub fn run(&self, stop: &AtomicBool) {
         while !stop.load(Ordering::SeqCst) {
-            let started = self.platform.clock.now();
+            let started = self.platform.clock.monotonic();
             self.cycle();
-            let wait = (started + INTERVAL).saturating_sub(self.platform.clock.now());
+            let wait = (started + INTERVAL).saturating_sub(self.platform.clock.monotonic());
             self.platform.clock.sleep(wait);
         }
     }
@@ -64,7 +64,8 @@ impl Monitor {
                         if mounted {
                             let runner = &self.platform.runner;
                             let _ = runner.run("umount", &["-f", "-l", &target.mount_point], DETACH_TIMEOUT);
-                            let _ = runner.run("systemctl", &["reset-failed", &target.unit], COMMAND_TIMEOUT);
+                            // 遅くても周期がずれないように、別に実行する
+                            self.reset_failed(target.ip, target.unit.clone());
                         }
                         self.set(target.ip, ConnectionState::Detached);
                     } else if mounted {
@@ -85,6 +86,15 @@ impl Monitor {
                 _ => {}
             }
         }
+    }
+
+    fn reset_failed(&self, ip: Ipv4Addr, unit: String) {
+        let runner = self.platform.runner.clone();
+        let handle = std::thread::spawn(move || {
+            let _ = runner.run("systemctl", &["reset-failed", &unit], COMMAND_TIMEOUT);
+        });
+        // 終わるまで、この PC の再マウントは始めない
+        locked(&self.remounts).insert(ip, handle);
     }
 
     /// 再マウントは判定の周期と別に行う

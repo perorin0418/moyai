@@ -3,6 +3,8 @@ use super::{Budget, Provisioner};
 use crate::provisioning::domain::*;
 
 const RECORD: &str = "/etc/moyai/firewall.rules";
+/// 規則を変えたのに reload できていない印
+const RELOAD: &str = "/etc/moyai/firewall.reload";
 
 impl Provisioner {
     fn recorded(&self) -> Vec<FirewallRule> {
@@ -29,12 +31,18 @@ impl Provisioner {
     }
 
     fn edit_rule(&self, budget: &Budget, action: &str, rule: &FirewallRule) -> Result<(), String> {
+        // 途中で失敗しても、次の回で reload する
+        self.put(RELOAD, &format!("{MARKER}\n"))?;
         let arg = format!("--{action}-rich-rule={}", rule.0);
         budget.check("firewall-cmd", &["--permanent", &arg]).map(|_| ())
     }
 
-    fn reload(&self, budget: &Budget) -> Result<(), String> {
-        budget.check("firewall-cmd", &["--reload"]).map(|_| ())
+    fn reload_pending(&self, budget: &Budget) -> Result<(), String> {
+        if !self.platform.fs.exists(RELOAD) {
+            return Ok(());
+        }
+        budget.check("firewall-cmd", &["--reload"])?;
+        self.delete(RELOAD)
     }
 
     /// 規則を `desired` にする。戻り値は利用者に知らせること
@@ -44,66 +52,79 @@ impl Provisioner {
                 "firewalld が動いていません。ほかのファイアウォールを使っている場合は、LAN から 2049/tcp と 8740/tcp への接続を許可してください".into(),
             ]);
         }
-        let recorded = self.recorded();
-        let mut keep: Vec<FirewallRule> = Vec::new();
-        let mut changed = false;
-        for old in &recorded {
-            if desired.contains(old) {
-                keep.push(old.clone());
-            } else if self.rule_exists(budget, old)? {
-                self.edit_rule(budget, "remove", old)?;
-                changed = true;
+        // 1 つ変えるたびに記録し、途中で失敗しても取り除けるようにする
+        let mut recorded = self.recorded();
+        for old in recorded.clone() {
+            if !desired.contains(&old) {
+                if self.rule_exists(budget, &old)? {
+                    self.edit_rule(budget, "remove", &old)?;
+                }
+                recorded.retain(|r| *r != old);
+                self.record(&recorded)?;
             }
         }
         for rule in desired {
             // 利用者が自分で追加していた規則は記録しない
             if !self.rule_exists(budget, rule)? {
                 self.edit_rule(budget, "add", rule)?;
-                changed = true;
-                if !keep.contains(rule) {
-                    keep.push(rule.clone());
+                if !recorded.contains(rule) {
+                    recorded.push(rule.clone());
+                    self.record(&recorded)?;
                 }
             }
         }
-        self.record(&keep)?;
-        if changed {
-            self.reload(budget)?;
-        }
+        self.reload_pending(budget)?;
         Ok(Vec::new())
     }
 
     pub(crate) fn add_web_rule(&self, budget: &Budget, config: &PoolConfig) -> Result<bool, String> {
         let rule = FirewallRule::web(&config.lan_range.to_string());
-        if !self.firewalld_active(budget) || self.rule_exists(budget, &rule)? {
+        if !self.firewalld_active(budget) {
+            return Ok(false);
+        }
+        if self.rule_exists(budget, &rule)? {
+            self.reload_pending(budget)?;
             return Ok(false);
         }
         self.edit_rule(budget, "add", &rule)?;
         let mut recorded = self.recorded();
         recorded.push(rule);
         self.record(&recorded)?;
-        self.reload(budget)?;
+        if let Err(e) = self.reload_pending(budget) {
+            // 呼び出し側は追加していないと扱うので、ここで取り除く
+            let _ = self.remove_web_rule(budget, config);
+            return Err(e);
+        }
         Ok(true)
     }
 
     pub(crate) fn remove_web_rule(&self, budget: &Budget, config: &PoolConfig) -> Result<(), String> {
         let rule = FirewallRule::web(&config.lan_range.to_string());
         let mut recorded = self.recorded();
-        if !recorded.contains(&rule) {
+        // firewalld が止まっている間は取り除けないので、記録を残す
+        if !recorded.contains(&rule) || !self.firewalld_active(budget) {
             return Ok(());
         }
-        if self.firewalld_active(budget) && self.rule_exists(budget, &rule)? {
+        if self.rule_exists(budget, &rule)? {
             self.edit_rule(budget, "remove", &rule)?;
-            self.reload(budget)?;
         }
         recorded.retain(|r| *r != rule);
-        self.record(&recorded)
+        self.record(&recorded)?;
+        self.reload_pending(budget)
     }
 
-    pub(crate) fn remove_rules(&self, budget: &Budget) -> Result<(), String> {
-        if self.recorded().is_empty() {
-            return Ok(());
+    /// 戻り値は利用者に知らせること
+    pub(crate) fn remove_rules(&self, budget: &Budget) -> Result<Vec<String>, String> {
+        if self.recorded().is_empty() && !self.platform.fs.exists(RELOAD) {
+            return Ok(Vec::new());
         }
-        self.set_rules(budget, &[]).map(|_| ())?;
-        self.delete(RECORD)
+        if !self.firewalld_active(budget) {
+            return Ok(if self.recorded().is_empty() {
+                Vec::new()
+            } else {
+                vec!["firewalld が動いていないので、moyai が追加した規則を取り除けません。firewalld を起動してから、もう一度 sudo moyai uninstall を実行してください".into()]
+            });
+        }
+        self.set_rules(budget, &[])
     }
 }

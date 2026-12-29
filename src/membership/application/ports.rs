@@ -34,8 +34,9 @@ pub trait StateRepository: Send + Sync {
     fn update(&self, f: &mut dyn FnMut(&mut NodeConfig)) -> Result<(), String>;
     /// 適用を 1 つずつ行うためのロック（プロセスの間でも有効）
     fn apply_lock(&self) -> Result<Box<dyn Any>, String>;
-    /// 手で書く設定ファイルを読む。path が None なら /etc/moyai/moyai.toml
-    fn read_config_file(&self, path: Option<&str>) -> Result<PoolConfig, String>;
+    /// 手で書く設定ファイルを読む。path が None なら /etc/moyai/moyai.toml。
+    /// 省いた項目は base の値にする。base が None なら既定値にする
+    fn read_config_file(&self, path: Option<&str>, base: Option<&PoolConfig>) -> Result<PoolConfig, String>;
     /// 確定した設定で moyai.toml を書き直す。適用していない手での書き換えは別のファイルに残す
     fn write_config_file(
         &self,

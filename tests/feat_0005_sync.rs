@@ -213,3 +213,43 @@ fn ac_0005_11_startup_left() {
     assert!(b.runner.lines().is_empty());
     assert!(units(&b).is_empty());
 }
+
+#[test]
+fn ac_0005_01_failure_result_kept() {
+    let (w, a, _b, c) = behind_c();
+    let mut failed = ChangeResult::new(ChangeKind::RolledBack, ConfigRevision(5));
+    failed.reasons = vec!["192.168.1.12：boom".into()];
+    failed.diverged = vec![ip(C)];
+    a.update(|n| n.result = Some(failed.clone()));
+    c.update(|n| n.result = Some(failed.clone()));
+    let before = c.app.membership.sync_state();
+    println!("実際: 遅れている C から見た状態={:?}", before.members);
+    assert_eq!(before.state_of(ip(C)), MemberState::Diverged);
+    assert_eq!(before.state_of(ip(A)), MemberState::Matching);
+    assert_eq!(a.app.membership.sync_state().state_of(ip(C)), MemberState::Diverged);
+    advance(&w, &c);
+    for n in [&a, &c] {
+        let result = n.state().result.unwrap();
+        println!("実際: {} の結果={:?}", n.ip, result.lines());
+        assert_eq!(result.kind, ChangeKind::RolledBack);
+        assert_eq!(result.reasons, failed.reasons);
+        assert_eq!(result.synced, [ip(C)]);
+    }
+    assert_eq!(c.app.membership.sync_state().state_of(ip(C)), MemberState::Matching);
+}
+
+#[test]
+fn ac_0005_09_restore_retried() {
+    let (w, _a, b) = pending_b(4);
+    b.runner.rule_times("exportfs -ra", Behavior::Fail("boom"), 1);
+    w.clock.advance(Duration::from_secs(60));
+    b.app.membership.tick();
+    assert!(b.state().pending.is_none());
+    assert_eq!(b.app.membership.sync_state().state_of(ip(B)), MemberState::Diverged);
+    b.runner.clear_calls();
+    b.app.membership.tick();
+    println!("実際: コマンド={:?}", b.runner.lines());
+    assert!(b.runner.ran("exportfs -ra"));
+    assert!(!b.state().restore);
+    assert_eq!(b.app.membership.sync_state().state_of(ip(B)), MemberState::Matching);
+}

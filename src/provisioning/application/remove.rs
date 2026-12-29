@@ -24,7 +24,7 @@ impl Provisioner {
             results.push(budget.check("systemctl", &["daemon-reload"]).map(drop));
         }
         results.push(self.unexport(&budget));
-        results.push(self.remove_rules(&budget));
+        results.push(self.remove_rules(&budget).map(|l| lines.extend(l)));
         results.into_iter().collect::<Result<(), _>>()?;
         let _event = NodeProvision::default().remove_all();
         Ok(lines)

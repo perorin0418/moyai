@@ -77,6 +77,11 @@ impl Membership {
         Ok(result)
     }
 
+    /// state.toml と join.toml が壊れているか読めなければ、その理由。「参加していない」とは扱わない
+    pub fn state_error(&self) -> Option<String> {
+        self.repo.load().err()
+    }
+
     pub fn view(&self) -> NodeView {
         let node = self.load();
         let participating = node.participating();
@@ -123,14 +128,29 @@ impl Membership {
         }
         let others: Vec<Ipv4Addr> = config.joined().filter(|ip| *ip != self_ip).collect();
         let replies = self.query_all(&node, &others, false);
+        // 同じ共有ストレージの PC が持つ番号のうち最大のもの。これに届かない PC は食い違っている（INV-0013）
+        let failed_to_roll_back = node.result.as_ref().filter(|r| r.diverged.contains(&self_ip)).map(|r| r.revision);
+        let latest = replies
+            .iter()
+            .filter_map(|(_, r)| r.as_ref())
+            .filter(|r| r.ok || r.refusal == Some(protocol::Refusal::NotMember))
+            .filter_map(|r| r.revision)
+            .chain(failed_to_roll_back)
+            .chain(state.revision)
+            .max();
         for m in &config.members {
             let s = if !m.joined {
                 MemberState::Pending
             } else if m.ip == self_ip {
-                MemberState::Matching
+                // 確定した設定の適用に失敗してやり直している間も食い違っている
+                if state.revision == latest && !node.restore {
+                    MemberState::Matching
+                } else {
+                    MemberState::Diverged
+                }
             } else {
                 match replies.iter().find(|(ip, _)| *ip == m.ip).and_then(|(_, r)| r.as_ref()) {
-                    Some(r) if r.ok && r.revision == state.revision => MemberState::Matching,
+                    Some(r) if r.ok && r.revision == latest => MemberState::Matching,
                     Some(_) => MemberState::Diverged,
                     None => MemberState::Unknown,
                 }

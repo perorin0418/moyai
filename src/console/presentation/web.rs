@@ -18,6 +18,10 @@ fn origin_allowed(req: &Request) -> bool {
 }
 
 pub fn handle(board: &StatusBoard, req: &Request) -> Response {
+    // 壊れた記録を「参加していない」と出さない
+    if let Some(e) = board.membership.state_error() {
+        return Response::html(500, pages::state_error(&e));
+    }
     match (req.method.as_str(), req.path()) {
         ("GET", "/") => page(board, 200, None, &FormValues::default()),
         ("GET", "/remove") => confirm_removal(board, req),
@@ -81,22 +85,15 @@ fn post(board: &StatusBoard, req: &Request) -> Response {
                 .map_err(|e| e.0)
         }
     };
-    let change = match change {
-        Ok(c) => c,
-        Err(message) => {
-            let banner = Banner::error(
-                "変更しませんでした",
-                vec![message],
-                vec!["入力した内容を直して、もう一度実行してください".into()],
-            );
-            return page(board, 200, Some(banner), &values);
-        }
-    };
     let added = match &change {
-        Change::Add { ip, .. } => Some(*ip),
+        Ok(Change::Add { ip, .. }) => Some(*ip),
         _ => None,
     };
-    match board.membership.change(change, seen) {
+    let outcome = match change {
+        Ok(change) => board.membership.change(change, seen),
+        Err(message) => board.membership.reject_input(message),
+    };
+    match outcome {
         ChangeOutcome::Confirmed(result) => {
             let mut lines = result.lines();
             let headline = lines.remove(0);
@@ -105,7 +102,12 @@ fn post(board: &StatusBoard, req: &Request) -> Response {
             }
             page(board, 200, Some(Banner::success(&headline, lines)), &FormValues::default())
         }
-        ChangeOutcome::Rejected(p) | ChangeOutcome::RolledBack(p) => {
+        ChangeOutcome::Rejected(p) => {
+            // 古い画面の入力は、番号も古いままにする。もう一度送るだけでほかの人の変更を上書きしないように
+            values.seen = seen;
+            page(board, 200, Some(Banner::error(&p.headline, p.details, p.hints)), &values)
+        }
+        ChangeOutcome::RolledBack(p) => {
             page(board, 200, Some(Banner::error(&p.headline, p.details, p.hints)), &values)
         }
     }

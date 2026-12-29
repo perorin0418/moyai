@@ -60,7 +60,8 @@ impl Membership {
 
     /// 最初の 1 台
     pub fn install(&self, options: &InstallOptions) -> Result<(), CommandError> {
-        let node = self.load();
+        // 壊れた記録を「参加していない」と扱って上書きしない
+        let node = self.repo.load()?;
         // INV-0014-INSTALL-NOT-MEMBER
         if node.has_record() && !options.fresh {
             return Err(CommandError::failed(PRIOR_RECORD));
@@ -68,7 +69,7 @@ impl Membership {
         if node.join.is_some() || node.pending.is_some() || node.reservation.is_some() {
             return Err(CommandError::failed("ほかの変更の途中です。変更が終わってから実行してください"));
         }
-        let mut config = self.repo.read_config_file(options.config.as_deref())?;
+        let mut config = self.repo.read_config_file(options.config.as_deref(), None)?;
         let self_ip = self.determine_self(&config, options.self_ip)?;
         if config.is_pending(self_ip) {
             return Err(CommandError::failed("この PC は参加待ちとして書かれています。storage に書いてください"));
@@ -111,10 +112,12 @@ impl Membership {
 
     /// 手で書き換えた設定ファイルを全 PC に配る
     pub fn apply_file(&self, path: Option<&str>) -> Result<(), CommandError> {
-        if !self.load().participating() {
+        let node = self.repo.load()?;
+        let Some(current) = node.confirmed.as_ref().filter(|_| node.participating()) else {
             return Err(CommandError::failed("この PC は参加していません"));
-        }
-        let file = self.repo.read_config_file(path)?;
+        };
+        // 省いた項目は今の値のままにする
+        let file = self.repo.read_config_file(path, Some(current))?;
         let seen = file.revision;
         match self.change(Change::Apply { file }, Some(seen)) {
             ChangeOutcome::Confirmed(result) => {
@@ -130,7 +133,7 @@ impl Membership {
     /// `join_in_progress` は常駐プロセスに問い合わせた答え（問い合わせられなければ None）
     pub fn uninstall(&self, join_in_progress: Option<bool>) -> Result<(), CommandError> {
         const BUSY: &str = "設定の変更か join の途中です。変更が終わってから、もう一度実行してください";
-        let node = self.load();
+        let node = self.repo.load()?;
         if join_in_progress.unwrap_or(node.join.is_some()) {
             return Err(CommandError::failed(BUSY));
         }
@@ -189,7 +192,8 @@ impl Membership {
             return Ok(());
         }
         // この join で起動した常駐プロセスなら停止する
-        if !running {
+        // 確認を続けている間は停止しない
+        if !running && link.join_in_progress() != Some(true) {
             self.apply.daemon(DaemonOp::Stop)?;
         }
         Err(CommandError::failed(report.lines.join("\n")))

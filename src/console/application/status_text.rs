@@ -12,6 +12,14 @@ pub fn capacity_texts(capacity: Capacity) -> (String, String) {
     }
 }
 
+/// 合計の (容量, 空き)
+pub fn total_texts(s: &Snapshot) -> (String, String) {
+    match s.totals() {
+        Some((total, free)) => (format_size(total), format_size(free)),
+        None => ("不明".into(), "不明".into()),
+    }
+}
+
 pub fn lines(s: &Snapshot, at: DateTime<Local>) -> Vec<String> {
     let view = &s.view;
     let me = view.self_ip.map(|i| i.to_string()).unwrap_or_else(|| "IP 未定".into());
@@ -41,8 +49,8 @@ pub fn lines(s: &Snapshot, at: DateTime<Local>) -> Vec<String> {
             node.connection.label()
         ));
     }
-    let (total, free) = s.totals();
-    out.push(format!("合計：容量 {}  空き {}", format_size(total), format_size(free)));
+    let (total, free) = total_texts(s);
+    out.push(format!("合計：容量 {total}  空き {free}"));
     if let Some(result) = &s.sync.last_result {
         out.push("直前の変更の結果：".into());
         out.extend(result.lines().into_iter().map(|l| format!("  {l}")));

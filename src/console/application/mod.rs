@@ -23,14 +23,15 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
-    /// 容量が分かるディスクだけの合計 (容量, 空き)
-    pub fn totals(&self) -> (u64, u64) {
-        self.nodes.iter().fold((0, 0), |(t, f), n| match n.capacity {
-            crate::monitoring::domain::Capacity::Bytes { total, free } => {
-                (t.saturating_add(total), f.saturating_add(free))
-            }
-            _ => (t, f),
-        })
+    /// 容量が分かるディスクだけの合計 (容量, 空き)。1 つも分からなければ None
+    pub fn totals(&self) -> Option<(u64, u64)> {
+        self.nodes
+            .iter()
+            .filter_map(|n| match n.capacity {
+                crate::monitoring::domain::Capacity::Bytes { total, free } => Some((total, free)),
+                _ => None,
+            })
+            .reduce(|(t, f), (total, free)| (t.saturating_add(total), f.saturating_add(free)))
     }
 
     pub fn pool_mounted(&self) -> Option<bool> {

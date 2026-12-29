@@ -168,3 +168,25 @@ fn ac_0006_06_follow() {
     println!("実際: 監視の対象={targets:?}");
     assert_eq!(targets, [(C.to_string(), "接続"), (D.to_string(), "未接続")]);
 }
+
+/// reset-failed が遅くても、周期は終わる
+#[test]
+fn ac_0006_01_slow_reset_failed() {
+    let (w, a) = watching(&[B]);
+    cycle(&a);
+    a.runner.rule("reset-failed", Behavior::Slow(Duration::from_secs(10)));
+    w.net.set_down(B, true);
+    let started = w.clock.elapsed();
+    a.app.monitor.cycle();
+    assert_eq!(w.clock.elapsed(), started);
+    assert_eq!(state(&a, B), "切り離し中");
+    let done = AtomicBool::new(false);
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            a.app.monitor.wait_remounts();
+            done.store(true, Ordering::SeqCst);
+        });
+        w.clock.drive(Duration::from_secs(20), || done.load(Ordering::SeqCst));
+    });
+    assert!(a.runner.ran("reset-failed"));
+}

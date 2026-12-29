@@ -8,11 +8,18 @@ use std::time::Duration;
 const NFS_PORT: u16 = 2049;
 const NFS_PROBE_TIMEOUT: Duration = Duration::from_secs(2);
 
-/// ほかの PC の moyai への状態の問い合わせ。応答が無ければ None。
-/// 応答が拒否なら容量は None
+/// 状態の問い合わせへの答え
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StatusAnswer {
+    /// 問い合わせを拒んだ
+    Refused,
+    /// 受けた。(容量, 空き) は、分かるときだけ
+    Accepted(Option<(u64, u64)>),
+}
+
+/// ほかの PC の moyai への状態の問い合わせ。応答が無ければ None
 pub trait StatusSource: Send + Sync {
-    fn status(&self, from: Ipv4Addr, to: Ipv4Addr, config: &PoolConfig, pool_id: &PoolId)
-        -> Option<Option<(u64, u64)>>;
+    fn status(&self, from: Ipv4Addr, to: Ipv4Addr, pool_id: &PoolId) -> Option<StatusAnswer>;
 }
 
 pub struct StatusCollector {
@@ -36,11 +43,13 @@ impl StatusCollector {
                     let (ip, joined) = (m.ip, m.joined);
                     s.spawn(move || {
                         let provides = joined && storage.contains(&ip);
+                        // 参加待ちのストレージを提供する PC の容量は、まだ分からない
+                        let offers = m.role == crate::membership::domain::Role::Storage;
                         let mut status = NodeStatus {
                             ip,
                             is_self: ip == self_ip,
                             connection: ConnectionState::Silent,
-                            capacity: if provides { Capacity::Unknown } else { Capacity::NotProvided },
+                            capacity: if offers { Capacity::Unknown } else { Capacity::NotProvided },
                             acquired_at,
                             pool_mounted: None,
                         };
@@ -59,24 +68,27 @@ impl StatusCollector {
                             status.connection = ConnectionState::Pending;
                             return status;
                         }
-                        let reply = self.source.status(self_ip, ip, config, pool_id);
-                        if let Some(Some((total, free))) = reply {
+                        let reply = self.source.status(self_ip, ip, pool_id);
+                        if let Some(StatusAnswer::Accepted(Some((total, free)))) = reply {
                             if provides {
                                 status.capacity = Capacity::Bytes { total, free };
                             }
                         }
-                        status.connection = if reply.is_none() {
-                            ConnectionState::Silent
-                        } else if !provides {
-                            ConnectionState::Responding
-                        } else if !self.platform.host.can_connect(ip, NFS_PORT, NFS_PROBE_TIMEOUT) {
-                            ConnectionState::Detached
-                        } else {
-                            let point = format!("{}/{ip}", config.branch_dir);
-                            if mounted.iter().any(|(p, _)| *p == point) {
-                                ConnectionState::Connected
-                            } else {
-                                ConnectionState::Unmounted
+                        status.connection = match reply {
+                            None => ConnectionState::Silent,
+                            // 拒む応答は「応答あり」
+                            Some(StatusAnswer::Refused) => ConnectionState::Responding,
+                            Some(_) if !provides => ConnectionState::Responding,
+                            Some(_) if !self.platform.host.can_connect(ip, NFS_PORT, NFS_PROBE_TIMEOUT) => {
+                                ConnectionState::Detached
+                            }
+                            Some(_) => {
+                                let point = format!("{}/{ip}", config.branch_dir);
+                                if mounted.iter().any(|(p, _)| *p == point) {
+                                    ConnectionState::Connected
+                                } else {
+                                    ConnectionState::Unmounted
+                                }
                             }
                         };
                         status

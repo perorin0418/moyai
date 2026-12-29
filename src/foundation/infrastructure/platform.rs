@@ -11,6 +11,10 @@ pub trait Clock: Send + Sync {
     /// UNIX 時刻からの経過時間
     fn now(&self) -> Duration;
     fn sleep(&self, d: Duration);
+    /// 周期を数える時計。時刻合わせで戻ったり飛んだりしない
+    fn monotonic(&self) -> Duration {
+        self.now()
+    }
     /// この PC の時刻（タイムゾーン付き）
     fn local(&self) -> DateTime<Local> {
         let now = self.now();
@@ -31,6 +35,10 @@ impl Clock for SystemClock {
     }
     fn sleep(&self, d: Duration) {
         std::thread::sleep(d)
+    }
+    fn monotonic(&self) -> Duration {
+        static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+        START.get_or_init(std::time::Instant::now).elapsed()
     }
 }
 

@@ -77,7 +77,7 @@ pub mod app {
                 membership: membership.clone(),
                 collector: StatusCollector {
                     platform: platform.clone(),
-                    source: Box::new(HttpStatusSource { transport: platform.transport.clone() }),
+                    source: Box::new(HttpStatusSource { transport: platform.transport.clone(), format }),
                 },
             };
             App { platform, membership, provisioner, monitor, board, out }
@@ -123,9 +123,10 @@ pub mod app {
             let app = self.clone();
             http::serve(listen, Arc::new(move |req| app.handle(req)))?;
             daemon_socket::listen(&self.platform.fs, self.membership.clone())?;
-            self.membership.startup();
+            // 監視は、起動の適用（長くかかることがある）を待たずに始める
             let monitor = self.monitor.clone();
             std::thread::spawn(move || monitor.run(&AtomicBool::new(false)));
+            self.membership.startup();
             loop {
                 self.platform.clock.sleep(Duration::from_secs(5));
                 self.membership.tick();

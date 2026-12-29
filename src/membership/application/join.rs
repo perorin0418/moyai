@@ -28,7 +28,10 @@ const ALREADY_REMOVED: &str = "この PC は既にほかの PC で削除され�
 
 impl Membership {
     pub fn join(&self, peer: Ipv4Addr, self_ip: Option<Ipv4Addr>) -> JoinReport {
-        let node = self.load();
+        let node = match self.repo.load() {
+            Ok(n) => n,
+            Err(e) => return JoinReport::failed(e),
+        };
         if node.join.is_some() {
             return JoinReport::failed("ほかの join の途中です。少し待ってから moyai status で確認してください");
         }
@@ -94,7 +97,14 @@ impl Membership {
         } else {
             self.recover_join();
         }
-        if self.load().participating() {
+        let node = self.load();
+        if node.join.is_some() {
+            // 確定したかをまだ確認できていない。常駐プロセスが次の回で確認する
+            let mut lines = lines;
+            lines.push("参加できたかをまだ確認できていません。常駐プロセスが確認を続けるので、moyai status で確認してください".into());
+            return JoinReport::fail(lines);
+        }
+        if node.participating() {
             let mut lines = vec![format!("参加しました（この PC：{self_ip}）")];
             if answer.map(|a| !a.confirmed).unwrap_or(false) {
                 lines.push("ほかの PC の確定した設定に合わせました".into());
@@ -131,7 +141,8 @@ impl Membership {
         });
     }
 
-    /// 確定もロールバックも受けなかった join：番号を問い合わせて、確定するか取り除くかを決める
+    /// 確定もロールバックも受けなかった join：番号を問い合わせて、確定するか取り除くかを決める。
+    /// 相手が応答せずに決められないときは何も取り除かず、次の回でやり直す
     pub fn recover_join(&self) {
         let Ok(_applying) = self.repo.apply_lock() else { return };
         let node = self.load();
@@ -139,33 +150,66 @@ impl Membership {
         let mut others = vec![join.peer];
         others.extend(join.fetched.joined().filter(|ip| *ip != join.self_ip && *ip != join.peer));
         let replies = self.query_all(&node, &others, true);
+        let peer_silent = replies.iter().any(|(ip, r)| *ip == join.peer && r.is_none());
+        // 「参加済みでない」の答えも番号を比較する。同じ番号なら「参加済みでない」を優先する
         let best = replies
             .iter()
-            .filter_map(|(ip, r)| r.as_ref().filter(|r| r.ok).and_then(|r| r.revision.map(|v| (v, *ip))))
+            .filter_map(|(ip, r)| {
+                let r = r.as_ref().filter(|r| r.ok || r.refusal == Some(Refusal::NotMember))?;
+                Some((r.revision?, !r.ok, *ip))
+            })
             .max();
-        let config = best.and_then(|(_, ip)| self.fetch(join.self_ip, ip, &join.pool_id));
-        match config {
-            Some(config) if config.is_joined(join.self_ip) => {
-                if join.pending.as_ref() != Some(&config) {
-                    if let Err(e) = self.apply.apply(&config, join.self_ip) {
-                        // 次の定期の処理か再起動でやり直す
-                        self.out.error(&e);
-                        return;
-                    }
-                }
-                let saved = config.clone();
-                let _ = self.update(|n| {
-                    if n.join.as_ref().is_some_and(|j| j.pending.is_none()) {
-                        let _ = n.join_distribution(saved.clone());
-                    }
-                    let _ = n.join_confirmed(saved);
-                });
-                self.write_file(&config, node.confirmed.as_ref());
-                if let Err(e) = self.apply.daemon(DaemonOp::EnableNow) {
-                    self.out.error(&e);
+        // この join で何か置いたかもしれないときは、相手の答えを聞くまで取り除かない
+        let undecided = join.pending.is_some() && peer_silent;
+        let config = match best {
+            Some((_, true, _)) => return self.abandon_join(),
+            Some((_, false, ip)) => match self.fetch(join.self_ip, ip, &join.pool_id) {
+                Some(c) => c,
+                None if join.pending.is_some() => return self.retry_join_later(),
+                None => return self.abandon_join(),
+            },
+            None if undecided => return self.retry_join_later(),
+            None => return self.abandon_join(),
+        };
+        if !config.is_joined(join.self_ip) {
+            return if undecided { self.retry_join_later() } else { self.abandon_join() };
+        }
+        // 途中で止まっても取り除けるように、適用する前に記録する
+        let saved = config.clone();
+        if let Err(e) = self.update(|n| {
+            if let Some(j) = &mut n.join {
+                j.pending = Some(saved);
+            }
+        }) {
+            self.out.error(&e);
+            return;
+        }
+        if let Err(e) = self.apply.apply(&config, join.self_ip) {
+            self.out.error(&e);
+            return self.retry_join_later();
+        }
+        let saved = config.clone();
+        let _ = self.update(|n| {
+            let _ = n.join_confirmed(saved);
+        });
+        self.write_file(&config, node.confirmed.as_ref());
+        if let Err(e) = self.apply.daemon(DaemonOp::EnableNow) {
+            self.out.error(&e);
+        }
+    }
+
+    /// 次の定期の処理でやり直す印として、切れた予約を残す
+    fn retry_join_later(&self) {
+        let now = self.clock.now();
+        let saved = self.update(|n| {
+            if let Some(j) = &mut n.join {
+                if j.reservation.as_ref().is_none_or(|r| r.expired(now)) {
+                    j.reservation = Some(Reservation { id: String::new(), from: j.peer, touched_ms: 0 });
                 }
             }
-            _ => self.abandon_join(),
+        });
+        if let Err(e) = saved {
+            self.out.error(&e);
         }
     }
 
@@ -213,15 +257,25 @@ impl Membership {
             return fail(vec![ALREADY_REMOVED.into()]);
         }
         let Ok(_applying) = self.repo.apply_lock() else { return fail(vec!["ロックを取れません".into()]) };
+        // 途中で止まっても取り除けるように、適用する前に記録する
+        let saved = config.clone();
+        if let Err(e) = self.update(|n| {
+            let _ = n.join_distribution(saved);
+        }) {
+            return fail(vec![e]);
+        }
         if let Err(e) = self.apply.apply(&config, self_ip) {
             if let Err(e) = self.remove_placed() {
                 self.out.error(&e);
             }
-            return fail(vec![e]);
+            let _ = self.update(|n| {
+                let _ = n.join_rolled_back_left();
+            });
+            return JoinReport::fail(vec![e]);
         }
         let saved = config.clone();
         let _ = self.update(|n| {
-            let _ = n.join_existing_member(saved);
+            let _ = n.join_confirmed(saved);
         });
         self.write_file(&config, node.confirmed.as_ref());
         if let Err(e) = self.apply.daemon(DaemonOp::EnableNow) {

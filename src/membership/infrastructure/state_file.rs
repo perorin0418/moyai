@@ -73,14 +73,14 @@ impl StateRepository for FileStateRepository {
         Ok(Box::new(lock))
     }
 
-    fn read_config_file(&self, path: Option<&str>) -> Result<PoolConfig, String> {
+    fn read_config_file(&self, path: Option<&str>, base: Option<&PoolConfig>) -> Result<PoolConfig, String> {
         let path = path.unwrap_or(CONFIG_PATH);
         let text = self
             .fs
             .read(path)
             .map_err(|e| error(path, e))?
             .ok_or_else(|| format!("設定ファイル {path} がありません"))?;
-        config_file::parse(&text).map_err(|e| format!("設定ファイル {path} を読めません：{e}"))
+        config_file::parse(&text, base).map_err(|e| format!("設定ファイル {path} を読めません：{e}"))
     }
 
     fn write_config_file(
@@ -90,17 +90,23 @@ impl StateRepository for FileStateRepository {
         now: DateTime<Local>,
     ) -> Result<(), String> {
         let old = self.fs.read(CONFIG_PATH).map_err(|e| error(CONFIG_PATH, e))?;
-        if let (Some(old), Some(previous)) = (&old, previous) {
-            let parsed = config_file::parse(old).ok();
-            let same = |c: &PoolConfig| parsed.as_ref().is_some_and(|p| p.same_content(c));
+        let new = config_file::render(config)?;
+        if let Some(old) = &old {
+            let unapplied = match previous {
+                Some(previous) => {
+                    let parsed = config_file::parse(old, None).ok();
+                    let same = |c: &PoolConfig| parsed.as_ref().is_some_and(|p| p.same_content(c));
+                    !same(previous) && !same(config)
+                }
+                // 前の確定した設定が無ければ、手で書いたもの。書き方やコメントも失わないようにする
+                None => *old != new,
+            };
             // 適用していない手での書き換えは、削除せずに残す
-            if !same(previous) && !same(config) {
+            if unapplied {
                 let copy = format!("{CONFIG_PATH}.unapplied-{}", now.format("%Y%m%d-%H%M%S"));
                 self.fs.write(&copy, old.as_bytes()).map_err(|e| error(&copy, e))?;
             }
         }
-        self.fs
-            .write(CONFIG_PATH, config_file::render(config)?.as_bytes())
-            .map_err(|e| error(CONFIG_PATH, e))
+        self.fs.write(CONFIG_PATH, new.as_bytes()).map_err(|e| error(CONFIG_PATH, e))
     }
 }
