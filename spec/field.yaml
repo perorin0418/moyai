@@ -179,7 +179,7 @@ environment_contracts:
     contexts: [monitoring]
     environments: [fedora-44, fedora-45]
     breaks: 1 台の PC が停止したとき、切り離した後も共有ストレージの操作が待たされる
-    verify: { by: manual, procedure: "2 台の PC で install し、片方の電源を切って 10 秒後に、もう片方で ls /mnt/pool が 2 秒以内に返ることを確認する" }
+    verify: { by: manual, procedure: "2 台の PC で install し、片方の電源を切り、もう片方の moyai status でそのディスクが切り離されたと出た後に、ls /mnt/pool が 2 秒以内に返ることを確認する" }
   - id: ENV-0010-BOOT-ORDER
     statement: mergerfs の mount ユニットを、他の PC のディスクの mount ユニットに Wants=・After= で結ぶと、他の PC のディスクのマウントが失敗しても、mergerfs のマウントは起動する
     used_in: [runtime]
@@ -190,7 +190,7 @@ environment_contracts:
   - id: ENV-0011-HOST-MOUNTNS
     statement: RPM に含めた moyai の service ユニット（PrivateMounts などのマウントを分ける設定を付けない）で動くプロセスが umount・systemctl start で変えたマウントは、OS のほかのプロセスからも同じに見える
     used_in: [runtime]
-    contexts: [monitoring]
+    contexts: [monitoring, provisioning]
     environments: [fedora-44, fedora-45]
     breaks: 監視が切り離したつもりでも、OS の側では切り離されず、共有ストレージの操作が待たされる
     verify: { by: manual, procedure: "常駐プロセスが他の PC のディスクを切り離した後、端末で findmnt に、そのマウントが出ないことを確認する" }

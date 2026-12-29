@@ -38,7 +38,7 @@ jobs:
         #   test は空白で区切って渡すので、引用符やパイプは使えない。要るときは、スクリプトのファイルにして呼ぶ。
         #   go test -json と cargo test 以外は、「確認する」の手順の sdh env attest に --junit <XML の場所> を追加する。
         include:
-          # mergerfs の挙動（ENV-0005・ENV-0006）を確かめるテストは、root と /dev/fuse が要るので、特権付きの Fedora のコンテナで動かす
+          # mergerfs の挙動（ENV-0005・ENV-0006・ENV-0008）を確かめるテストは、root と /dev/fuse が要るので、特権付きの Fedora のコンテナで動かす
           - { environment: fedora-44, runner: ubuntu-latest, image: "fedora:44", test: "cargo test --test environment -- --include-ignored" }
           - { environment: fedora-45, runner: ubuntu-latest, image: "fedora:45", test: "cargo test --test environment -- --include-ignored" }
           - { environment: fedora-45-aarch64, runner: ubuntu-24.04-arm, image: "fedora:45", test: "cargo test --test environment -- --include-ignored" }
@@ -58,7 +58,14 @@ jobs:
 
       # ★ テストに要るものをインストールする手順
       - name: テストに要るものを入れる
-        run: dnf install -y git gh jq gcc fuse3 curl && curl -fsSL https://sh.rustup.rs | sh -s -- -y && echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+        run: |
+          dnf install -y git gh jq gcc fuse3 curl attr
+          # mergerfs は Fedora の公式リポジトリに無いので、GitHub の最新リリースの静的ビルドを入れる
+          ver=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/trapexit/mergerfs/releases/latest | jq -r .tag_name)
+          case "$(uname -m)" in x86_64) a=amd64 ;; aarch64) a=arm64 ;; esac
+          curl -fsSL "https://github.com/trapexit/mergerfs/releases/download/$ver/mergerfs-$ver-static-linux_$a.tar.gz" | tar -xz -C /
+          mergerfs --version
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y && echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       # プラグインと同じバージョンにする（spec/harness.yaml の min_tool_version 以上）
       - name: sdh をインストールする
