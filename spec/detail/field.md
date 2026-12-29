@@ -1,7 +1,7 @@
 ---
 format: sdh/detail@1
 derives_from:
-  - { id: STORY-0001-RUST, blob: 5d55710a5891002faee658c671d11fae386a2b6d }
+  - { id: STORY-0001-RUST, blob: dfb70cd9b522194e2cbc867cd870d3f277498809 }
 ---
 # 検査範囲の詳細
 

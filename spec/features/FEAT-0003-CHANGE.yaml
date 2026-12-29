@@ -13,7 +13,7 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [Web 画面, moyai コマンド, PC の間の通信, 設定ファイル]
   - id: REQ-0003-02-REJECT
-    ears: 参加済みの PC が 1 台でも応答しない・形式番号が違う・確定した変更の番号が違う・ほかの予約を持っているとき、システムは変更を拒み、どの PC の設定も変えず、理由と応答しなかった PC を Web 画面の上か moyai apply の出力に出さなければならない
+    ears: 参加済みの PC が 1 台でも応答しない・形式番号が違う・共有ストレージの識別子が違う・確定した変更の番号が違う・ほかの予約を持っているとき、システムは変更を拒み、どの PC の設定も変えず、理由と応答しなかった PC（識別子が違う PC は、その PC を Web 画面で削除する案内）を Web 画面の上か moyai apply の出力に出さなければならない
     rationale: 人から聞いた（STORY-0001-RUST の問い）：応答しない PC があれば変更を拒む。誤りは画面の上に理由と直し方を出す（kuramori と同じ水準）
     touches:
       context: membership
@@ -123,6 +123,30 @@ requirements:
       elements: [ConfigChange, start, confirm_all, INV-0008-CONFIRM-AFTER-ALL]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [Web 画面]
+  - id: REQ-0003-16-APPLY-STATUS
+    ears: moyai apply で設定を変えるとき、システムは確定した設定にある IP の参加済み・参加待ちと役割を変えず、moyai.toml に新しく書かれた IP は参加待ちとして追加し、既にある IP の役割を変える内容は拒んで「削除して参加待ちとして追加し直してください」と出さなければならない
+    rationale: AI が決めた（INV-0020-APPLY-KEEPS-STATUS）：join していない PC を参加済みにすると、何も置かれないまま束ねるディスクと予約の対象に入るため
+    touches:
+      context: membership
+      elements: [INV-0020-APPLY-KEEPS-STATUS, ConfigChange, start, Member, Role]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド, 設定ファイル]
+  - id: REQ-0003-17-LAST-STORAGE
+    ears: 参加済みのストレージを提供する最後の PC を削除する変更を受けたとき、システムは何も変えずに「ディスクを提供する PC が 1 台は必要です」と出さなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：束ねるディスクが 0 個の共有ストレージは作らない
+    touches:
+      context: membership
+      elements: [INV-0019-NEEDS-STORAGE, ConfigChange, reject]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [Web 画面]
+  - id: REQ-0003-18-UNIT-CHANGED
+    ears: パスが変わって既にある他の PC のディスクの mount ユニットの中身が変わったとき、システムはそのユニットを停止して起動し直し、停止に失敗したら適用の失敗にし、起動の失敗は適用の失敗に数えず監視に任せなければならない
+    rationale: AI が決めた（INV-0105-START-NEW-UNITS-ONLY）：ユニット名が同じまま中身だけが変わると、古いディスクを束ねたままになり、全 PC から同じ内容が見えなくなるため
+    touches:
+      context: provisioning
+      elements: [INV-0105-START-NEW-UNITS-ONLY, BranchMount, apply_storage, apply_client]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [systemd, mergerfs]
 acceptance:
   - id: AC-0003-01-DISTRIBUTE
     requirement: REQ-0003-01-DISTRIBUTE
@@ -229,3 +253,28 @@ acceptance:
     given: 参加済みの PC が A だけ
     when: A の Web 画面で 192.168.1.11 を参加待ちとして追加する
     then: ほかの PC への問い合わせは送られず、A の確定した変更の番号が 1 上がり、192.168.1.11 が参加待ちとして載る
+  - id: AC-0003-22-OTHER-POOL
+    requirement: REQ-0003-02-REJECT
+    given: C は install --fresh をして共有ストレージの識別子が違う
+    when: A の Web 画面で空きの下限を変える
+    then: 変更は拒まれ、画面に C の共有ストレージが違うことと、C を削除する案内が出て、A・B の設定は変わらない
+  - id: AC-0003-23-APPLY-STATUS
+    requirement: REQ-0003-16-APPLY-STATUS
+    given: A の設定で B が参加待ちで、A の moyai.toml に B とまだ無い 192.168.1.12 が書かれている
+    when: A で moyai apply を実行する
+    then: 確定した設定で B は参加待ちのまま、192.168.1.12 は参加待ちとして追加される
+  - id: AC-0003-24-APPLY-ROLE
+    requirement: REQ-0003-16-APPLY-STATUS
+    given: A の設定で B が使うだけの参加済みで、moyai.toml では B がストレージを提供する PC になっている
+    when: A で moyai apply を実行する
+    then: 変更は拒まれ、削除して参加待ちとして追加し直す案内が出て、予約は送られない
+  - id: AC-0003-25-LAST-STORAGE
+    requirement: REQ-0003-17-LAST-STORAGE
+    given: 参加済みのストレージを提供する PC が A だけで、B が参加済みの使うだけの PC
+    when: B の Web 画面で A の削除を確認する
+    then: 「ディスクを提供する PC が 1 台は必要です」が出て、予約は送られず設定は変わらない
+  - id: AC-0003-26-UNIT-CHANGED
+    requirement: REQ-0003-18-UNIT-CHANGED
+    given: A に B のディスクの mount ユニットがあり、B の共有に提供するディレクトリを変える設定を適用する
+    when: A が適用する
+    then: A の B のディスクの mount ユニットは停止して起動し直され、起動が失敗しても適用は成功する

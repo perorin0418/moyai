@@ -21,7 +21,7 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [PC の間の通信]
   - id: REQ-0004-03-NOTIFY
-    ears: 削除の変更が確定したとき、削除した PC が応答すれば、システムはその PC に新しい確定した設定を送り、受けた PC は「参加していない」と state.toml に残し、moyai が置いたマウント・公開・ファイアウォールの規則を取り除かなければならない。データと moyai.toml は残さなければならない
+    ears: 削除の変更が確定したとき、削除した PC が応答すれば、システムはその PC に新しい確定した設定を共有ストレージの識別子を付けて送り、識別子が違う PC は受けずに拒み、受けた PC は「参加していない」と state.toml に残し、moyai が置いたマウント・公開・ファイアウォールの規則を取り除かなければならない。データと moyai.toml は残さなければならない
     rationale: 人から聞いた（STORY-0001-RUST の問い）：削除した PC からは、moyai が置いたものを取り除き、データは残す
     touches:
       context: membership
@@ -70,3 +70,8 @@ acceptance:
     given: A の確定した設定（番号 4）に C が無い
     when: C から A に状態の問い合わせと予約を送る
     then: どちらも拒まれ、応答に理由「問い合わせた PC が確定した設定で参加済みでない」と番号 4 がある
+  - id: AC-0004-06-NOTIFY-OTHER-POOL
+    requirement: REQ-0004-03-NOTIFY
+    given: C は install --fresh をして共有ストレージの識別子が違う
+    when: A の Web 画面で C の削除が確定し、C に通知が送られる
+    then: C は理由「共有ストレージが違う」で拒み、C の state.toml と mount ユニット・公開・ファイアウォールの規則は変わらない

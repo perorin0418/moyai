@@ -41,7 +41,7 @@ aggregates:
         statement: 取り除くのは、moyai が置いた目印（managed-by moyai）の付いたものだけ。データのディレクトリは削除しない
         rationale: "人から聞いた（STORY-0001-RUST の問い）：uninstall と削除でも、データと設定は残す。利用者が自分で置いたものを削除しないため"
       - id: INV-0105-START-NEW-UNITS-ONLY
-        statement: 設定を適用し直すとき、起動するのは新しく置いた mount ユニットだけ。既にある mount ユニットの起動（再マウント）は monitoring が行う
+        statement: 設定を適用し直すとき、起動するのは新しく置いた mount ユニットと、中身が変わった mount ユニット（停止して起動し直す）だけ。停止に失敗したら適用の失敗にし、起動の失敗は適用の失敗に数えず monitoring に任せる。中身が変わらず既にある mount ユニットの起動（再マウント）は monitoring が行う
         rationale: "AI が決めた：新しく置いた mount ユニットの起動に失敗しても（相手の PC がまだ公開を置いていないなど）、適用の失敗とは数えず、未接続のまま monitoring が接続できるようになってからマウントする。全 PC へ同時に配布するので、PC の間で公開とマウントの順番を同期させられないため。切り離し中のディスクを、応答しないまま適用の処理がマウントし直して、共有ストレージを待たせないため（E2E-0005-WATCH-TARGET）"
       - id: INV-0106-NO-REMOUNT-POOL
         statement: 束ねるディスクか空きの下限が変わったときは、共有ストレージをマウントし直さず、mergerfs の拡張属性（user.mergerfs.branches・user.mergerfs.minfreespace）で置き換える。mount ユニットのオプションも同じ値に書き直し、次の起動から使う

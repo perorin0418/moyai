@@ -17,7 +17,7 @@ requirements:
     rationale: 人から聞いた（STORY-0001-RUST の問い）：参加中の PC の uninstall は、そのまま実行して案内する。元の仲間に戻るときは join だけで戻れる
     touches:
       context: membership
-      elements: [uninstall, POL-0007-UNINSTALL-WHILE-MEMBER, NodeConfig]
+      elements: [uninstall, clean_up, POL-0007-UNINSTALL-WHILE-MEMBER, NodeConfig]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
   - id: REQ-0008-03-IN-CHANGE
@@ -33,7 +33,7 @@ requirements:
     rationale: AI が決めた：削除された PC や、途中で失敗した PC から、何度実行しても同じ結果で後片付けできるようにするため
     touches:
       context: provisioning
-      elements: [remove_all, INV-0104-MANAGED-ONLY, clean_up]
+      elements: [remove_all, INV-0104-MANAGED-ONLY]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
 acceptance:

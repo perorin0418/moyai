@@ -38,3 +38,4 @@ questions:
   - { stage: model, q: 参加中に uninstall した PC を元の仲間に戻すとき、ほかの PC の Web 画面で削除と追加をしなくても、その PC で sudo moyai join を実行するだけで戻れるようにするか, a: join だけで戻れる。ほかの PC でまだ参加済みのままなら moyai join だけで戻り、既に削除されていれば、参加待ちとして追加してから join するよう案内する }
   - { stage: feature, q: 元の仲間の PC でこの PC を削除しないまま、この PC で sudo moyai install --fresh を実行して、新しい共有ストレージの変更の番号が元の番号を超えたとき、元の仲間の PC が自分を取り除いてしまうのを仕組みで防ぐか, a: 仕組みで防ぐ。install のたびに共有ストレージの識別子を新しく作り、識別子の違う PC からの応答では、元の仲間の PC が自分を取り除かない }
   - { stage: feature, q: 最初の 1 台の moyai.toml に、ほかの PC も「ストレージを提供する PC」として書いて sudo moyai install したとき、どうするか, a: 自分以外の PC はすべて参加待ちとして扱い、そのことを出力に出して install を続ける。各 PC で sudo moyai join を実行すれば参加できる }
+  - { stage: feature, q: ディスクを出さない PC を最初の 1 台にして install しようとしたときや、ディスクを出す最後の PC を Web 画面から削除しようとしたときは、どうするか, a: どちらも拒む。「ディスクを提供する PC が 1 台は必要です」と出して何も変えない }

@@ -53,11 +53,11 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
   - id: REQ-0001-07-FRESH
-    ears: 利用者が sudo moyai install --fresh を実行したとき、システムは state.toml の以前の記録を捨て、共有ストレージの識別子を新しく作り、moyai.toml から変更の番号 1 として始めなければならない
+    ears: 利用者が sudo moyai install --fresh を実行したとき、システムは state.toml の以前の記録を捨て、共有ストレージの識別子を新しく作り、moyai.toml から変更の番号 1 として始めなければならない。予約か確定していない設定か join の途中の PC では拒み、--fresh の適用に失敗したときは以前の記録を残さなければならない
     rationale: 人から聞いた（STORY-0001-RUST の問い）：新しく作るときは install --fresh で前の記録を捨てて始める
     touches:
       context: membership
-      elements: [NodeConfig, INV-0014-INSTALL-NOT-MEMBER, INV-0016-SAME-POOL, PoolId, initialize_first]
+      elements: [NodeConfig, INV-0014-INSTALL-NOT-MEMBER, INV-0016-SAME-POOL, PoolId, initialize_first, INV-0001-ONE-RESERVATION]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
   - id: REQ-0001-08-NO-SHELL
@@ -105,6 +105,14 @@ requirements:
       elements: [initialize_first, NodeConfig, Member]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド, 設定ファイル]
+  - id: REQ-0001-14-NEEDS-STORAGE
+    ears: 最初の 1 台の moyai.toml でこの PC が「使うだけ」のとき、システムは何も置かずに「ディスクを提供する PC が 1 台は必要です」と出し、終了コード 1 で終わらなければならない
+    rationale: 人から聞いた（STORY-0001-RUST の問い）：束ねるディスクが 0 個の共有ストレージは作らない
+    touches:
+      context: membership
+      elements: [INV-0019-NEEDS-STORAGE, INV-0017-FIRST-OTHERS-PENDING, initialize_first]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド]
 acceptance:
   - id: AC-0001-01-FIRST
     requirement: REQ-0001-01-FIRST
@@ -200,9 +208,19 @@ acceptance:
     requirement: REQ-0001-13-OPTIONS
     given: /tmp/test/moyai.toml にだけ設定があり、/etc/moyai/moyai.toml は無い
     when: moyai install --config /tmp/test/moyai.toml を実行する
-    then: 終了コードは 0 で、state.toml の内容は /tmp/test/moyai.toml と同じである
+    then: 終了コードは 0 で、state.toml の参加する PC は /tmp/test/moyai.toml と同じで、この PC 以外は参加待ちである
   - id: AC-0001-20-SELF
     requirement: REQ-0001-13-OPTIONS
     given: この PC のネットワークインターフェースに 192.168.1.10 と 192.168.1.20 があり、どちらも設定に書かれている
     when: moyai install を --self 無しで実行し、続けて --self 192.168.1.10 を付けて実行する
     then: 1 回目は終了コード 2 で --self を付ける案内が出て何も置かれず、2 回目は 192.168.1.10 をこの PC として適用する
+  - id: AC-0001-21-NEEDS-STORAGE
+    requirement: REQ-0001-14-NEEDS-STORAGE
+    given: moyai.toml で、この PC が使うだけの PC、192.168.1.11 がストレージを提供する PC と書かれている
+    when: moyai install を実行する
+    then: 終了コードは 1 で、「ディスクを提供する PC が 1 台は必要です」が出て、何も置かれず state.toml は作られない
+  - id: AC-0001-22-FRESH-FAIL
+    requirement: REQ-0001-07-FRESH
+    given: 確定した番号 7 の設定が残る PC で、mergerfs の用意が失敗する
+    when: moyai install --fresh を実行する
+    then: 終了コードは 1 で、state.toml の番号 7 の設定と共有ストレージの識別子は変わらない
