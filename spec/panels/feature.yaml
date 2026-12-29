@@ -4,7 +4,7 @@ story: STORY-0001-RUST
 delegation: "2026-12-29T08:08:12Z"
 round: 1
 result: approved
-at: "2026-12-29T13:03:06Z"
+at: "2026-12-29T13:06:50Z"
 tool_version: 0.12.4
 files:
     - path: spec/contexts/console/model.yaml
@@ -18,17 +18,17 @@ files:
     - path: spec/contexts/provisioning/model.yaml
       blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
     - path: spec/features/FEAT-0001-INSTALL.yaml
-      blob: 342918ff9d10161723790f8966ce78426722d061
+      blob: de688c194fe33fa1b82c7ba32ef56bab714f172a
     - path: spec/features/FEAT-0002-JOIN.yaml
-      blob: 4e918435bbd9e9ca6bd6dab29ea04aca8ab3a2d5
+      blob: d685e245799e22ecbc41922220977809301fa69f
     - path: spec/features/FEAT-0003-CHANGE.yaml
-      blob: b860e5511ae1b20be7b35731b893722f270b521d
+      blob: 50a796b3db2754dc342d30d7eb04a261cd213a4f
     - path: spec/features/FEAT-0004-REMOVE.yaml
-      blob: 1254a31cdb8e28628ef837be3b6600ab150b13a8
+      blob: dac1a3a9ac1c98b78ab170f7d95d7f8d1f1176b0
     - path: spec/features/FEAT-0005-SYNC.yaml
       blob: 027444a29d3b0127655d9f542697523cdec2d5d3
     - path: spec/features/FEAT-0006-WATCH.yaml
-      blob: 8ce61721cb6bf154fd44db75ce2fa6efbb81e1ac
+      blob: 3078d3e68dc9146e7d1e880c86521b8f9dc8fcaa
     - path: spec/features/FEAT-0007-STATUS.yaml
       blob: dd9b6b890d0ce9f727a5deb8700ad00109c819b3
     - path: spec/features/FEAT-0008-UNINSTALL.yaml
@@ -47,39 +47,35 @@ votes:
     - panelist: advocate-1
       stance: advocate
       vote: approve
-      reason: 8 つの仕様で、ストーリーの install・join・Web 画面と apply での全 PC への反映・削除・状態表示・uninstall・RPM 配布と、切り離しの 10 秒以内が受け入れ条件まで落ちている。前の反対理由だった join する PC の 8740 番の待ち受けは REQ-0002-13 と AC-0002-17〜21 で解消している。
+      reason: ストーリーの「setup-pool.sh を参考に作り直す」と「複数の PC で /mnt/pool を組んで使う」に対し、前回の反対理由（束ねるパス、mount と公開のオプション・SELinux・再起動後のマウント、state.toml を失った PC と参加していない PC の扱い）は REQ-0001-15〜17、REQ-0002-15、REQ-0003-19 と受入条件で解消し、model とも食い違わない。人の答え（全 PC への反映とロールバック、join、削除と uninstall でデータを残す、10 秒以内の切り離し、RPM での配布）も受入条件まで落ちており、実装へ進める。
       concerns:
-          - REQ-0001-01 は常駐プロセスを「有効にし」とだけ書いているので、実装では enable --now（install の直後に起動する）にしないと、再起動まで Web 画面も join の受け付けも使えない。
-          - REQ-0006-03 は「切り離したディスク」の再マウントだけを書いているので、未接続のまま置いた新しいユニット（REQ-0001-11）も同じく接続できたら起動することを、実装と検証で確かめる必要がある（モデルの remount は unmounted からを含み、POL-0201 がある）。
-          - README の必須項目（REQ-0001-12）に、sudo dnf install <RPM の URL> で入れる・更新する手順が入っていない。
+          - 作成直後の /mnt/pool は root 所有で、setup-pool.sh が最後に案内していた「利用者に書き込み権限を与える（chown）」手順が install の出力にも REQ-0001-12-README にも無いので、実装で README に足すとよい。
+          - RPM の Requires（nfs-utils・firewalld・systemd と mergerfs に要る fuse3）が REQ-0001-09-RPM に書かれていないので、実装と検証のコンテナ確認で、素の Fedora に入れて足りることを確かめる必要がある。
     - panelist: advocate-2
       stance: advocate
       vote: approve
-      reason: FEAT-0001 から 0008 で、最初の 1 台の install、join、Web 画面と apply での変更の全 PC への反映、削除、自動の一致、監視、状態の表示、uninstall まで、ストーリーと人の答えが受け入れ条件付きの要求になっている。前の合議の反対理由（join する PC の 8740 番の待ち受け）は REQ-0002-13 と AC-0002-17 から 21 で解けている。
+      reason: 「setup-pool.sh を参考に作り直す」に照らすと、前回の反対理由だった束ねるパス（pool-data）、mount ユニットと NFS 公開のオプション、SELinux、再起動後のマウントは REQ-0001-15〜17 と受け入れ条件に setup-pool.sh と合う形で入り、state.toml を失った PC と参加していない PC の扱いも REQ-0002-15 と REQ-0003-19 で決まった。追加分は人の答え（全 PC が起動しているときだけ変更、削除は Web 画面、データは残す、dnf で入れて更新）と食い違わず、次の工程が迷わず進める。
       concerns:
-          - REQ-0006-03 は「切り離したディスク」の再マウントだけを書き、新しく置いて起動に失敗した「未接続」のディスクを後でマウントする受け入れ条件が無い（monitoring の model の remount と POL-0201 で補えるので、実装でテストを足せばよい）。
-          - REQ-0001-01 は常駐プロセスを「有効に」とだけ書くので、join の側と同じく「起動する」ことも実装で確かめる必要がある（起動しないと、直後に Web 画面で PC を追加できない）。
+          - setup-pool.sh が install の後に案内していた「使うユーザーに書き込み権限を与える（sudo chown <ユーザー>:<グループ> /mnt/pool、どれか 1 台で 1 回）」は REQ-0001-12 の README の項目にも install の出力にも無いので、実装の工程で README に足すとよい。
     - panelist: neutral-1
       stance: neutral
       vote: approve
-      reason: FEAT-0001 から 0008 で、「何をしたい」と人の答え（install、join、Web 画面と apply での変更、削除、状態の表示、RPM での配布、uninstall）が要求と受入基準になっています。前の反対理由だった join する PC の 8740 番の待ち受けは REQ-0002-13 と AC-0002-17 から 21 で直っています。
+      reason: 前回の反対理由 3 件（pool-data の束ね方、mount・公開のオプションと SELinux・再起動後のマウント、state.toml を失った PC と参加していない PC の扱い）は REQ-0001-15〜17・REQ-0002-15・REQ-0003-19 と受け入れ条件で解けている。「setup-pool.sh を参考に Rust の 1 つの実行ファイルに作り直す」と人の答え（join、全 PC への反映、削除、uninstall、RPM 配布）も要求に落ちていて、次の工程へ進める。
       concerns:
-          - REQ-0001-01 と AC-0001-01 は moyai.service を「有効にする」だけで起動を求めていないので、install の直後に Web 画面を開けて join を受けられるよう、実装では有効にして起動する必要があります。
-          - 削除（REQ-0004-03）と uninstall（REQ-0008-01）で、/mnt/pool が使用中でアンマウントに失敗したときの扱いが決まっていません。
-          - REQ-0002-08 の上限の時間の一覧に、join の「参加済みにする変更の依頼」の時間が無いので、配布より先に打ち切らない値を実装で決める必要があります。
+          - setup-pool.sh が install の最後に案内していた「/mnt/pool は root 所有なので chown が要る」が、README の必須項目（REQ-0001-12）にも install の出力にも無いので、実装で足さないと一般ユーザーが書き込めずに迷う。
+          - REQ-0006-03 は「未接続」のディスクの再マウントも含むようになったが、受け入れ条件は「切り離し中」だけなので、実装と検証で未接続からのマウントのテストを足す必要がある。
     - panelist: skeptic-1
       stance: skeptic
-      vote: reject
-      reason: ストーリーの「setup-pool.sh を参考に作り直す」の中心である、共有ストレージの組み方（束ねるパス、再起動後のマウント、マウントと公開のオプション）が要求と受け入れ条件にありません。このまま実装すると、テストが通っても全 PC で同じ /mnt/pool を使えないおそれがあります。
+      vote: approve
+      reason: ストーリーの「setup-pool.sh を参考に作り直す」と人の答え（join・Web 画面と apply での全 PC への反映・削除・自動の一致・状態の表示・uninstall・RPM）に照らし、前回の反対理由（pool-data の束ね方、mount・公開のオプション・SELinux・再起動後のマウント、state.toml の喪失と未参加の PC）は要求と受け入れ条件で直っています。残る気になる点は、model と人の答えから意図が読めるか、README と実装の段で足せるもので、差し戻すほどではありません。
       concerns:
-          - AC-0001-02 の「自分のディスクは /srv/pool のまま束ねている」は model の「pool-data の絶対パス」と矛盾します。自分の分は /srv/pool/pool-data、他の PC の分は <マウント先>/pool-data を束ねる要求にし、AC-0001-02・AC-0001-16・AC-0002-02 も合わせて直してください。
-          - 再起動後に /mnt/pool が使える要求と受け入れ条件がありません。共有ストレージと他の PC のディスクの mount ユニット、nfs-server を有効（enable）にすることを足してください（常駐プロセスは、内容が変わらない既存のユニットを起動せず（INV-0105）、監視は他の PC の分しかマウントし直しません）。
-          - mergerfs のマウントオプション（allow_other・category.create=epmfs・moveonenospc・inodecalc）と、NFS の公開オプション（rw・no_root_squash など）、SELinux の設定がどの要求にもありません。抜けると一般ユーザーが /mnt/pool を使えない、書き込めない、ファイルが PC 間に散るので、値を要求と受け入れ条件に書いてください。
+          - REQ-0002-07（と 06）は「参加中に uninstall した PC で、参加済みとして無い」なら拒むと読めて参加待ちで追加し直した場合も含むため、実装では「参加待ちなら REQ-0002-01 の通常の join」と分け、削除後に追加し直して join が成功するテストを足してください（文字どおりだと案内に従っても拒まれ続けます）。
+          - setup-pool.sh の install が出していた「/mnt/pool は root 所有なので chown する」案内が要求にも README の必須項目にも無いため、README に足し、PC を追加した後は新しいディスクの pool-data が root 所有で一般ユーザーの書き込みが失敗し得ることも実機で確かめてください。
     - panelist: skeptic-2
       stance: skeptic
-      vote: reject
-      reason: ストーリーは setup-pool.sh を参考に共有ストレージ（/mnt/pool）を作り直すことですが、何をどのディレクトリでどう束ねるかという中心の動作が、受入基準ではモデルと食い違い、要求にもありません。このまま受入基準どおりに作ると、停止した PC の空のマウント先に書き込むおそれがあります。
+      vote: approve
+      reason: 前回の反対理由（束ねるパス、mount と公開のオプション、SELinux、再起動後のマウント、state.toml を失った PC と参加していない PC の扱い）は REQ-0001-15〜17・REQ-0002-15・REQ-0003-19 と受け入れ条件で解消し、setup-pool.sh の束ね方・公開の仕方とも食い違いません。ストーリーの install・join・Web 画面と apply での全 PC への反映と、人の答え（削除、uninstall、10 秒以内の切り離し）にも、差し戻すほどの欠けは見つかりませんでした。
       concerns:
-          - AC-0001-02 は「自分のディスクは /srv/pool のまま束ねている」としますが、provisioning と monitoring のモデルと用語集は自分のブランチを <共有に提供するディレクトリ>/pool-data としているので、AC を直し、他の PC のブランチも <マウント先>/pool-data（未マウント時はパスが無く mergerfs が飛ばす）であることを要求と受入基準に書いてください。
-          - 共有ストレージの mount ユニット（category.create=epmfs・moveonenospc・allow_other など）、NFS の公開行（rw・no_root_squash など）、nfs-server の有効化、SELinux の setsebool、pool-data の作成を確かめる要求と受入基準が無いので追加してください（epmfs が抜けると、ファイルが PC をまたいで散り、1 台の停止の影響が広がります）。
-          - join の失敗の場面で、join の相手に接続できない・設定の取得に失敗するときの要求と受入基準が無く、「参加済みにする変更の依頼」の上限時間も REQ-0002-08 にありません。
+          - REQ-0001-16 は適用のたびに setsebool -P を実行し、REQ-0001-08 の 10 秒の上限がかかるので、遅い PC では install や設定の変更が毎回失敗するおそれがあり、実装では getsebool で未設定のときだけ実行するか上限を延ばし、実機で時間を測ってください。
+          - setup-pool.sh が install の後に出していた「/mnt/pool は root 所有なので sudo chown する」という案内が要求にも README の必須項目にも無いので、実装で出力か README に足してください（後から join した PC の pool-data が root 所有のまま残る点も実機で確かめてください）。
+          - nfs-utils と fuse3 を RPM の Requires にするか適用のときに入れるかが REQ-0001-09 などの要求に無いので、実装で Requires に入れてコンテナの確認に含めてください。

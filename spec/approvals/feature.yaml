@@ -2,7 +2,7 @@ format: sdh/signoff@1
 kind: approval
 bundle: feature
 by: ai-panel
-at: "2026-12-29T13:03:06Z"
+at: "2026-12-29T13:06:50Z"
 tool_version: 0.12.4
 files:
     - path: spec/contexts/console/model.yaml
@@ -16,17 +16,17 @@ files:
     - path: spec/contexts/provisioning/model.yaml
       blob: 5156d1ce3eecafe9242682b5710e67161fb3b0b8
     - path: spec/features/FEAT-0001-INSTALL.yaml
-      blob: 342918ff9d10161723790f8966ce78426722d061
+      blob: de688c194fe33fa1b82c7ba32ef56bab714f172a
     - path: spec/features/FEAT-0002-JOIN.yaml
-      blob: 4e918435bbd9e9ca6bd6dab29ea04aca8ab3a2d5
+      blob: d685e245799e22ecbc41922220977809301fa69f
     - path: spec/features/FEAT-0003-CHANGE.yaml
-      blob: b860e5511ae1b20be7b35731b893722f270b521d
+      blob: 50a796b3db2754dc342d30d7eb04a261cd213a4f
     - path: spec/features/FEAT-0004-REMOVE.yaml
-      blob: 1254a31cdb8e28628ef837be3b6600ab150b13a8
+      blob: dac1a3a9ac1c98b78ab170f7d95d7f8d1f1176b0
     - path: spec/features/FEAT-0005-SYNC.yaml
       blob: 027444a29d3b0127655d9f542697523cdec2d5d3
     - path: spec/features/FEAT-0006-WATCH.yaml
-      blob: 8ce61721cb6bf154fd44db75ce2fa6efbb81e1ac
+      blob: 3078d3e68dc9146e7d1e880c86521b8f9dc8fcaa
     - path: spec/features/FEAT-0007-STATUS.yaml
       blob: dd9b6b890d0ce9f727a5deb8700ad00109c819b3
     - path: spec/features/FEAT-0008-UNINSTALL.yaml
@@ -41,5 +41,5 @@ files:
       blob: cc3a6095afa7be04abffbcf660b449de70bac01a
     - path: spec/flows/FLOW-0005-MEMBER-LIST.yaml
       blob: 406a39c3a19fb7f911b13735ed14f7464fc149f1
-round: 1
+round: 2
 epoch: 0
