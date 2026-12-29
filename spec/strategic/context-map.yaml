@@ -1,5 +1,12 @@
 format: sdh/context-map@1
 contexts:
-  - name: main
-    title: （コンテキストの名前を書く）
-    # status: live            # 本番で起動したら書く（書く途中・承認済みは、sdh コマンドが審査・承認の記録から決める）
+  - name: membership
+    title: 共有ストレージの構成（参加する PC・設定と、全 PC への設定の配布）
+  - name: provisioning
+    title: この PC への適用と取り除き（NFS の公開・マウント・mergerfs・ファイアウォール）
+  - name: monitoring
+    title: 接続の監視と状態（応答しない PC の切り離し・再マウント・ディスクの容量）
+  - name: console
+    title: Web 画面（状態の表示と設定の変更）
+  - name: foundation
+    title: 共通基盤（OS のコマンドの実行・ファイルの書き込み・PC の間の通信）
