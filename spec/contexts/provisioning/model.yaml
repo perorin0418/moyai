@@ -1,0 +1,72 @@
+format: sdh/model@1
+context: provisioning
+value_objects:
+  - name: PoolConfig
+    convention:
+      format: toml
+      address: ipv4
+      lan_range: cidr-ipv4
+      min_free: "1024 進の数と単位（K・M・G・T）の文字列"
+      revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
+  - name: Role
+    convention:
+      values: "ストレージを提供する・使うだけ・参加していない"
+  - name: BranchMount
+    convention:
+      nfs_options: "nfsvers=4.2,soft,timeo=100,retrans=5,addr=<相手の IP>（応答しない相手への入出力は、最大でおよそ 60 秒でエラーを返す。ENV-0003-NFS-SOFT）"
+  - name: BranchSet
+    convention:
+      local_branch: "共有に提供するディレクトリの下の pool-data の絶対パス"
+      remote_branch: "IPv4 アドレス・マウント先の絶対パス・systemd-escape -p で作った mount ユニットの名前"
+  - name: MountUnitName
+  - name: ExportRule
+  - name: FirewallRule
+  - name: MergerfsVersion
+aggregates:
+  - name: NodeProvision
+    root: NodeProvision
+    states: [bare, storage, client]
+    invariants:
+      - id: INV-0101-ONE-UNIT-PER-BRANCH
+        statement: ストレージを提供する他の PC 1 台につき、mount ユニットを 1 つだけ置く。名前は、マウント先のパスを systemd-escape -p で変換したもの
+        rationale: "AI が決めた：mount ユニットの名前はパスで決まる（systemd の規則）。同じディスクを 2 回束ねないため"
+      - id: INV-0102-OWN-DISK-LOCAL
+        statement: 自分のディスクは NFS を通さず、ローカルのパスのまま共有ストレージに束ねる
+        rationale: "AI が決めた：自分のディスクへの読み書きが、ネットワークを通らないようにするため（setup-pool.sh と同じ）"
+      - id: INV-0103-EXPORT-MEMBERS-ONLY
+        statement: NFS の公開先は、適用する設定の参加済みの PC の IP だけにする。NFS と moyai のポートを許可するファイアウォールの規則は、LAN の範囲だけに向ける
+        rationale: "AI が決めた（前提は人の答え：信頼できる LAN だけで使う、削除した PC は受け付けない）：削除した PC が後で起動しても、ほかの PC のディスクをマウントできないようにし（E2E-0004-REMOVED-PC）、LAN の外からは接続できないようにするため"
+      - id: INV-0104-MANAGED-ONLY
+        statement: 取り除くのは、moyai が置いた目印（managed-by moyai）の付いたものだけ。データのディレクトリは削除しない
+        rationale: "人から聞いた（STORY-0001-RUST の問い）：uninstall と削除でも、データと設定は残す。利用者が自分で置いたものを削除しないため"
+      - id: INV-0105-START-NEW-UNITS-ONLY
+        statement: 設定を適用し直すとき、起動するのは新しく置いた mount ユニットだけ。既にある mount ユニットの起動（再マウント）は monitoring が行う
+        rationale: "AI が決めた：新しく置いた mount ユニットの起動に失敗しても（相手の PC がまだ公開を置いていないなど）、適用の失敗とは数えず、未接続のまま monitoring が接続できるようになってからマウントする。全 PC へ同時に配布するので、PC の間で公開とマウントの順番を同期させられないため。切り離し中のディスクを、応答しないまま適用の処理がマウントし直して、共有ストレージを待たせないため（E2E-0005-WATCH-TARGET）"
+      - id: INV-0106-NO-REMOUNT-POOL
+        statement: 束ねるディスクが変わったときは、共有ストレージをマウントし直さず、mergerfs の拡張属性でブランチを置き換える
+        rationale: "AI が決めた：共有ストレージを使っているプログラムを停止させずに、参加する PC の変更を反映するため（ENV-0008）"
+    commands:
+      - name: apply_storage
+        emits: [BranchSetChanged]
+        from: [bare, storage, client]
+        to: storage
+      - name: apply_client
+        emits: [BranchSetChanged]
+        from: [bare, storage, client]
+        to: client
+      - name: remove_all
+        emits: [BranchSetChanged]
+        from: [bare, storage, client]
+        to: bare
+events:
+  - name: BranchSetChanged
+policies:
+  - id: POL-0101-MERGERFS-INSTALL
+    name: MergerfsInstall
+    statement: mergerfs が無いか、設定のバージョンと違えば、GitHub の配布物から、この PC の Fedora のバージョンとアーキテクチャーに合う RPM を入れる。合う RPM が無ければ、静的にリンクした tar.gz を入れる
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：mergerfs は GitHub 配布の RPM を入れる。AI が決めた：設定のバージョンと比較することと、RPM が無いときに tar.gz で代わりに入れること（機能仕様で、tar.gz で入れてよいかを人に確認する）"
+  - id: POL-0102-APPLY-ORDER
+    name: ApplyOrder
+    statement: 適用は、mergerfs の用意 → ファイアウォールの規則 → NFS の公開 → 他の PC のディスクの mount ユニット → 共有ストレージの mount ユニットの順に行う。取り除くときは逆の順にする
+    order: { after: [MergerfsInstall] }
+    rationale: "AI が決めた：他の PC が NFS で接続する前に公開とポートが開いているように、共有ストレージを付ける前に束ねるディスクを先に用意しておくため"

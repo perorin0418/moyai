@@ -1,0 +1,41 @@
+format: sdh/model@1
+context: console
+value_objects:
+  - name: PoolConfig
+    convention:
+      format: toml
+      address: ipv4
+      lan_range: cidr-ipv4
+      min_free: "1024 進の数と単位（K・M・G・T）の文字列"
+      revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
+  - name: ConfigSyncState
+    convention:
+      revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
+      member_states: "一致している・食い違っている・参加待ち（応答しない PC は判定できないので、NodeStatus の応答なしで表す）"
+  - name: NodeStatus
+    convention:
+      unit: byte
+      time_basis: "問い合わせた PC の時計"
+      connection: "接続・切り離し中・未接続・応答あり・応答なし"
+      pool_mount: "この PC の共有ストレージ：マウントしている・していない"
+policies:
+  - id: POL-0305-READ-THROUGH-MEMBERSHIP
+    name: ReadThroughMembership
+    statement: この PC の役割と設定の状態は membership の application 層に、各 PC の状態（この PC の共有ストレージのマウントを含む）は monitoring の application 層に問い合わせて出す。console は役割や状態を自分で決めない
+    rationale: "AI が決めた：console は application と presentation の層だけで、業務の規則を持たない（REL-0003-NODE-STATUS・REL-0004-CONFIG-EDIT）。moyai status と Web 画面が同じ値を出すため"
+  - id: POL-0301-REQUEST-ORIGIN
+    name: RequestOrigin
+    statement: 設定を変える POST は、Host が IP アドレスで、Origin が http://<Host> と一致するときだけ受ける。Origin が null か無いときは拒む
+    rationale: "AI が決めた：パスワードが無いので、LAN の外のサイトを開いたブラウザーから、利用者の知らないうちに設定を変えられないようにするため（DNS の名前を Host にする攻撃も防ぐ）"
+  - id: POL-0302-NO-AUTO-REFRESH
+    name: NoAutoRefresh
+    statement: Web 画面は自動で読み込み直さない。JavaScript を使わず、フォームの POST の後は、結果を出した画面を返す
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：自動では更新しない。AI が決めた：JavaScript を使わないことで、ブラウザーによる違いを無くし、画面を開いたときの状態だけを出す"
+  - id: POL-0303-SIZE-DISPLAY
+    name: SizeDisplay
+    statement: 容量と空きは、1024 進の GiB か TiB で、小数第 2 位を切り捨てて小数第 1 位まで出す（1 TiB 以上は TiB）
+    rationale: "AI が決めた：空きの下限を 1024 進で書く（これも AI が決めた）ので、画面の単位も一致させる。切り捨てにして、実際より空きが多く見えないようにする（E2E-0006-STATUS-FRESH）"
+  - id: POL-0304-CONFIRM-REMOVAL
+    name: ConfirmRemoval
+    statement: 参加する PC の削除は、確認の画面を出してから行う。確認の画面には、ストレージを提供する PC なら、その PC のディスクのファイルが共有ストレージから見えなくなることを出す。応答しない PC なら、その PC の中のマウントと設定は取り除けないことと、後で参加し直すには、その PC で moyai join を実行することを出す
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：削除の前に確認を出す。壊れた PC も削除できる"

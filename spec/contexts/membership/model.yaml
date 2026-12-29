@@ -1,0 +1,179 @@
+format: sdh/model@1
+context: membership
+value_objects:
+  - name: PoolConfig
+    convention:
+      format: toml
+      address: ipv4
+      lan_range: cidr-ipv4
+      min_free: "1024 進の数と単位（K・M・G・T）の文字列"
+      revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
+  - name: Member
+  - name: LanRange
+    convention: { format: cidr-ipv4 }
+  - name: MinFree
+    convention: { unit: byte, base: 1024, format: "数と単位（K・M・G・T）の文字列" }
+  - name: FormatNumber
+  - name: ConfigRevision
+  - name: Role
+    convention:
+      values: "ストレージを提供する・使うだけ・参加していない"
+  - name: ConfigSyncState
+    convention:
+      revision: "確定のたびに上がる整数（最初は 1）。ロールバックは、変更前の内容を N+2 として確定する"
+      member_states: "一致している・食い違っている・参加待ち（応答しない PC は判定できないので、NodeStatus の応答なしで表す）"
+aggregates:
+  - name: NodeConfig
+    root: NodeConfig
+    states: [unjoined, idle, reserved, pending, joining, join_pending, left]
+    invariants:
+      - id: INV-0001-ONE-RESERVATION
+        statement: 1 台の PC が同時に持てる予約は 1 つだけ。予約を持っている間に受信したほかの予約の依頼は拒む。join を頼んだ PC（joining）は、自分を参加済みにする変更の予約を持っているとみなす
+        rationale: "AI が決めた（前提は人の答え：LAN の誰でも、パスワード無しで設定を変えられる）：2 つの画面から同時に変えたとき、両方が全 PC に配布されないようにするため"
+      - id: INV-0002-REVISION-INCREASES
+        statement: 確定した変更の番号は増えるだけで、減らない。ロールバックも、前の内容を新しい番号（N+2）で確定する
+        rationale: "AI が決めた：同じ番号が PC ごとに違う内容を指さないようにし、番号の大小だけで、どの PC が遅れているかを決められるようにするため"
+      - id: INV-0003-SAME-FORMAT
+        statement: 形式番号が自分と違う PC からの予約・配布・同期は受けない
+        rationale: "AI が決めた：形の違う設定を読み違えて適用しないため。違う PC があるときは、設定の変更を拒む"
+      - id: INV-0004-MEMBER-ONLY
+        statement: 予約・配布・確定・同期・状態の問い合わせは、確定した設定の参加済みの PC の IP からだけ受ける。参加待ちの PC からは、join の設定の取得と、参加済みにする変更の依頼と、その変更の確定した番号の問い合わせだけを受ける。join を頼んだ PC（joining・join_pending）は、確定した設定を持たないので、join を頼んだ相手の PC からの予約・配布・確定・ロールバックだけを受ける
+        rationale: "人から聞いた（STORY-0001-RUST の問い）：削除した PC が後で起動しても、ほかの PC は受け付けない"
+      - id: INV-0005-LEFT-APPLIES-NOTHING
+        statement: 「参加していない」と記録した PC（left）と、確定した設定を持たない PC（unjoined）は、常駐プロセスが起動しても設定を適用しない。join を頼んだ PC は、join が確定したときに、受け取った設定で残っていた確定した設定を置き換える（確定するまでは何も適用しない状態のまま）
+        rationale: "人から聞いた（STORY-0001-RUST の問い）：削除した PC は、マウントと公開を自分で取り除き、データと設定は残す。再起動のときや、join が拒まれた後に、古い設定で置き直さないため"
+      - id: INV-0006-UNCONFIRMED-NOT-STARTUP
+        statement: 常駐プロセスの起動のときに適用するのは、確定した設定だけ。確定していない設定と、手で書いた moyai.toml は適用しない
+        rationale: "AI が決めた：変更が途中で停止した PC や、apply する前に再起動した PC だけが違う設定で動かないようにするため（E2E-0001-SAME-CONFIG）"
+      - id: INV-0012-ROLE-FROM-CONFIG
+        statement: 役割は、この PC が適用する設定と、この PC の IP から決める。設定に自分の IP が無いか、自分が参加待ちなら「参加していない」、共有に提供するディレクトリがあれば「ストレージを提供する」、無ければ「使うだけ」
+        rationale: "AI が決めた：役割を決める規則を membership の 1 か所に置き、provisioning と console は結果を受け取るだけにするため（REL-0001-CONFIG-APPLY・REL-0004-CONFIG-EDIT）"
+      - id: INV-0014-INSTALL-NOT-MEMBER
+        statement: moyai install は、state.toml に前に参加していた記録（確定した設定か「参加していない」の記録）があれば、ほかの PC が応答しなくても拒む。元に戻るなら moyai join を、新しく作るならほかの PC の Web 画面でこの PC を削除してから moyai install --fresh（前の記録を捨てて始める）を実行するよう案内する
+        rationale: "AI が決めた：uninstall した PC を入れ直したときに、変更の番号 1 で始めた設定と、ほかの PC の設定が、同じ番号で違う内容になったり、ほかの PC が後で起動して黙って元の仲間に戻ったりしないため（INV-0002-REVISION-INCREASES）。ほかの PC の応答では判断しない（新しく作るときも、ほかの PC はまだ応答しないため）。機能仕様で、この案内でよいかを人に確認する"
+    commands:
+      - name: initialize_first
+        from: [unjoined, left]
+        to: idle
+      - name: request_join
+        from: [unjoined, left, idle]
+        to: joining
+      - name: join_rejected
+        from: [joining]
+        to: unjoined
+      - name: join_expired
+        from: [joining]
+        to: unjoined
+      - name: join_distribution
+        from: [joining]
+        to: join_pending
+      - name: join_confirmed
+        emits: [ConfigConfirmed]
+        from: [join_pending]
+        to: idle
+      - name: join_rolled_back
+        from: [join_pending]
+        to: unjoined
+      - name: accept_reservation
+        from: [idle]
+        to: reserved
+      - name: release_reservation
+        from: [reserved]
+        to: idle
+      - name: receive_distribution
+        from: [reserved]
+        to: pending
+      - name: confirm
+        emits: [ConfigConfirmed]
+        from: [pending]
+        to: idle
+      - name: roll_back
+        emits: [ConfigRolledBack]
+        from: [pending, reserved]
+        to: idle
+      - name: recover_unconfirmed
+        from: [pending]
+        to: idle
+      - name: leave
+        emits: [MemberLeft]
+        from: [idle]
+        to: left
+      - name: uninstall
+        from: [idle, unjoined]
+        to: left
+      - name: sync
+        from: [idle]
+        to: idle
+  - name: ConfigChange
+    root: ConfigChange
+    states: [reserving, distributing, confirmed, rolled_back, rejected]
+    terminal: [confirmed, rolled_back, rejected]
+    invariants:
+      - id: INV-0007-ALL-JOINED-UP
+        statement: 参加済みの全 PC（削除する PC を除き、参加済みにする変更なら、join を頼んだ参加待ちの PC を含む）の予約が取れたときだけ、配布に進む。1 台でも応答しない・形式番号が違う・確定した変更の番号が違う・ほかの予約を持っていれば、変更を拒む。join を頼んだ PC は確定した設定を持たないので、確定した変更の番号の照合から除く
+        rationale: "人から聞いた（STORY-0001-RUST の問い）：全 PC が起動していなければ、設定を変えられないようにする"
+      - id: INV-0008-CONFIRM-AFTER-ALL
+        statement: 新しい内容（N+1）の確定は、予約した全 PC から適用の成功が返った後にだけ送る。変更前の内容（N+2）は、適用に失敗した PC があっても、成功した PC で確定する（失敗した PC は INV-0013-FAILED-KEEPS-REVISION のとおり N のまま残る）
+        rationale: "AI が決めた：N+1 を確定した PC が 1 台でもあれば、全 PC が N+1 を適用できたと分かるようにするため。確定していない設定が残った PC は、この性質を使って、最大の確定した番号に合わせる"
+      - id: INV-0009-STALE-REVISION-REJECTED
+        statement: Web 画面のフォームと moyai.toml に書かれた変更の番号が、確定した変更の番号と違えば、変更を拒む
+        rationale: "AI が決めた：画面を開いた後やエディターで開いた後に、ほかの人が変えた設定を、見ないまま上書きしないため（E2E-0007-CONFIG-STATE-SHOWN）"
+      - id: INV-0010-NO-SELF-REMOVAL
+        statement: 始めた PC 自身を、参加する PC から削除する変更は拒み、ほかの PC の Web 画面で削除するよう案内する
+        rationale: "AI が決めた：自分を削除すると、確定の後に役割が「参加していない」になり、削除した PC への通知を送れなくなるため。機能仕様で、この案内でよいかを人に確認する"
+      - id: INV-0011-MEMBERS-IN-LAN
+        statement: 参加する PC の IP は、すべて LAN の範囲に入っている。入らない PC があれば、変更を拒む
+        rationale: "AI が決めた：LAN の範囲の外の PC は、ファイアウォールで NFS と moyai のポートを拒まれ、参加しても使えないため"
+      - id: INV-0013-FAILED-KEEPS-REVISION
+        statement: 変更前の内容（N+2）の適用に失敗した PC は、N+2 を確定せず、確定した変更の番号を N のまま残す（確定していない設定は捨てる）。番号がほかより小さいので、自動の同期（POL-0002-AUTO-SYNC）が 5 秒ごとに適用をやり直し、画面では「食い違っている」と出る
+        rationale: "人から聞いた（STORY-0001-RUST の問い）：戻すのに失敗した PC は自動で一致させ、そのことを Web 画面に出す。AI が決めた：失敗した PC が N+2 を確定すると、番号がほかと同じになり、同期も表示もされなくなるため"
+    commands:
+      - name: start
+      - name: reject
+        emits: [ChangeRejected]
+        from: [reserving]
+        to: rejected
+      - name: distribute
+        from: [reserving]
+        to: distributing
+      - name: confirm_all
+        emits: [ConfigConfirmed]
+        from: [distributing]
+        to: confirmed
+      - name: roll_back_all
+        emits: [ConfigRolledBack]
+        from: [distributing]
+        to: rolled_back
+events:
+  - name: ConfigConfirmed
+  - name: ConfigRolledBack
+  - name: ChangeRejected
+  - name: MemberLeft
+policies:
+  - id: POL-0001-ROLLBACK-ON-PARTIAL-FAILURE
+    name: RollbackOnPartialFailure
+    statement: 予約した PC の 1 台でも適用に失敗するか応答しなければ、予約した全 PC（応答が無かった PC を含む）に、変更前の内容を変更の番号 N+2 として送り、適用と確定をさせる。N+2 の適用にも失敗した PC は、変更の結果に「食い違っている」と残す。変更の結果（ロールバックした PC・食い違っている PC）は、参加済みの全 PC に送り、各 PC が残す
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：一部の PC に届いたら、届いた PC を元の設定に戻す"
+  - id: POL-0002-AUTO-SYNC
+    name: AutoSync
+    statement: 参加済みの各 PC は、予約も確定していない設定も持たない間（idle）だけ、5 秒ごとに参加済みのほかの PC の確定した変更の番号を問い合わせ、自分より大きい番号を持つ PC があれば、最大の番号の PC から確定した設定を取得して適用する。適用に失敗したら番号を変えず、次の 5 秒でやり直す。一致させたら、変更の結果に「自動で一致させた」と残して全 PC に送る。問い合わせを拒む応答には理由（参加済みでない・形式番号が違う）を付ける。応答したほかの全 PC から「参加済みでない」と拒まれたら（停止している間に削除された）、leave して provisioning に取り除きを頼み、moyai status と Web 画面に「ほかの PC から削除されている。参加し直すには、ほかの PC の Web 画面でこの PC を参加待ちとして追加してから、moyai join を実行する」と出す。「形式番号が違う」と拒まれたときは取り除かず、moyai のバージョンを全 PC で一致させるよう出す
+    order: { after: [RollbackOnPartialFailure] }
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：戻すのに失敗した PC は、起動したら自動で一致させ、そのことを Web 画面に出す"
+  - id: POL-0003-RESERVATION-EXPIRY
+    name: ReservationExpiry
+    statement: 予約は、始めた PC から最後に連絡を受けてから 60 秒で切れる。始めた PC は、配布から、確定かロールバック（N+2 の適用と確定）が終わるまで、20 秒ごとに予約を延ばす
+    rationale: "AI が決めた：始めた PC が途中で停止しても、ほかの変更が待たされ続けないようにし、mergerfs の入れ直しなどで適用が 60 秒を超えても切れないようにするため"
+  - id: POL-0004-RECOVER-UNCONFIRMED
+    name: RecoverUnconfirmed
+    statement: 確定もロールバックも受けないまま予約が切れた PC は、自分の適用が終わるのを待ってから、参加済みのほかの PC の確定した変更の番号のうち最大のものの設定を確定した設定にする。自分より大きい番号が無ければ、変更前の確定した設定を復元する。join の途中の PC（join_pending）は、join を頼んだ相手の PC と、取得した設定にある参加済みのほかの PC に問い合わせ、最大の確定した番号の設定で、自分を参加済みとする設定が確定していれば join_confirmed、していなければ join_rolled_back で取り除いて unjoined に戻る。joining のまま予約が切れた PC は join_expired で unjoined に戻り、moyai join は終了コード 1 で終わる
+    order: { after: [ReservationExpiry] }
+    rationale: "AI が決めた：N+1 の確定は全 PC の成功の後にしか送られない（INV-0008-CONFIRM-AFTER-ALL）ので、最大の番号に合わせれば、全 PC が同じ設定になる"
+  - id: POL-0005-NOTIFY-REMOVED
+    name: NotifyRemoved
+    statement: 参加する PC を削除する変更を確定したら、始めた PC は、削除した PC が応答すれば新しい確定した設定を送る。受けた PC は、設定に自分が無いので leave し、provisioning に取り除きを頼む。応答しない PC には送らず、その PC が起動しても、ほかの PC はその PC を受け付けない
+    order: { after: [RollbackOnPartialFailure] }
+    rationale: "人から聞いた（STORY-0001-RUST の問い）：削除した PC はマウントと公開を自分で取り除く。壊れた PC は停止したまま削除でき、起動しても受け付けない。確定の後に送るので、ロールバックされた変更で削除した PC が取り除きをすることは無い"
+  - id: POL-0006-APPLY-PORT
+    name: ApplyPort
+    statement: membership は、役割と適用する設定を渡して成否を受け取る窓口（適用の窓口）を application 層に定義し、provisioning がそれを実装する。両者は main.rs で結び付ける
+    rationale: "AI が決めた：membership が上流（REL-0001-CONFIG-APPLY）なので、membership のコードが provisioning に依存しないようにするため"
