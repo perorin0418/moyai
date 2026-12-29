@@ -61,7 +61,7 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
   - id: REQ-0002-08-PEER-TIMEOUT
-    ears: PC の間の HTTP の通信で、システムは接続と応答に上限の時間（状態の取得 2 秒、予約・延長・確定・変更の結果の通知 5 秒、同期と join の設定の取得 10 秒、配布とロールバック 120 秒）を付け、上限を過ぎた応答を失敗として扱わなければならない
+    ears: PC の間の HTTP の通信で、システムは接続と応答に上限の時間（状態の取得 2 秒、予約・延長・確定・変更の結果の通知 5 秒、同期と join の設定の取得 10 秒、配布とロールバック 120 秒、join の参加済みにする変更の依頼 300 秒）を付け、上限を過ぎた応答を失敗として扱わなければならない
     rationale: AI が決めた（foundation の POL-0402-PEER-TIMEOUT）：応答しない PC のために、変更や join が終わらなくならないようにするため
     touches:
       context: foundation
@@ -107,6 +107,22 @@ requirements:
       elements: [POL-0008-JOIN-LISTEN, request_join, join_distribution]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [firewalld, systemd, PC の間の通信]
+  - id: REQ-0002-14-PEER-UNREACHABLE
+    ears: moyai join で join の相手に接続できないか、設定を取得できないとき、システムは相手の IP と理由を出し、何も置かずに終了コード 1 で終わらなければならない
+    rationale: ストーリー STORY-0001-RUST から：join の失敗の理由が分かるようにする
+    touches:
+      context: membership
+      elements: [request_join, join_rejected]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド, PC の間の通信]
+  - id: REQ-0002-15-LOST-STATE
+    ears: 以前の記録（state.toml）が無い PC の join で、join の相手の確定した設定にこの PC が参加済みとして載っているとき、システムは何も変えずに「この PC は参加済みとして載っています。ほかの PC の Web 画面で削除して、参加待ちとして追加し直してください」と出して終了コード 1 で終わらなければならない
+    rationale: AI が決めた：state.toml を失った PC は識別子も「参加していない」の記録も持たず、同じ PC かを確認できないため
+    touches:
+      context: membership
+      elements: [request_join, join_rejected, NodeConfig]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド]
 acceptance:
   - id: AC-0002-01-JOIN
     requirement: REQ-0002-01-JOIN
@@ -117,7 +133,7 @@ acceptance:
     requirement: REQ-0002-02-BRANCHES
     given: A が /mnt/pool をマウントしていて、B が共有に提供するディレクトリを持つ
     when: B の参加済みにする変更が確定する
-    then: A では /mnt/pool の umount が実行されず、/mnt/pool/.mergerfs の user.mergerfs.branches に B のマウント先が追加され、新しく置いた B の mount ユニットだけが起動される
+    then: A では /mnt/pool の umount が実行されず、/mnt/pool/.mergerfs の user.mergerfs.branches に B のマウント先の下の pool-data が追加され、新しく置いた B の mount ユニットだけが起動される
   - id: AC-0002-03-NOT-PENDING
     requirement: REQ-0002-03-NOT-PENDING
     given: A の確定した設定に 192.168.1.13 が無い
@@ -213,3 +229,13 @@ acceptance:
     given: B の join の途中で配布を受けた後に moyai.service が再起動し、A の番号 6 の確定した設定に B は参加済みとして載っている
     when: 常駐プロセスが起動する
     then: B は番号 6 の設定を確定して参加済み（idle）になり、join.toml は削除される
+  - id: AC-0002-22-PEER-UNREACHABLE
+    requirement: REQ-0002-14-PEER-UNREACHABLE
+    given: join の相手 192.168.1.10 に接続できない
+    when: B で moyai join 192.168.1.10 を実行する
+    then: 終了コードは 1 で、出力に 192.168.1.10 と接続できない理由が出て、B では OS のコマンドで何も置かれない
+  - id: AC-0002-23-LOST-STATE
+    requirement: REQ-0002-15-LOST-STATE
+    given: B は state.toml が無く、A の確定した設定に B が参加済みとして載っている
+    when: B で moyai join 192.168.1.10 を実行する
+    then: 終了コードは 1 で、出力に削除して参加待ちとして追加し直す案内が出て、state.toml は作られない

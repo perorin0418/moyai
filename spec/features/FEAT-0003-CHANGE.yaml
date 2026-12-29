@@ -147,6 +147,14 @@ requirements:
       elements: [INV-0105-START-NEW-UNITS-ONLY, BranchMount, apply_storage, apply_client]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [systemd, mergerfs]
+  - id: REQ-0003-19-NOT-MEMBER
+    ears: 「参加していない」か確定した設定を持たない PC で moyai apply か Web 画面の変更を受けたとき、システムは予約を送らずに拒み、この PC は参加していないことを出さなければならない
+    rationale: AI が決めた（INV-0005-LEFT-APPLIES-NOTHING）：参加していない PC の古い設定で、参加済みの PC の設定を変えないようにするため
+    touches:
+      context: membership
+      elements: [INV-0005-LEFT-APPLIES-NOTHING, ConfigChange, start, reject]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [moyai コマンド, Web 画面]
 acceptance:
   - id: AC-0003-01-DISTRIBUTE
     requirement: REQ-0003-01-DISTRIBUTE
@@ -288,3 +296,8 @@ acceptance:
     given: A の B のディスクの mount ユニットの内容が変わる設定を適用するが、B の NFS のポートに接続できない
     when: A が適用する
     then: A は 3 秒以内に umount -f -l でユニットを切り離して起動せず、適用は成功する
+  - id: AC-0003-29-NOT-MEMBER
+    requirement: REQ-0003-19-NOT-MEMBER
+    given: state.toml が「参加していない」の PC
+    when: moyai apply を実行し、Web 画面のフォームも POST する
+    then: どちらも拒まれ、この PC は参加していないことが出て、予約は送られない

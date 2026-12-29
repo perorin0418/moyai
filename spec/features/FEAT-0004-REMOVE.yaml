@@ -44,6 +44,14 @@ requirements:
       elements: [INV-0004-MEMBER-ONLY]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [PC の間の通信]
+  - id: REQ-0004-06-BUSY
+    ears: 削除か uninstall で取り除くとき、/mnt/pool が使用中で停止できなければ、システムは umount -l でマウントを解除して取り除きを続け、「/mnt/pool を使っているプログラムがあります」と記録して出さなければならない
+    rationale: AI が決めた：削除した PC が古い共有ストレージに書き込み続けず、取り除きが途中で停止しないようにするため。開いているファイルは閉じるまで使える
+    touches:
+      context: provisioning
+      elements: [remove_all, INV-0104-MANAGED-ONLY]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [systemd, mergerfs]
 acceptance:
   - id: AC-0004-01-CONFIRM
     requirement: REQ-0004-01-CONFIRM
@@ -75,3 +83,8 @@ acceptance:
     given: C は install --fresh をして共有ストレージの識別子が違う
     when: A の Web 画面で C の削除が確定し、C に通知が送られる
     then: C は理由「共有ストレージが違う」で拒み、C の state.toml と mount ユニット・公開・ファイアウォールの規則は変わらない
+  - id: AC-0004-07-BUSY
+    requirement: REQ-0004-06-BUSY
+    given: /mnt/pool の mount ユニットの停止が「使用中」で失敗する
+    when: 削除の通知を受けて取り除く
+    then: umount -l が実行され、残りの mount ユニット・公開・ファイアウォールの規則も取り除かれ、「/mnt/pool を使っているプログラムがあります」が記録される

@@ -21,7 +21,7 @@ requirements:
       flows: [FLOW-0002-BRANCH-SET]
       contracts: [Linux のマウント情報とファイルシステムの容量]
   - id: REQ-0006-03-REMOUNT
-    ears: 切り離したディスクの NFS のポートに接続できるようになったとき、システムはそのディスクの mount ユニットを起動して再マウントしなければならず、接続できない間は再マウントしてはならない
+    ears: 切り離したか未接続のディスクの NFS のポートに接続できるようになったとき、システムはそのディスクの mount ユニットを起動して再マウントしなければならず、接続できない間は再マウントしてはならない
     rationale: 人から聞いた（STORY-0001-RUST の問い）：戻った PC のディスクは自動で再マウントする。AI が決めた（INV-0202-REMOUNT-ONLY-WHEN-REACHABLE）：接続できないディスクへのマウントで待たされないため
     touches:
       context: monitoring

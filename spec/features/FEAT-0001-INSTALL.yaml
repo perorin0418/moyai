@@ -5,7 +5,7 @@ purpose: 複数の Fedora PC で共有ストレージ（/mnt/pool）を組んで
 stories: [STORY-0001-RUST]
 requirements:
   - id: REQ-0001-01-FIRST
-    ears: 利用者が最初の 1 台で sudo moyai install を実行したとき、システムは /etc/moyai/moyai.toml を読み、共有ストレージの識別子を新しく作り、自分以外の PC を参加待ちとして変更の番号 1 の確定した設定にして state.toml に残し、参加待ちにした PC を出力に出し、役割に合わせて適用し、常駐プロセスを有効にしなければならない
+    ears: 利用者が最初の 1 台で sudo moyai install を実行したとき、システムは /etc/moyai/moyai.toml を読み、共有ストレージの識別子を新しく作り、自分以外の PC を参加待ちとして変更の番号 1 の確定した設定にして state.toml に残し、参加待ちにした PC を出力に出し、役割に合わせて適用し、常駐プロセスを有効にして起動しなければならない
     rationale: ストーリー STORY-0001-RUST から：1 つの実行ファイルで、最初の 1 台を設定ファイルから始められるようにする。人から聞いた（STORY-0001-RUST の問い）：最初の 1 台に書かれたほかの PC は参加待ちとして続け、各 PC で moyai join を実行すれば参加できる
     touches:
       context: membership
@@ -91,7 +91,7 @@ requirements:
       flows: [FLOW-0001-CONFIG-APPLY, FLOW-0002-BRANCH-SET]
       contracts: [systemd]
   - id: REQ-0001-12-README
-    ears: システムの README は、利用者が整える前提（各 PC の IP の固定、全 PC で同じユーザーの UID を一致させる、全 PC で moyai のバージョンを一致させる、信頼できる LAN で使う）、Web 画面は IP のアドレスで開くこと、NFS だけが停止したときは操作が最大 60 秒待たされること、確認した環境（Fedora 44・45 の x86_64、Fedora 45 の aarch64。Fedora 44 の aarch64 は確認していない）と、実機 2 台で測った待ち時間を書かなければならない
+    ears: システムの README は、利用者が整える前提（各 PC の IP の固定、全 PC で同じユーザーの UID を一致させる、全 PC で moyai のバージョンを一致させる、信頼できる LAN で使う）、Web 画面は IP のアドレスで開くこと、NFS だけが停止したときは操作が最大 60 秒待たされること、確認した環境（Fedora 44・45 の x86_64、Fedora 45 の aarch64。Fedora 44 の aarch64 は確認していない）と、実機 2 台で測った待ち時間と、sudo dnf install <RPM の URL> で入れる・更新する手順を書かなければならない
     rationale: 人から聞いた（STORY-0001-RUST の問い）：UID は画面に出さず README に全 PC で一致させると書く。AI が決めた：sdh で検査できない前提（field.yaml の out_of_field）を、利用者が読める場所に残すため
     touches:
       context: provisioning
@@ -113,17 +113,41 @@ requirements:
       elements: [INV-0019-NEEDS-STORAGE, INV-0017-FIRST-OTHERS-PENDING, initialize_first]
       flows: [FLOW-0001-CONFIG-APPLY]
       contracts: [moyai コマンド]
+  - id: REQ-0001-15-POOL-MOUNT
+    ears: 共有ストレージの mount ユニットを置くとき、システムは束ねるパスを自分のディスク（共有に提供するディレクトリの下の pool-data）と他の PC のマウント先の下の pool-data にし、Type=mergerfs、Options に allow_other・category.create=epmfs・minfreespace=<空きの下限>・moveonenospc=true・inodecalc=path-hash・fsname=pool を付け、他の PC のディスクの mount ユニットを Wants= と After= にしなければならない。ストレージを提供する PC では pool-data ディレクトリを作らなければならない
+    rationale: ストーリー STORY-0001-RUST から：setup-pool.sh を参考に再作成する。同じ束ね方にする。AI が決めた：マウント先そのものを束ねると、切り離した後に残る空のローカルディレクトリに書き込むため、pool-data を束ねる（ENV-0005）
+    touches:
+      context: provisioning
+      elements: [apply_storage, apply_client, BranchSet, INV-0102-OWN-DISK-LOCAL]
+      flows: [FLOW-0001-CONFIG-APPLY, FLOW-0002-BRANCH-SET]
+      contracts: [mergerfs, systemd, ENV-0005-MERGERFS-SKIP, ENV-0006-MERGERFS-EPMFS, ENV-0010-BOOT-ORDER]
+  - id: REQ-0001-16-EXPORT
+    ears: ストレージを提供する PC で適用するとき、システムは共有に提供するディレクトリを参加済みの他の PC の IP ごとに rw,sync,no_subtree_check,no_root_squash で公開し、SELinux が無効でなければ setsebool -P nfs_export_all_rw on を実行し、nfs-server に nfs-mountd の drop-in を置いて systemctl enable --now nfs-server と start nfs-mountd を実行しなければならない
+    rationale: ストーリー STORY-0001-RUST から：setup-pool.sh と同じ公開の仕方にする。AI が決めた：no_root_squash は mergerfs が下のディスクを管理するのに必要で、参加済みの PC にだけ許可する
+    touches:
+      context: provisioning
+      elements: [ExportRule, apply_storage, INV-0103-EXPORT-MEMBERS-ONLY]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: ["NFS（nfs-utils とカーネルの NFSv4 クライアント）", systemd, "SELinux のコマンド", ENV-0001-MOUNTD]
+  - id: REQ-0001-17-BOOT
+    ears: 適用するとき、システムは他の PC のディスクの mount ユニットと共有ストレージの mount ユニットを有効（enable）にし、再起動でも /mnt/pool がマウントされるようにしなければならない
+    rationale: ストーリー STORY-0001-RUST から：PC を再起動しても、全 PC から同じ共有ストレージを使えるようにする
+    touches:
+      context: provisioning
+      elements: [apply_storage, apply_client, BranchMount]
+      flows: [FLOW-0001-CONFIG-APPLY]
+      contracts: [systemd, ENV-0010-BOOT-ORDER, ENV-0011-HOST-MOUNTNS]
 acceptance:
   - id: AC-0001-01-FIRST
     requirement: REQ-0001-01-FIRST
     given: state.toml が無く、moyai.toml に、ストレージを提供する PC としてこの PC（192.168.1.10、共有に提供するディレクトリ /srv/pool）と 192.168.1.11 が書かれ、OS のコマンドを記録する偽物に差し替えてある
     when: moyai install を実行する
-    then: 終了コードは 0 で、state.toml の確定した変更の番号は 1、共有ストレージの識別子は UUID、192.168.1.11 は参加待ち（役割はストレージを提供する）として載り、出力に「192.168.1.11 を参加待ちにしました」が出て、moyai.service を有効にするコマンドが実行されている
+    then: 終了コードは 0 で、state.toml の確定した変更の番号は 1、共有ストレージの識別子は UUID、192.168.1.11 は参加待ち（役割はストレージを提供する）として載り、出力に「192.168.1.11 を参加待ちにしました」が出て、moyai.service を有効にして起動するコマンド（systemctl enable --now）が実行されている
   - id: AC-0001-02-APPLY-ORDER
     requirement: REQ-0001-02-APPLY-ORDER
     given: 参加済みの PC として、この PC（192.168.1.10、ストレージを提供）と 192.168.1.11（ストレージを提供）が載った確定した設定（OS のコマンドを記録する偽物に差し替えてある）
     when: この PC に設定を適用する
-    then: 記録したコマンドの順は、mergerfs の用意、firewall-cmd、exportfs、192.168.1.11 の mount ユニットの起動、/mnt/pool の mount ユニットの起動で、公開先は 192.168.1.11 だけ、mount ユニットのオプションに nfsvers=4.2,soft,timeo=100,retrans=5,addr=192.168.1.11 があり、自分のディスクは /srv/pool のまま束ねている
+    then: 記録したコマンドの順は、mergerfs の用意、firewall-cmd、exportfs、192.168.1.11 の mount ユニットの起動、/mnt/pool の mount ユニットの起動で、公開先は 192.168.1.11 だけ、mount ユニットのオプションに nfsvers=4.2,soft,timeo=100,retrans=5,addr=192.168.1.11 があり、束ねるパスは自分のディスクの /srv/pool/pool-data と、192.168.1.11 のマウント先の下の pool-data である
   - id: AC-0001-03-MERGERFS-OFFICIAL
     requirement: REQ-0001-03-MERGERFS
     given: mergerfs が入っておらず、設定でバージョンを指定せず、公式のリリースの一覧（偽物）に 2.41.1 の fc45.x86_64 の RPM がある Fedora 45 の x86_64
@@ -203,7 +227,7 @@ acceptance:
     requirement: REQ-0001-12-README
     given: リポジトリの README.md
     when: README.md を読む
-    then: IP の固定・UID の一致・moyai のバージョンの一致・信頼できる LAN・IP のアドレスで開くこと・NFS だけが停止したときの最大 60 秒・確認した環境（Fedora 44 の aarch64 は確認していない）・実機 2 台で測った待ち時間の各項目がある
+    then: IP の固定・UID の一致・moyai のバージョンの一致・信頼できる LAN・IP のアドレスで開くこと・NFS だけが停止したときの最大 60 秒・確認した環境（Fedora 44 の aarch64 は確認していない）・実機 2 台で測った待ち時間・dnf install で入れる・更新する手順の各項目がある
   - id: AC-0001-19-CONFIG
     requirement: REQ-0001-13-OPTIONS
     given: /tmp/test/moyai.toml にだけ設定があり、/etc/moyai/moyai.toml は無い
@@ -229,3 +253,18 @@ acceptance:
     given: moyai の RPM の spec ファイル
     when: ファイルを読む
     then: 更新時に起動中の moyai.service を再起動する %systemd_postun_with_restart moyai.service がある
+  - id: AC-0001-24-POOL-MOUNT
+    requirement: REQ-0001-15-POOL-MOUNT
+    given: この PC（192.168.1.10、/srv/pool）と 192.168.1.11 が参加済みのストレージを提供する PC で、空きの下限が 10G の確定した設定
+    when: この PC に設定を適用する
+    then: /mnt/pool の mount ユニットは Type=mergerfs、What が /srv/pool/pool-data と 192.168.1.11 のマウント先の pool-data、Options に allow_other,category.create=epmfs,minfreespace=10G,moveonenospc=true,inodecalc=path-hash,fsname=pool があり、192.168.1.11 の mount ユニットを Wants と After に持ち、/srv/pool/pool-data が作られる
+  - id: AC-0001-25-EXPORT
+    requirement: REQ-0001-16-EXPORT
+    given: SELinux が有効な PC（OS のコマンドは偽物で記録する）
+    when: AC-0001-24-POOL-MOUNT の設定を適用する
+    then: 公開の行は「/srv/pool 192.168.1.11(rw,sync,no_subtree_check,no_root_squash)」で、setsebool -P nfs_export_all_rw on、systemctl enable --now nfs-server、systemctl start nfs-mountd が実行され、nfs-mountd の drop-in がある
+  - id: AC-0001-26-BOOT
+    requirement: REQ-0001-17-BOOT
+    given: AC-0001-24-POOL-MOUNT と同じ設定
+    when: 適用する
+    then: 192.168.1.11 の mount ユニットと /mnt/pool の mount ユニットの systemctl enable が実行される
