@@ -4,54 +4,49 @@ story: STORY-0001-RUST
 delegation: "2026-12-29T08:08:12Z"
 round: 1
 result: approved
-at: "2026-12-29T08:18:28Z"
+at: "2026-12-29T09:15:31Z"
 tool_version: 0.12.4
 files:
     - path: spec/field.yaml
-      blob: 67c10ca536028647a5240df6227fff44b4d9cb8e
+      blob: 144fb4ec0ea62d6fcb08f79992211dd4e98a103d
 votes:
     - panelist: advocate-1
       stance: advocate
       vote: approve
-      reason: ストーリーの「何をしたい」（Rust で一から作り直す）と「なぜなら」（1 つの実行ファイルにして、Web 画面やネットワークの構築を後から足しやすくする）に、検査範囲は応えています。5 つのコンテキスト（membership・provisioning・monitoring・console・foundation）を、変わる理由ごとに分けているため、後から足すときに変える範囲を限れます。field 段階の 5 件を含む人の答え 16 件（互換は要らない、RPM と dnf、/etc/moyai/moyai.toml、全 PC が起動していなければ設定を変えられない、join の手順、削除の扱い、Web 画面で変えられる範囲）は、field.yaml・detail/field.md・環境契約に反映されていて、食い違いは見当たりません。sdh check はエラーが無く、条件付きの合格です。未観測の 27 件は、コードがまだ無いことと基点が無いことによるので、この工程では進めてよいと判断します。
+      reason: '人の答え（stage: feature）のうち検査範囲に関わるものはすべて反映されています。mergerfs の入手先は「kuramori と同じ」（公式の Releases に合う RPM が無いときだけ moyai の Releases から入れ、どちらから入れたかを出す）になり、tar.gz の道は消えました。UID の食い違いを画面に出さないことも out_of_field の文に入っています。ストーリーの「Web 画面で空きの下限を変えると全 PC に反映される」は、ENV-0012 とその外部契約で、マウントしたまま反映できる裏付けが付きました。前に書いた事実と食い違うところは見当たらず、次の工程（戦略設計の見直し）へ進めてよいと判断します。'
       concerns:
-          - 人の答えでは、動かす場所は「Fedora 44・45 の x86_64 と aarch64」です。一方、out_of_field では aarch64 の Fedora 44 を確認しない環境にしています。動かす対象から外したのではなく、確認しないだけで、README にも書くので、反対の理由にはしません。ただ、人の答えとの差なので、後の工程で人に見えるようにしておくのが望ましいです。
-          - 手作業で確認する環境契約（ENV-0001〜0004・0009〜0011）と ENV-0007-RPMBUILD の environments に aarch64 がありません。aarch64 向けの RPM を作れることと、dnf で入れられることを、どこで確かめるかが決まっていません。配り方を書く工程（RPM の置き場所と一緒）で決めてください。
-          - 未決の 3 件（配る途中で 1 台が失敗したときの扱い、setup-pool.sh を削除するか、RPM の置き場所）は、どれも後の工程で決めると明記してあります。次の工程が迷う原因にはなりません。工程 2 では、配る途中の失敗の扱いを必ず人に聞いてください。
+          - external_contracts の「mergerfs の配布物」の check が「最新リリースの取得」のままです。今は一覧（per_page=100）から探す方法に変わったので、文言が少し古くなっています。結合テストの中身は、一覧から選ぶ処理と moyai の Releases へ切り替える処理を確かめる形にしてください。
+          - 人の答え「タグを押すと GitHub Actions が x86_64 と aarch64 の moyai の RPM を Releases に置く」の検証は、out_of_field では packaging/ と ENV-0007（手作業）が受け持つと読めます。ただ、リリース用の workflow そのものは、mergerfs の RPM の項目のようには書かれていません。後の工程で、検証の手順を明らかにしてください。
+          - sdh check の SIGNOFF-STALE（model の承認、field と strategy の審査）は、field を直したことによる想定どおりの失効です。この合議の後に、審査と承認を取り直す必要があります。
     - panelist: advocate-2
       stance: advocate
       vote: approve
-      reason: field.yaml の項目をたどると、ストーリーの「1 つの実行ファイル・Web 画面とネットワーク構築を後から足しやすく」と人の答え 16 件のそれぞれに応える形になっています。根拠は 3 つです。(1) 5 つのコンテキストの分け方。console を薄く保ち、ネットワーク構築を後から足すときに変える範囲を限れます（so_that に対応）。(2) 外部の約束。人の答えの「OS のコマンドを呼ぶ」「mergerfs は GitHub 配布の RPM」「RPM と dnf」をそのまま写しています。(3) detail/field.md。field 工程での人の答え 5 件（LAN の誰でも変更可、全 PC が起動中でなければ変更不可、join の手順、削除と変えられる範囲、起動しない PC の削除）を食い違いなく記録しています。人の答えと食い違う点は見当たりません。sdh check は条件付きの合格（pass_with_boundary）で、エラーもありません。工程 2 へ進めてよいと判断します。
+      reason: '人の答え（stage: feature）の mergerfs の入手先は、field.yaml の配布物の契約にそのまま反映されています。公式の Releases を先に見て、合う RPM が無いときだけ moyai の Releases を使い、どちらから入れたかを出し、tar.gz の道は消してあります。UID を画面に出さない答えも out_of_field の文に合っています。Web 画面で空きの下限を変えると全 PC に反映される、というストーリーの問い（stage: story）も、ENV-0012 と minfreespace の拡張属性の契約で、マウントしたまま反映できる裏付けができました。次の工程は迷わず進められます。'
       concerns:
-          - 人の答えでは「動く場所」に Fedora 44 の aarch64 が入っています。しかし out_of_field では、これを「確認しない環境」としています。Rust のビルドは同じで、Fedora 45 の aarch64 でアーキテクチャの差は確かめられるので、進めるのを止めるほどではありません。ただし、範囲を狭めたのは AI です。README に書くだけでなく、後の工程（実装と検証）で人に一言伝えるのが望ましいです。
-          - 手作業で確認する環境契約（ENV-0001〜0004・0007・0009〜0011）の environments には、aarch64 がありません。aarch64 で実機を使って確かめる環境契約は、0 件です。これを受け入れる旨を detail に書いておくと、後で迷いません。
-          - 環境契約の CI（sdh-environment.yml）は、mergerfs を静的ビルドの tar.gz で入れています。製品の主な経路である「Fedora 向けの RPM を入れる」は、どの環境契約でも確かめていません。外部の約束の check（結合テスト）で拾うのか、工程 2 以降ではっきりさせてください。
-          - 直さずに残した 2 件はどちらも、決める工程が名指しされています。この工程で止める理由にはなりません。2 件とは、配る途中で失敗したときの扱い（工程 2）と、UID の一覧・mergerfs のチェックサム・オフライン（機能仕様）です。
+          - 「mergerfs の配布物」の check が「最新リリースの取得」のままです。items はリリースの一覧を引いて探す形に変わったので、言い回しが少し古くなっています（重くない）。
+          - 人の答えでは moyai の更新も「sudo dnf install <RPM の URL>」です。一方 ENV-0007 の手順は「dnf upgrade」で確かめる書き方なので、更新の確認は人の答えの方法でも行うよう、後の工程で揃えるとよいです。
+          - moyai の Releases に置く mergerfs の RPM は、x86_64 と aarch64 の両方、および Fedora 44・45 のどれを作るのかが out_of_field に書かれていません。どの組み合わせを作るかは、後の工程で決める必要があります。
     - panelist: neutral-1
       stance: neutral
       vote: approve
-      reason: ストーリーの「何をしたい」（Rust で一から作り直し、1 つの実行ファイルにする）と「なぜなら」（Web 画面やネットワークの構築を後から足しやすくする）に照らしました。変わる理由ごとに 5 つのコンテキストに分け、Web 画面（console）と全 PC への配布（membership）を独立させているので、後から機能を足す形になっています。人に聞いた 16 件の答え（Fedora 44/45 の x86_64・aarch64、RPM と dnf、パスワード無し、全 PC が起動していないと変更できない、壊れた PC は起動していなくても削除できる、join の手順など）とも食い違いはなく、check のエラーも残っていません。
+      reason: '人の答え（stage: feature）を検査範囲に正しく反映している。mergerfs の入手は「kuramori と同じ。公式に無いときだけ moyai の Releases、どちらから入れたかを出す」に、外部契約の items と provider が合っている。UID は「知らせない。README に書くだけ」に out_of_field の文が合っている。ストーリーの「Web 画面で空き容量の下限などを変えると全 PC に反映される」は、user.mergerfs.minfreespace の外部契約と ENV-0012（test で確認）で、マウントしたまま反映できる形になった。後の工程（戦略設計・機能仕様）は迷わず進められる。'
       concerns:
-          - '外部の約束は、ソースを読めない外部ソフトの挙動を自分で調べて確かめるもので、environment_contracts はそのうち設計が前提にしている挙動の一覧です。手作業で確かめるもの（verify: manual）の environments に fedora-45-aarch64 がなく、自動テストで確かめる mergerfs の 3 件（ENV-0005・0006・0008）だけに入っています。aarch64 の Fedora 45 で NFS とマウントを確かめるかどうかがはっきりしません。out_of_field に書いてあるのは「aarch64 の Fedora 44 は確認しない」ことだけです。ストーリーの答えは「aarch64 でも動く」なので、実装と検証の工程で手作業の確認範囲に aarch64 を入れるか決め、README の確認範囲と合わせてください。'
-          - out_of_field の reason に「UID の一覧を moyai status と Web 画面に出す」と書いてあり、ストーリーの答えに無い機能が増えています。AI レビューで残した 2 件のうちの 1 つで、機能仕様で人に聞く予定なので、ここでは止めません。
-          - 環境契約を確かめる CI は mergerfs を静的ビルドの tar.gz で入れていますが、製品は RPM で入れます（RPM が無いときだけ tar.gz）。mergerfs の挙動は同じはずなので許容範囲ですが、入れ方の違いは覚えておいてください。
-          - まだ決まっていない 3 件は、どれも後の工程で決めると書いてあり、この工程で止める理由にはなりません。配る途中で 1 台が失敗したときの扱い（工程 2）、RPM の置き場所（dnf upgrade に要る）、setup-pool.sh を削除するか です。
+          - 「mergerfs の配布物」の check が「最新リリースの取得と…」のままで、items（一覧から選び、公式に無ければ moyai の Releases を探す）と言い方が合っていない。結合テストで moyai の Releases 側の道も確かめるのか、次の工程で決めておくとよい。
+          - moyai 本体の RPM を「タグを押すと GitHub Actions が x86_64 と aarch64 の RPM を Releases に置く」という人の答えは、out_of_field の packaging/ と ENV-0007-RPMBUILD（rpmbuild・dnf だけ）で間接的にしか扱っていない。リリースのワークフローをどこで確かめるかは、後の工程で決めるとよい。
+          - sdh check の SIGNOFF-STALE（model・field・strategy）が残っている。今回 field を直したための失効なので想定どおり。この審査の後に、strategy と model を確認し直す必要がある。
     - panelist: skeptic-1
       stance: skeptic
       vote: approve
-      reason: ストーリーの「何をしたい」（setup-pool.sh を参考に Rust で一から作り直す）と「なぜなら」（1 つの実行ファイルにして、Web 画面やネットワークの構築を後から足しやすくする）に照らして確認した。5 つのコンテキスト（console の分離、汎用の処理を集めた foundation）、外部の約束、環境契約、out_of_field に、人の 16 件の答えが反映されている。答えと食い違う所や、次の工程（戦略設計）が進めなくなる欠けは見つからなかった。
+      reason: 機能仕様で得た人の答えのうち、検査範囲に関わる 2 件は spec/field.yaml に正しく反映されていました。1 件目は mergerfs の入手先（kuramori と同じ。公式の Releases に無いときだけ moyai の Releases、どちらから入れたかを出す）、2 件目は UID を画面に出さないこと（README に書くだけ）です。tar.gz の道はストーリーに無い追加だったので、消したのは答えに合っています。空きの下限は「Web 画面で変えられる設定」に入っているので、拡張属性 minfreespace の外部契約と ENV-0012 を足したのも、ストーリーの「設定を変えると全 PC に反映される」に照らして妥当です。残りの 5 件（uninstall の案内、install --fresh、自分自身の削除の拒否、moyai の RPM の配り方、画面の水準）は機能仕様で扱う中身です。検査範囲としては、out_of_field の packaging/ と ENV-0007-RPMBUILD で足りています。
       concerns:
-          - 人の答えは「Fedora 44・45 の x86_64 と aarch64 で動く」だが、out_of_field で Fedora 44 の aarch64 を確認しない環境にしている。ワークフローには fedora:44 の行を 1 行足すだけで確かめられそうなので、外す理由を書くか、行列に fedora-44-aarch64 を足すことを勧める。差し戻すほどではない（確認しないことを README に書く方針は明記されている）。
-          - 「RPM をどこに置くか（dnf upgrade で更新できる保存先）」の決める先が「配り方を書く工程」になっているが、sdh の工程のどれに当たるかがはっきりしない。人の答え「dnf で更新できるようにする」を満たすのに要る点なので、機能仕様か実装と検証のどちらで人に聞くかを決めておかないと、聞き漏らすおそれがある。
-          - 設定を配る途中で 1 台が失敗したときの扱いは、工程 2 に送られている。「全 PC が起動していなければ変更できない」という人の答えだけでは、途中で 1 台が失敗する場合は防げない。PC ごとに違う設定が残る場面なので、工程 2 で人に聞くことを確実に引き継ぐこと。
-          - UID の一覧を status と Web 画面に出す、mergerfs を tar.gz でも入れる、の 2 つはストーリーに無い追加。どちらも理由が書かれており、機能仕様で人に聞く予定なので、進めてよいと判断した。
-          - CSRF（他のサイトからの操作）を防ぐ規則（Host が IP であること・Origin が一致すること）は AI が決めたこと。この規則があると、名前で画面を開いた人は設定を変えられない。人の答え「LAN の誰でも変えられる」を狭める面があるので、機能仕様で人に見せて確かめるとよい。
+          - /d/workspace/git/perorin0418/moyai/rust-rewrite/.github/workflows/sdh-environment.yml（63〜67 行）は、今も mergerfs を releases/latest の静的ビルドの tar.gz で入れています。製品の入れ方（RPM、最低 2.41.0）と合っていません。41 行のコメントも ENV-0005・0006・0008 だけで、ENV-0012 がありません。実装と検証の工程で、CI を RPM で入れる形にそろえ、ENV-0012 も CI で確かめてください。
+          - /d/workspace/git/perorin0418/moyai/rust-rewrite/spec/contexts/provisioning/model.yaml（66〜67 行）には、tar.gz で入れるという規則がまだ残っています。model の承認はすでに失効（SIGNOFF-STALE）しているので、戦術設計を見直すときに、人の答え（kuramori と同じ入れ方）に合わせて直してください。
+          - 空きの下限を拡張属性で変えても、mount ユニットの minfreespace が古いままなら、再起動で前の値に戻ります。拡張属性とユニットの両方を書くことを、設計の工程で決めてください（検査範囲としては止める理由になりません）。
     - panelist: skeptic-2
       stance: skeptic
       vote: approve
-      reason: ストーリーの「何をしたい」（setup-pool.sh を参考に Rust で一から作り直す）と「なぜなら」（1 つの実行ファイルにして、Web 画面やネットワークの構築を後から足しやすくする）に照らして確認しました。コンテキストを 5 つに分けているので、後から機能を足すときに変える範囲を限れます。field.yaml・detail/field.md は、人の答え 16 件（Web 画面で変えられる範囲、全 PC が起動していないと変更できないこと、削除と join の手順、壊れた PC の削除、RPM と dnf、設定とデータを残すこと）と食い違っていません。残っている未決事項（配る途中の失敗、RPM の置き場、setup-pool.sh を消すか）は、それぞれ後の工程で決めると書かれており、この工程で決めなくても工程 2 は進められます。
+      reason: 仕様（spec/field.yaml）から読み、feature 段で人が答えた 4 件と突き合わせた。mergerfs を「kuramori と同じ」入手先にすること（公式に無いときだけ moyai の Releases を使い、どちらから入れたかを出す）、Web 画面で変える空きの下限をマウントしたまま反映すること（user.mergerfs.minfreespace と ENV-0012）、UID の食い違いを画面に出さないこと、tar.gz の道を消したことが、どれも答えと story 段の「GitHub 配布の RPM を自動で入れる」に合っていて、食い違いは無かった。ストーリーの「Web 画面で設定を変えると全 PC に反映される」に向けて検査範囲が欠けておらず、差し戻すほどの問題は見つからなかった。
       concerns:
-          - aarch64 で手作業で確認する環境契約が抜けている：手作業の環境契約（ENV-0001〜0004、0009〜0011）の environments は fedora-44・45 だけで、Fedora 45 の aarch64 が入っていない。out_of_field で確認しないと明記したのは Fedora 44 の aarch64 だけ。aarch64 の Fedora 45 で NFS・systemd を手作業で確認するか、確認しない範囲として README に書くかを、実装と検証の工程までに決めること（ストーリーの対象環境は x86_64 と aarch64）。
-          - CI と製品で mergerfs の入れ方が違う：環境契約の CI は mergerfs を静的ビルドの tar.gz で入れているが、製品は Fedora 向けの RPM を先に使う。Fedora 44・45 向けの RPM があるか、その RPM でも ENV-0005・0006・0008 が成り立つかは、external_contracts の結合テストだけに頼っている。実装と検証の工程でこの差を意識すること。
-          - RPM の置き場を決めると、外部の約束が増えるかもしれない：「dnf で更新できる」には RPM の置き場（COPR や自前の dnf リポジトリなど）が要る。どこにするかで外部の約束（external_contracts）が増える可能性がある。配り方を書く工程で決めたときに、field.yaml へ戻して足すこと。
-          - 人に聞いていない約束が入っている：Host と Origin のヘッダーで他のサイトからの操作を拒む規則のため、PC の名前で画面を開いた利用者は設定を変えられない。人の答え「LAN の誰でも変えられる」を狭めるものではないと読めるが、人に確かめてはいない。また、UID の一覧を moyai status と Web 画面に出すことは、ストーリーにない追加の約束。どちらも機能仕様の工程で、人に聞く問いに含めるとよい。
+          - 設定でバージョンを指定したときの扱いが曖昧。field.yaml の 74 行目では、指定したときも API でリリースの一覧を取って探すと読める。一方 77 行目では、回数の上限に当たったら「バージョンを指定する」よう案内している。指定しても API を呼ぶなら、この案内では上限を避けられない。指定したときは API を呼ばずに RPM の URL を組み立てて取る（公式、次に moyai の順）のかを、機能仕様か戦術設計で決めておくべき。
+          - 最低のバージョン 2.41.0（拡張属性で置き換えるために要る）は spec/detail/field.md にしか書いていない。設定で 2.41.0 より古いバージョンを指定したときに拒むかどうかは、後の工程で受入基準にすること。
+          - sdh check に SIGNOFF-STALE の警告が 3 件ある（model の承認、field と strategy の審査が失効）。field の変更（外部契約の追加、ENV-0012 の追加）が戦略設計の成果物（公開契約・用語集）に影響しないかを、strategy と model の確認をやり直すときに見直すこと。
