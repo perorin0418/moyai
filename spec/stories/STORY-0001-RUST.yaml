@@ -28,3 +28,10 @@ questions:
   - { stage: strategy, q: Web 画面で追加してから moyai join するまでの PC はどう扱うか, a: join が済むまでは「参加待ち」として画面に出し、全 PC が起動しているかの確認と設定の配布の対象から外す（ほかの変更はできる） }
   - { stage: strategy, q: 元の設定に戻すことにも失敗した PC が後で起動したときはどうするか, a: 起動したのを見つけたら、自動でほかの PC と同じ（変更前の）設定にそろえ、そろえたことを Web 画面に出す }
   - { stage: strategy, q: 1 台が急に停止しても待たされるのは 10 秒以内、はどの場合に守るか, a: 電源が切れたときとネットワークが切れたときに守る。PC は動いていて NFS だけが止まったときは最大 60 秒になることを README に書く }
+  - { stage: feature, q: 参加中の PC で sudo moyai uninstall を実行したときはどうするか（ほかの PC からは止まった PC に見え、Web 画面で削除するまで設定を変えられない）, a: そのまま uninstall し、終わったら「ほかの PC の Web 画面で、この PC を削除してください」と案内する }
+  - { stage: feature, q: uninstall した PC で、前に参加していた記録が残ったまま sudo moyai install を実行したときはどうするか, a: install を拒み、元の仲間に戻るなら moyai join、新しく作るならほかの PC で削除してから sudo moyai install --fresh を使うよう案内する }
+  - { stage: feature, q: Web 画面を開いている PC 自身を、その画面から削除しようとしたときはどうするか, a: 拒んで、ほかの PC の Web 画面から削除するよう案内する }
+  - { stage: feature, q: この Fedora 向けの mergerfs の RPM が GitHub に無いときはどうするか, a: kuramori と同じにする。mergerfs は公式の Releases から入れ、公式にこの Fedora 向けの RPM が無いときだけ、moyai の Releases に置いた RPM（公式のソースを変えずに作ったもの）を入れる。どちらから入れるかを出す }
+  - { stage: feature, q: moyai の RPM はどこに置いて配るか, a: kuramori と同じ GitHub Releases。タグを押すと GitHub Actions が x86_64 と aarch64 の RPM を Releases に置く。入れるのも更新も sudo dnf install <RPM の URL> }
+  - { stage: feature, q: Web 画面に期待していること（見た目の水準、容量の書き方、誤りの伝え方、何も無いときの見せ方、確認してから行う操作）, a: kuramori と同じ水準にする。誤りは画面の上に理由と直し方を出し、削除は確認の画面を挟む }
+  - { stage: feature, q: PC ごとに利用者の UID がそろっていないことを、Web 画面と moyai status で知らせるか, a: 知らせない。README に全 PC で UID をそろえると書くだけにする }

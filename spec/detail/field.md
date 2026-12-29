@@ -1,7 +1,7 @@
 ---
 format: sdh/detail@1
 derives_from:
-  - { id: STORY-0001-RUST, blob: 32180003673d50b866d5549416f24f5fba9600fa }
+  - { id: STORY-0001-RUST, blob: 779724ca5fd899b5ff1eb2de792bddbe35d7ad80 }
 ---
 # 検査範囲の詳細
 
@@ -12,7 +12,7 @@ derives_from:
 - 動く場所は Fedora 44・45 の x86_64 と aarch64（STORY-0001-RUST の問い）。
 - 端末のコマンドに加えて Web 画面も作る。Web 画面で状態を見られ、設定を変えると参加している全 PC に反映される。LAN から開けて、パスワードは無し（STORY-0001-RUST の問い）。
 - RPM にして、dnf で入れ・更新できるようにする（STORY-0001-RUST の問い）。
-- 前提にするのは mergerfs（GitHub 配布の RPM を自動で入れる）・nfs-utils・firewalld・systemd。設定は /etc/moyai/moyai.toml に置き、uninstall しても設定とデータを残す（STORY-0001-RUST の問い）。
+- 前提にするのは mergerfs（公式の GitHub Releases の RPM を自動で入れ、この Fedora 向けが無ければ moyai の Releases の RPM を入れる）・nfs-utils・firewalld・systemd。設定は /etc/moyai/moyai.toml に置き、uninstall しても設定とデータを残す（STORY-0001-RUST の問い）。
 - Web 画面で参加 PC を追加すると、その機器は全 PC のディスクを root の権限で読み書きできる。それを知ったうえで、LAN の誰でも設定を変えられるようにする（STORY-0001-RUST の問い）。
 - 参加している全 PC が起動していなければ、設定を変更できない（STORY-0001-RUST の問い）。ただし、削除する PC だけは、起動していなくても削除できる。その PC の中の設定は自動では取り除けないことを確認の画面で示し、後でその PC を直して起動しても他の PC は受け入れない。参加し直すには moyai join を使う（STORY-0001-RUST の問い）。
 - 新しい PC は、参加中の PC の Web 画面で追加した後、新しい PC で moyai join <参加中の PC の IP> を実行して参加する。最初の 1 台だけは設定を書いて moyai install する（STORY-0001-RUST の問い）。
@@ -32,7 +32,7 @@ derives_from:
 - **コードの場所**：`src/<コンテキスト>/<層>/` に置く。フォルダーの名前がコンテキストと層の名前と同じなので、対応の書き間違いに気づきやすい。コンテキストの直下には `.rs` を置かず、モジュールの宣言は `src/lib.rs` にまとめる（直下のファイルはどの層にも対応せず、境界の検査を受けないため）。端末のコマンドの引数の解析は、各コンテキストの presentation 層に置き、`src/main.rs` は振り分けだけにする。
 - **テスト**：`tests/` の下に置き、検査範囲に入れる（受入基準の ID をテストから読むため）。root と実機が要るテストは `#[ignore]` を付け、`--include-ignored` で実行する。
 - **setup-pool.sh・pool.conf**：参考にするだけなので、検査範囲に入れない。
-- **環境契約**：setup-pool.sh のコメントに書かれた、Fedora で実際に起きた問題（nfs-mountd が起動しない、addr= が無いとマウントできない）と、設計が前提にしている挙動（soft マウント、mountinfo、mergerfs のブランチの扱い）を書いた。複数の PC と NFS が要るものは手作業の確認（manual）にした。mergerfs の 2 つは、1 台の中で一時ディレクトリをブランチにして確認できるので、テスト（test）にした。
+- **環境契約**：setup-pool.sh のコメントに書かれた、Fedora で実際に起きた問題（nfs-mountd が起動しない、addr= が無いとマウントできない）と、設計が前提にしている挙動（soft マウント、mountinfo、mergerfs のブランチと空きの下限の扱い）を書いた。複数の PC と NFS が要るものは手作業の確認（manual）にした。mergerfs の 4 つ（ENV-0005・0006・0008・0012）は、1 台の中で一時ディレクトリをブランチにして確認できるので、テスト（test）にした。
 - **環境契約の CI**：GitHub Actions の Fedora 44・45 のコンテナ（特権付き・/dev/fuse あり）で、`tests/environment.rs` のテストを実行する。
 - **Web 画面のコンポーネント**：画面は Rust のコードの中で HTML を作り、別の JavaScript のファイルは置かない（検査範囲の外のコードを作らないため）。
 
@@ -44,6 +44,9 @@ derives_from:
 - **共有ストレージを付け直さない**：参加する PC が変わったときは、mergerfs の拡張属性で束ねるディスクを置き換え（ENV-0008）、使用中でも反映できるようにする。
 - **自分の判定**：設定のホストは IP だけで書き、名前解決をしない。この PC のインターフェースの IPv4 アドレスと照らして判定する。
 - **常駐プロセスのユニット**：RPM に含め、OS と同じマウントの名前空間で動かす（ENV-0011）。mount ユニット・NFS の公開・ファイアウォールの規則は、moyai install が置く。
+- **mergerfs の入手先**：公式の GitHub Releases に、この Fedora 向けの RPM が無いときだけ、moyai の Releases に置いた RPM（公式のソースを変えずに作ったもの）を使う（STORY-0001-RUST の問い：kuramori と同じにする）。そのため、外部の公開契約の mergerfs の配布物に、moyai の Releases を加えた。
+- **mergerfs の選択**：kuramori と同じ方法（公式のリリースの一覧から、この Fedora とアーキテクチャーに合う正式リリースのいちばん新しい RPM。無ければ自分の Releases から同じ規則）に合わせた。最低のバージョンは、拡張属性での置き換えを使うので 2.41.0 にした（kuramori と同じ）。設定でバージョンを指定したときは、そのバージョンだけを探す。
+- **空きの下限の反映**：mergerfs の拡張属性 user.mergerfs.minfreespace で、共有ストレージをマウントしたまま反映する（外部の公開契約に加えた）。
 - **mergerfs のバージョン**：設定ファイルで指定できるようにする（GitHub の API の回数の上限に当たったときや、バージョンを固定したいときのため）。
 - **aarch64**：環境契約の CI は、GitHub Actions の ARM の環境で Fedora 45 のコンテナを動かす。
 

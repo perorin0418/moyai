@@ -63,17 +63,18 @@ external_contracts:
       - { name: category.create=epmfs・minfreespace・moveonenospc・inodecalc・allow_other・fsname, description: 新しいファイルの保存先を選ぶ方法と、空きの下限 }
       - { name: mergerfs --version, description: 導入済みかを調べる }
       - { name: "<マウント先>/.mergerfs の拡張属性 user.mergerfs.branches", description: 参加する PC が変わったときに、共有ストレージをマウントしたまま束ねるディスクを変える }
+      - { name: "<マウント先>/.mergerfs の拡張属性 user.mergerfs.minfreespace", description: 空きの下限が変わったときに、共有ストレージをマウントしたまま反映する }
   - name: mergerfs の配布物（GitHub Releases）
     kind: Web API とダウンロード
-    provider: GitHub・trapexit/mergerfs
+    provider: GitHub・trapexit/mergerfs と perorin0418/moyai
     contexts: [provisioning]
     check: 最新リリースの取得と、Fedora 向け RPM の有無を調べる結合テスト（ネットワークに接続できる環境だけ）
-    document: https://github.com/trapexit/mergerfs/releases
+    document: "https://github.com/trapexit/mergerfs/releases と https://github.com/perorin0418/moyai/releases"
     items:
-      - { name: GET https://api.github.com/repos/trapexit/mergerfs/releases/latest, description: 最新のバージョン（tag_name）を調べる }
+      - { name: "GET https://api.github.com/repos/trapexit/mergerfs/releases?per_page=100", description: 公式のリリースの一覧から、この Fedora とアーキテクチャーに合う RPM を探す。設定でバージョンを指定していればそのバージョン、指定が無ければ、正式リリースのうち最低のバージョン以上でいちばん新しいもの }
       - { name: mergerfs-<バージョン>-1.fc<番号>.<アーキテクチャ>.rpm, description: Fedora 向けの RPM をダウンロードして入れる }
-      - { name: mergerfs-<バージョン>-static-linux_<amd64|arm64>.tar.gz, description: RPM が無い Fedora のバージョンで、静的ビルドの tar.gz を / に展開して入れる（uninstall では削除しない） }
-      - { name: 認証無しの API の回数の上限（1 時間に 60 回）, description: 上限に当たったら、設定でバージョンを指定するよう案内して処理を停止する }
+      - { name: "GET https://api.github.com/repos/perorin0418/moyai/releases?per_page=100", description: 公式に合う RPM が無いときだけ、moyai のリリースの一覧から、同じ規則・同じ名前の形で RPM（公式のソースを変えずに作ったもの）を探す。どちらにも無ければ、理由を出して処理を停止する。どちらから入れたかを出力に出す（kuramori と同じ選び方） }
+      - { name: 認証無しの API の回数の上限（1 時間に 60 回）, description: どちらの問い合わせでも、上限に当たったら、設定でバージョンを指定するよう案内して処理を停止する }
   - name: firewalld
     kind: OS のコマンド
     provider: firewalld プロジェクト（Fedora 同梱）
@@ -90,7 +91,7 @@ external_contracts:
     items:
       - { name: dnf install -y, description: nfs-utils・fuse3 と mergerfs の RPM を入れる }
       - { name: rpm -E %fedora, description: Fedora のバージョンを調べ、mergerfs の RPM の名前を決める }
-      - { name: uname -m, description: アーキテクチャ（x86_64・aarch64）を調べ、mergerfs の RPM か tar.gz の名前を決める }
+      - { name: uname -m, description: アーキテクチャ（x86_64・aarch64）を調べ、mergerfs の RPM の名前を決める }
   - name: SELinux のコマンド
     kind: OS のコマンド
     provider: Fedora プロジェクト
@@ -173,6 +174,13 @@ environment_contracts:
     environments: [fedora-44, fedora-45, fedora-45-aarch64]
     breaks: 参加する PC を変えるたびに共有ストレージを付け直すことになり、使用中だと設定を反映できない
     verify: { by: test }
+  - id: ENV-0012-MERGERFS-MINFREE
+    statement: mergerfs は、マウント先の .mergerfs に拡張属性 user.mergerfs.minfreespace を書くと、マウントしたまま空きの下限を変え、新しいファイルを置く先を決めるのに使う
+    used_in: [runtime]
+    contexts: [provisioning]
+    environments: [fedora-44, fedora-45, fedora-45-aarch64]
+    breaks: 空きの下限を変えるたびに共有ストレージを付け直すことになり、使用中だと設定を反映できない
+    verify: { by: test }
   - id: ENV-0009-LAZY-UMOUNT
     statement: 他の PC のディスクを umount -f -l で切り離すと、mergerfs の新しい操作はそのディスクを飛ばし、待たされない
     used_in: [runtime]
@@ -201,8 +209,10 @@ out_of_field:
     reason: sdh コマンドはコードと仕様だけを見る。Fedora の実機か仮想マシンを 2 台以上使った手作業の確認で検証し、確認した範囲を README に書く
   - item: RPM の spec ファイルと、RPM に含める systemd のユニットファイル（packaging/ の下）
     reason: Rust のコードではなく、sdh コマンドで読めない。RPM を作って入れる手作業の確認（ENV-0007-RPMBUILD）で検証する
+  - item: moyai の Releases に置く mergerfs の RPM（公式のソースの決まったコミットから、ソースを変えずに作る。packaging/build-mergerfs.sh と GitHub Actions）
+    reason: Rust のコードではなく、sdh コマンドで読めない。リリースの GitHub Actions が、作った RPM を Fedora のコンテナで dnf install し、2 つのディレクトリを束ねてマウントできることを確認してから Releases に置く（kuramori と同じ）
   - item: 利用者が用意する前提（各 PC の IP の固定・全 PC で同じユーザーの UID を一致させる・信頼できる LAN であること）
-    reason: moyai の外で利用者が整えるもので、sdh コマンドでは観測できない。README に書き、UID は moyai status と Web 画面に一覧を出して利用者が確認する
+    reason: moyai の外で利用者が整えるもので、sdh コマンドでは観測できない。README に書く（UID の食い違いは画面に出さない。STORY-0001-RUST の問い）
   - item: aarch64 の Fedora 44 での動作
     reason: 環境契約の CI は aarch64 では Fedora 45 だけで動かす。Fedora 44 の aarch64 は確認しない環境として README に書く
   - item: Web 画面の見た目
