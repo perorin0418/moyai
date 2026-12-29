@@ -4,49 +4,49 @@ story: STORY-0001-RUST
 delegation: "2026-12-29T08:08:12Z"
 round: 1
 result: approved
-at: "2026-12-29T09:15:31Z"
+at: "2026-12-29T09:42:57Z"
 tool_version: 0.12.4
 files:
     - path: spec/field.yaml
-      blob: 144fb4ec0ea62d6fcb08f79992211dd4e98a103d
+      blob: aa4e7f2b957def9468ebaa8c627e6542d8004424
 votes:
-    - panelist: advocate-1
-      stance: advocate
-      vote: approve
-      reason: '人の答え（stage: feature）のうち検査範囲に関わるものはすべて反映されています。mergerfs の入手先は「kuramori と同じ」（公式の Releases に合う RPM が無いときだけ moyai の Releases から入れ、どちらから入れたかを出す）になり、tar.gz の道は消えました。UID の食い違いを画面に出さないことも out_of_field の文に入っています。ストーリーの「Web 画面で空きの下限を変えると全 PC に反映される」は、ENV-0012 とその外部契約で、マウントしたまま反映できる裏付けが付きました。前に書いた事実と食い違うところは見当たらず、次の工程（戦略設計の見直し）へ進めてよいと判断します。'
-      concerns:
-          - external_contracts の「mergerfs の配布物」の check が「最新リリースの取得」のままです。今は一覧（per_page=100）から探す方法に変わったので、文言が少し古くなっています。結合テストの中身は、一覧から選ぶ処理と moyai の Releases へ切り替える処理を確かめる形にしてください。
-          - 人の答え「タグを押すと GitHub Actions が x86_64 と aarch64 の moyai の RPM を Releases に置く」の検証は、out_of_field では packaging/ と ENV-0007（手作業）が受け持つと読めます。ただ、リリース用の workflow そのものは、mergerfs の RPM の項目のようには書かれていません。後の工程で、検証の手順を明らかにしてください。
-          - sdh check の SIGNOFF-STALE（model の承認、field と strategy の審査）は、field を直したことによる想定どおりの失効です。この合議の後に、審査と承認を取り直す必要があります。
     - panelist: advocate-2
       stance: advocate
       vote: approve
-      reason: '人の答え（stage: feature）の mergerfs の入手先は、field.yaml の配布物の契約にそのまま反映されています。公式の Releases を先に見て、合う RPM が無いときだけ moyai の Releases を使い、どちらから入れたかを出し、tar.gz の道は消してあります。UID を画面に出さない答えも out_of_field の文に合っています。Web 画面で空きの下限を変えると全 PC に反映される、というストーリーの問い（stage: story）も、ENV-0012 と minfreespace の拡張属性の契約で、マウントしたまま反映できる裏付けができました。次の工程は迷わず進められます。'
+      reason: '人の答え（stage: feature「mergerfs は公式の Releases から入れ、無いときだけ moyai の Releases の RPM を入れ、どちらから入れたかを出す。kuramori と同じ」）と、ストーリーの前提（mergerfs は GitHub 配布の RPM を自動で入れる）に照らして確認した。field.yaml の mergerfs の配布物は、バージョンの指定が無いときは一覧から選び、指定があるときは一覧を取らずに URL を作る、という 2 つの取得方法に分かれた。そのため、回数の上限に当たったときの案内（バージョンを指定すれば一覧を取らない）と食い違わなくなり、前回の合議の懸念は解けている。check の文も一覧の取得と RPM の選択に直っており、検査範囲として次の工程へ進めてよい。'
       concerns:
-          - 「mergerfs の配布物」の check が「最新リリースの取得」のままです。items はリリースの一覧を引いて探す形に変わったので、言い回しが少し古くなっています（重くない）。
-          - 人の答えでは moyai の更新も「sudo dnf install <RPM の URL>」です。一方 ENV-0007 の手順は「dnf upgrade」で確かめる書き方なので、更新の確認は人の答えの方法でも行うよう、後の工程で揃えるとよいです。
-          - moyai の Releases に置く mergerfs の RPM は、x86_64 と aarch64 の両方、および Fedora 44・45 のどれを作るのかが out_of_field に書かれていません。どの組み合わせを作るかは、後の工程で決める必要があります。
+          - spec/detail/field.md の48行目は「設定でバージョンを指定したときは、そのバージョンだけを探す」のままで、一覧を取らずに URL を作る（公式のタグ、次に moyai のタグ v<moyai のバージョン>）ことが書かれていない。field.yaml と同じ言い方にそろえるとよい（理由の記録の書き方の違いなので、反対の理由にはしない）。
+          - 指定したバージョンが、この moyai のタグ v<moyai のバージョン> の Releases に無いとき（公式にも無いとき）は取得に失敗する。そのときも「理由を出して停止し、どちらから入れたかを出す」が当てはまるかは、戦術設計・機能仕様で明記するとよい。
+          - 'stage: model の答え（join だけで戻れる）は検査範囲に影響しない。derives_from の blob の更新だけで足りていることを確かめた。'
+    - panelist: advocate-1
+      stance: advocate
+      vote: approve
+      reason: 'ストーリーの問い（stage: feature「mergerfs は公式の Releases から入れ、無いときだけ moyai の Releases。どちらから入れたかを出す」）と、問い（stage: story「mergerfs は GitHub 配布の RPM を自動で入れる」）に、field.yaml の「mergerfs の配布物」は合っている。前回の食い違いも解けている。バージョンを指定しないときは一覧から選び、指定したときは一覧を取らずに URL を作る。API の回数の上限に当たったときの案内（バージョンを指定する）も、これで実際に上限を避けられる形になった。check の文も「一覧の取得と RPM の選択」に合わせてある。新しく増えた人の答え（stage: model、join だけで戻れる）は、検査範囲の書き方に関わらないので、食い違いは無い。'
+      concerns:
+          - spec/detail/field.md の 48 行目は「設定でバージョンを指定したときは、そのバージョンだけを探す」のままで、一覧を取らずに URL を作る（公式のタグ、次に moyai のタグ v<moyai のバージョン>）という今回の変更を書いていない。戦術設計で迷わないよう、理由の記録も合わせるとよい（止める理由にはしない）。
+          - バージョンを指定したときに、公式のタグにも moyai のタグにも RPM が無い場合の振る舞い（理由を出して停止する、どちらから入れたかを出す）を、field.yaml の 75 行目の項目は明示していない。77 行目の「どちらにも無ければ停止」は指定しないときの文なので、戦術設計で、指定したときも同じにすると決めておくこと。
+          - 指定したバージョンが、この moyai のタグ v<moyai のバージョン> に置いた RPM のバージョンと違うと、moyai 側では見つからない。案内の文でそのことが分かるようにするとよい。
     - panelist: neutral-1
       stance: neutral
       vote: approve
-      reason: '人の答え（stage: feature）を検査範囲に正しく反映している。mergerfs の入手は「kuramori と同じ。公式に無いときだけ moyai の Releases、どちらから入れたかを出す」に、外部契約の items と provider が合っている。UID は「知らせない。README に書くだけ」に out_of_field の文が合っている。ストーリーの「Web 画面で空き容量の下限などを変えると全 PC に反映される」は、user.mergerfs.minfreespace の外部契約と ENV-0012（test で確認）で、マウントしたまま反映できる形になった。後の工程（戦略設計・機能仕様）は迷わず進められる。'
+      reason: 'ストーリーの問い（stage: feature「mergerfs は公式の Releases から入れ、無いときだけ moyai の Releases。どちらから入れたかを出す（kuramori と同じ）」）と、人の答え（stage: story「mergerfs は GitHub 配布の RPM を自動で入れる」）に照らしました。バージョンを指定しないときは一覧から選び、指定したときは一覧を取らずに URL を作って取得します。これで、API の上限に当たったときの「バージョンを指定せよ」という案内が実際に上限を避けられる形になり、食い違いが解けています。新しく増えた人の答え（stage: model、join だけで戻れる）は検査範囲に関わらず、この成果物と食い違っていません。'
       concerns:
-          - 「mergerfs の配布物」の check が「最新リリースの取得と…」のままで、items（一覧から選び、公式に無ければ moyai の Releases を探す）と言い方が合っていない。結合テストで moyai の Releases 側の道も確かめるのか、次の工程で決めておくとよい。
-          - moyai 本体の RPM を「タグを押すと GitHub Actions が x86_64 と aarch64 の RPM を Releases に置く」という人の答えは、out_of_field の packaging/ と ENV-0007-RPMBUILD（rpmbuild・dnf だけ）で間接的にしか扱っていない。リリースのワークフローをどこで確かめるかは、後の工程で決めるとよい。
-          - sdh check の SIGNOFF-STALE（model・field・strategy）が残っている。今回 field を直したための失効なので想定どおり。この審査の後に、strategy と model を確認し直す必要がある。
+          - spec/detail/field.md の 48 行目「設定でバージョンを指定したときは、そのバージョンだけを探す」は、一覧を取らずに URL を作る、という field.yaml の新しい項目の書き方に合わせておくと、後の工程が誤読しません。
+          - バージョンを指定して公式に RPM が無いとき、moyai のタグ v<この moyai のバージョン> に、指定したバージョンの RPM があるとは限りません。どちらにも無ければ理由を出して停止する、という扱いをバージョン指定のときにも当てはめることを、戦術設計で明記してください。
+          - sdh check は SIGNOFF-STALE（承認や審査の記録が、その後の変更で古くなったという警告）を 3 件出しています。model・field・strategy です。field はこの合議で審査し直し、model と strategy も戦術設計の前に確認し直す必要があります。
     - panelist: skeptic-1
       stance: skeptic
       vote: approve
-      reason: 機能仕様で得た人の答えのうち、検査範囲に関わる 2 件は spec/field.yaml に正しく反映されていました。1 件目は mergerfs の入手先（kuramori と同じ。公式の Releases に無いときだけ moyai の Releases、どちらから入れたかを出す）、2 件目は UID を画面に出さないこと（README に書くだけ）です。tar.gz の道はストーリーに無い追加だったので、消したのは答えに合っています。空きの下限は「Web 画面で変えられる設定」に入っているので、拡張属性 minfreespace の外部契約と ENV-0012 を足したのも、ストーリーの「設定を変えると全 PC に反映される」に照らして妥当です。残りの 5 件（uninstall の案内、install --fresh、自分自身の削除の拒否、moyai の RPM の配り方、画面の水準）は機能仕様で扱う中身です。検査範囲としては、out_of_field の packaging/ と ENV-0007-RPMBUILD で足りています。
+      reason: 'ストーリーの人の答え「mergerfs は kuramori と同じく公式の Releases から入れ、無いときだけ moyai の Releases から入れる」と、「バージョンを設定で指定できる」に照らしました。spec/field.yaml の 74〜78 行目は、指定が無ければ一覧から選び、指定があれば一覧を取らずに公式のタグ、次に moyai のタグの URL を作るように分かれています。回数の上限の案内（バージョンを指定すれば一覧を取らない）とも、もう食い違いません。増えた人の答え（stage: model、uninstall した PC を join だけで戻す）は検査範囲に関わらず、field.yaml との食い違いもありません。'
       concerns:
-          - /d/workspace/git/perorin0418/moyai/rust-rewrite/.github/workflows/sdh-environment.yml（63〜67 行）は、今も mergerfs を releases/latest の静的ビルドの tar.gz で入れています。製品の入れ方（RPM、最低 2.41.0）と合っていません。41 行のコメントも ENV-0005・0006・0008 だけで、ENV-0012 がありません。実装と検証の工程で、CI を RPM で入れる形にそろえ、ENV-0012 も CI で確かめてください。
-          - /d/workspace/git/perorin0418/moyai/rust-rewrite/spec/contexts/provisioning/model.yaml（66〜67 行）には、tar.gz で入れるという規則がまだ残っています。model の承認はすでに失効（SIGNOFF-STALE）しているので、戦術設計を見直すときに、人の答え（kuramori と同じ入れ方）に合わせて直してください。
-          - 空きの下限を拡張属性で変えても、mount ユニットの minfreespace が古いままなら、再起動で前の値に戻ります。拡張属性とユニットの両方を書くことを、設計の工程で決めてください（検査範囲としては止める理由になりません）。
+          - spec/detail/field.md の 48 行目「設定でバージョンを指定したときは、そのバージョンだけを探す」は、一覧を取らずに URL を作るという新しい取り方に合わせて直されていません。食い違いではありませんが、戦術設計で読み違えないよう、field.yaml の 75 行目と同じ書き方にそろえるのが望ましいです。
+          - 指定したバージョンの取得で、公式の URL が 404（そのバージョンの、この Fedora 向けの RPM が無い）のときだけ moyai のタグを試すのか、通信の失敗でも試すのかが書かれていません。どちらにも無いときに理由を出して止まることも、指定ありの場合については書かれていません。機能仕様の工程で決めれば足ります。
+          - spec/detail/field.md の「まだ決まっていないこと」に「RPM をどこに置くか」が残っていますが、ストーリーの feature の段の答え（kuramori と同じ GitHub Releases）で既に決まっています。古い記述なので、消すか、答え済みと書くのがよいです。
     - panelist: skeptic-2
       stance: skeptic
       vote: approve
-      reason: 仕様（spec/field.yaml）から読み、feature 段で人が答えた 4 件と突き合わせた。mergerfs を「kuramori と同じ」入手先にすること（公式に無いときだけ moyai の Releases を使い、どちらから入れたかを出す）、Web 画面で変える空きの下限をマウントしたまま反映すること（user.mergerfs.minfreespace と ENV-0012）、UID の食い違いを画面に出さないこと、tar.gz の道を消したことが、どれも答えと story 段の「GitHub 配布の RPM を自動で入れる」に合っていて、食い違いは無かった。ストーリーの「Web 画面で設定を変えると全 PC に反映される」に向けて検査範囲が欠けておらず、差し戻すほどの問題は見つからなかった。
+      reason: '見る順は仕様からストーリーへ。field.yaml の mergerfs の配布物の項目は、バージョンの指定が無ければ一覧から選び、公式に無いときだけ moyai から入れる（kuramori と同じ。stage: feature の人の答え）。指定があれば一覧を取らずに URL を作る、と分けて書いてあり、API の回数の上限の案内（バージョンを指定すれば一覧を取らない）とも食い違わなくなった。ストーリーに増えた答え（stage: model、uninstall した PC が join だけで仲間に戻る）は、外部とのやり取りや検査の対象を変えないので、検査範囲には影響しない。'
       concerns:
-          - 設定でバージョンを指定したときの扱いが曖昧。field.yaml の 74 行目では、指定したときも API でリリースの一覧を取って探すと読める。一方 77 行目では、回数の上限に当たったら「バージョンを指定する」よう案内している。指定しても API を呼ぶなら、この案内では上限を避けられない。指定したときは API を呼ばずに RPM の URL を組み立てて取る（公式、次に moyai の順）のかを、機能仕様か戦術設計で決めておくべき。
-          - 最低のバージョン 2.41.0（拡張属性で置き換えるために要る）は spec/detail/field.md にしか書いていない。設定で 2.41.0 より古いバージョンを指定したときに拒むかどうかは、後の工程で受入基準にすること。
-          - sdh check に SIGNOFF-STALE の警告が 3 件ある（model の承認、field と strategy の審査が失効）。field の変更（外部契約の追加、ENV-0012 の追加）が戦略設計の成果物（公開契約・用語集）に影響しないかを、strategy と model の確認をやり直すときに見直すこと。
+          - バージョンを指定したとき、公式のタグにも moyai のタグにも RPM が無ければ理由を出して止まること、どちらから入れたかを出力に出すことは、指定が無いときの項目（moyai の一覧の行）にしか書かれていない。指定したときも同じにすることを、戦術設計か機能仕様で明記してほしい。
+          - バージョンを指定したときにも最低のバージョン（2.41.0。拡張属性での置き換えに要る）を当てるかが、field.yaml にも spec/detail/field.md の 48・50 行目にも書かれていない。2.41.0 より古いバージョンを指定すると ENV-0008 と ENV-0012 が成り立たないので、次の工程で決めてほしい。
+          - spec/detail/field.md の 48 行目「設定でバージョンを指定したときは、そのバージョンだけを探す」は、「一覧を取らずに、公式、次に moyai のタグの URL を作る」に合わせると誤読が無い（食い違いではない）。

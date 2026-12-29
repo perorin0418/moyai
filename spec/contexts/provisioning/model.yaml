@@ -63,7 +63,7 @@ events:
 policies:
   - id: POL-0101-MERGERFS-INSTALL
     name: MergerfsInstall
-    statement: mergerfs が無いか、設定のバージョンと違えば、公式の GitHub Releases から、この PC の Fedora のバージョンとアーキテクチャーに合う RPM を入れる。公式に合う RPM が無いときだけ、moyai の Releases に置いた RPM（公式のソースを変えずに作ったもの）を入れる。設定でバージョンを指定していなければ、kuramori と同じ選び方で、公式、次に moyai のリリースの一覧から、この Fedora とアーキテクチャーに合う正式リリースのうち 2.41.0 以上でいちばん新しい RPM を選ぶ。指定していれば、リリースの一覧を取らずに（API の回数の上限に当たらない）、公式のタグ <バージョン> と、moyai のタグ v<この moyai のバージョン> のダウンロードの URL を、この順に作って取得し、2.41.0 より古いバージョンの指定は拒む。どちらから入れるかを出力に出す。どちらにも無ければ、理由を出して適用を失敗にする
+    statement: mergerfs が無いか、設定のバージョンと違えば、公式の GitHub Releases から、この PC の Fedora のバージョンとアーキテクチャーに合う RPM を入れる。公式に合う RPM が無いときだけ、moyai の Releases に置いた RPM（公式のソースを変えずに作ったもの）を入れる。設定でバージョンを指定していなければ、kuramori と同じ選び方で、公式、次に moyai のリリースの一覧から、この Fedora とアーキテクチャーに合う正式リリースのうち 2.41.0 以上でいちばん新しい RPM を選ぶ。指定していれば、リリースの一覧を取らずに（API の回数の上限に当たらない）、公式のタグ <バージョン> と、moyai のタグ v<この moyai のバージョン> のダウンロードの URL を、この順に作って取得し（公式の URL で RPM が無い（404）ときだけ moyai を試し、通信の失敗は理由を出して失敗にする）、2.41.0 より古いバージョンの指定は拒む。どちらから入れるかを出力に出す。どちらにも無ければ、理由を出して適用を失敗にする
     rationale: "人から聞いた（STORY-0001-RUST の問い）：mergerfs は GitHub 配布の RPM を入れる。公式に無いときは kuramori と同じに、moyai の Releases に置いた RPM を入れる。AI が決めた：設定のバージョンと比較すること。2.41.0 未満の指定は membership が配る前に拒むが、provisioning でも拒む（手で書いた state.toml などを受けないため）。moyai のタグに、設定ではなくこの PC の moyai のバージョンを使うのは、moyai の Releases に置く mergerfs の RPM が moyai のリリースごとに作られるため。PC ごとに moyai のバージョンが違うと一部の PC だけ取得に失敗することがあるが、その場合はロールバックされ、全 PC で moyai のバージョンを一致させるよう README に書く（形式番号の違いと同じ扱い）"
   - id: POL-0102-APPLY-ORDER
     name: ApplyOrder
