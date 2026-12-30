@@ -9,3 +9,11 @@ entries:
       by: ai-panel
       at: "2026-12-29T14:42:36Z"
       via: panel
+    - key: V9:verify-receipt
+      rule: V9
+      title: 静的解析の指摘が 240 件あります（error 0・warning 240）。直さないままでよいですか。
+      how: accepted
+      note: 妥当と判断した
+      by: 16815485+perorin0418@users.noreply.github.com
+      at: "2026-12-30T01:42:25Z"
+      via: examine
